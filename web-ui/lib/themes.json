@@ -1293,5 +1293,19 @@
       "/plugin marketplace add guinea19820623-star/marble-statues-theme",
       "/plugin install marble-statues-theme@marble-statues-theme"
     ]
+  },
+  {
+    "slug": "matrix-rain",
+    "name": "Matrix Rain",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/matrix-rain",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Phosphor-green digital rain drawn by a GPU shader: original vector glyphs light up under a white head and fade in place, part under the pointer and ripple on click. A context gauge glows along the bottom, the rain turns cyan when the prompt cache goes cold, and a light Ink variant writes it in navy on paper.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/matrix-rain/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/matrix-rain",
+      "/plugin install matrix-rain@matrix-rain"
+    ]
   }
 ]
