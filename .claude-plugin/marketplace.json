@@ -6909,6 +6909,34 @@
         "path": "plugin",
         "sha": "58705e20e5a02c63d3c80f9dcbee4ee4be2d3f64"
       }
+    },
+    {
+      "name": "kite",
+      "description": "Design in Kite (kite.new), a canvas your agents and your team share: Claude creates real, editable frames, text, components and auto layout for app screens, user flows, landing pages and design systems in a file the team edits live. Connects Kite's hosted MCP server (https://kite.new/api/mcp, OAuth sign-in) plus the Kite design skill. A free Kite account works.",
+      "version": "1.0.7",
+      "author": {
+        "name": "Kite",
+        "url": "https://kite.new"
+      },
+      "homepage": "https://kite.new/docs",
+      "repository": "https://github.com/kitedotnew/kite-agent-plugins",
+      "license": "MIT",
+      "keywords": [
+        "design",
+        "ui-design",
+        "ux-design",
+        "design-system",
+        "mcp",
+        "figma-alternative"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/kitedotnew/kite-agent-plugins.git",
+        "path": "plugins/kite",
+        "ref": "main",
+        "sha": "799446f348bb6582c21e9c498f67142369d2f000"
+      }
     }
   ]
 }
