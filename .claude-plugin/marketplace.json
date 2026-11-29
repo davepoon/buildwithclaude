@@ -6909,6 +6909,33 @@
         "path": "plugin",
         "sha": "58705e20e5a02c63d3c80f9dcbee4ee4be2d3f64"
       }
+    },
+    {
+      "name": "dealport",
+      "description": "Research 28M+ US private companies, 3.52M commercial and multifamily properties, 13M state registry filings, and verified human owners with primary public-filing citations. Connects Dealport's 47-tool Streamable HTTP MCP server (https://app.dealport.com/api/mcp, OAuth 2.1 or API key) and sourcing skill ($0.00 market sizing via preview_companies; $5.00 free starting balance on pay-as-you-go; double-opt-in owner introductions via Avery).",
+      "version": "0.1.10",
+      "author": {
+        "name": "Dealport",
+        "url": "https://www.dealport.com"
+      },
+      "homepage": "https://www.dealport.com",
+      "repository": "https://github.com/Dealport-HQ/dealport",
+      "license": "MIT",
+      "keywords": [
+        "dealport",
+        "private-companies",
+        "commercial-real-estate",
+        "public-filings",
+        "market-research",
+        "mcp"
+      ],
+      "category": "research",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Dealport-HQ/dealport.git",
+        "path": "plugins/dealport",
+        "sha": "ae4be4ed7d9d8293bbca5aa788ad3da74185513c"
+      }
     }
   ]
 }
