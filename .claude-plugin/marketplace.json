@@ -6855,6 +6855,31 @@
       "skills": [
         "./skills/tiktok-slideshows"
       ]
+    },
+    {
+      "name": "hookslides",
+      "description": "Make TikTok and Instagram slideshows for your app, post or schedule them, and read each post's views and saves. Connects the official HookSlides MCP server (https://hookslides.app/mcp, OAuth 2.1, 26 tools). A HookSlides account is required.",
+      "author": {
+        "name": "HookSlides",
+        "url": "https://hookslides.app"
+      },
+      "homepage": "https://hookslides.app/docs",
+      "repository": "https://github.com/tomoyaf/hookslides-mcp",
+      "license": "MIT",
+      "keywords": [
+        "tiktok",
+        "instagram",
+        "slideshow",
+        "mcp",
+        "social-media",
+        "app-marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "tomoyaf/hookslides-mcp",
+        "sha": "931fb661afbeed860b2dae7b0bcada3c5b24d600"
+      }
     }
   ]
 }
