@@ -1287,7 +1287,7 @@
     "repo": "guinea19820623-star/marble-statues-theme",
     "kind": "desktop",
     "appearance": "dark",
-    "description": "Marble statues rise out of the night as if lit by the moon: the Venus de Milo, Michelangelo's Moses, Athena and a Caryatid of the Erechtheion, drawn from public-domain 3D scans, each one's name then written in gold. Buttons above the prompt switch statues and play Bach's Air.",
+    "description": "Marble statues rise out of the night as if lit by the moon: the Venus de Milo, Michelangelo's Moses, Athena, a Caryatid of the Erechtheion, the Augustus of Prima Porta, the Muse Polyhymnia and Demosthenes, drawn from public-domain 3D scans, each one's name then written in gold. Buttons above the prompt switch statues and play Bach's Air.",
     "preview": "https://raw.githubusercontent.com/guinea19820623-star/marble-statues-theme/main/docs/preview.gif",
     "install": [
       "/plugin marketplace add guinea19820623-star/marble-statues-theme",
