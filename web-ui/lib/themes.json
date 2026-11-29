@@ -1397,5 +1397,19 @@
       "/plugin marketplace add MoebiuS451/matrix-rain",
       "/plugin install matrix-rain@matrix-rain"
     ]
+  },
+  {
+    "slug": "theme-mission-control",
+    "name": "Mission Control",
+    "author": "deguzmp",
+    "repo": "deguzmp/theme-mission-control",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A navy mission-control HUD in two monitors: the Stats Monitor tracks context, cost, cache and your 5-hour and 7-day limits, and the Steps Monitor's eight rings circle as Claude works around a centre that glows blue when idle, yellow while working and pulses red when something waits on you, over a running call log.",
+    "preview": "https://raw.githubusercontent.com/deguzmp/theme-mission-control/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add deguzmp/theme-mission-control",
+      "/plugin install theme-mission-control@theme-mission-control"
+    ]
   }
 ]
