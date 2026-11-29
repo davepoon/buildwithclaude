@@ -6824,6 +6824,37 @@
         "./skills/setup/",
         "./skills/spy/"
       ]
+    },
+    {
+      "name": "tiktok-slideshows",
+      "description": "Plan TikTok and Instagram slideshows that bring users to your app: hook shapes, eight slide-by-slide recipes and picture rules from a study of 131 slideshows that grew. Works by itself; no account or server needed.",
+      "version": "1.0.0",
+      "author": {
+        "name": "HookSlides",
+        "url": "https://hookslides.app"
+      },
+      "homepage": "https://github.com/tomoyaf/tiktok-slideshow-skill",
+      "repository": "https://github.com/tomoyaf/tiktok-slideshow-skill",
+      "license": "MIT",
+      "keywords": [
+        "tiktok",
+        "instagram",
+        "slideshow",
+        "carousel",
+        "app-marketing",
+        "hooks",
+        "content-creation"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "tomoyaf/tiktok-slideshow-skill",
+        "sha": "8de8991605b6d9e9102eca4a5b0be9a69d16206d"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/tiktok-slideshows"
+      ]
     }
   ]
 }
