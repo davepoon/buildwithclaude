@@ -1411,5 +1411,19 @@
       "/plugin marketplace add deguzmp/theme-mission-control",
       "/plugin install theme-mission-control@theme-mission-control"
     ]
+  },
+  {
+    "slug": "blue-marble",
+    "name": "Blue Marble",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/blue-marble",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "The Earth seen from orbit, drawn by a GPU shader from NASA Blue Marble land and Natural Earth coastlines: six slow camera sequences from sun glint to a sunrise behind the limb, drifting clouds, an aurora on the night side, and storms that follow the pointer, with cyclones on click. An orbit ring fills as the context grows, and the Earth freezes when the prompt cache goes cold.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/blue-marble/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/blue-marble",
+      "/plugin install blue-marble@blue-marble"
+    ]
   }
 ]
