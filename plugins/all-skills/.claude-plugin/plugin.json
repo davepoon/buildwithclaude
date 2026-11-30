@@ -106,6 +106,7 @@
     "lyricsmove",
     "govisit-get-blog-post",
     "govisit-search-blog-posts",
-    "govisit-search-availability"
+    "govisit-search-availability",
+    "fotosize"
   ]
 }
