@@ -6995,6 +6995,33 @@
         "path": "plugins/dealport",
         "sha": "ae4be4ed7d9d8293bbca5aa788ad3da74185513c"
       }
+    },
+    {
+      "name": "mz-memory",
+      "description": "Cross-session project memory kept in .mz/memory/MEMORY.md: hooks inject pinned notes and recent work at session start, after /clear and after compaction, add the entries that match each prompt, and log finished tasks at session end. Also collects lessons from your corrections and promotes recurring ones into project rules. Background curation calls claude -p and can be turned off.",
+      "version": "0.67.0",
+      "author": {
+        "name": "Stanislav Gonorovskii",
+        "url": "https://github.com/DoctorMozg"
+      },
+      "homepage": "https://github.com/DoctorMozg/claude-pipelines/tree/master/plugins/mz-memory",
+      "repository": "https://github.com/DoctorMozg/claude-pipelines",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "cross-session",
+        "context",
+        "compaction",
+        "lessons",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/DoctorMozg/claude-pipelines.git",
+        "path": "plugins/mz-memory",
+        "sha": "772018265ccaf53bd35e538492e7c3edadfa333d"
+      }
     }
   ]
 }
