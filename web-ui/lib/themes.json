@@ -1425,5 +1425,19 @@
       "/plugin marketplace add MoebiuS451/blue-marble",
       "/plugin install blue-marble@blue-marble"
     ]
+  },
+  {
+    "slug": "aurora-curtains",
+    "name": "Aurora Curtains",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/aurora-curtains-theme",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Curtains of aurora in a starry night, drawn live on the GPU: rays slide along folding sheets, a substorm makes them flare up and dance every few minutes, and the pointer stirs them as it passes. Buttons above the prompt switch between green, violet, crimson and rainbow aurora, fading from one to the next while the app's colors follow, and Dance starts a substorm.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/aurora-curtains-theme/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/aurora-curtains-theme",
+      "/plugin install aurora-curtains-theme@aurora-curtains-theme"
+    ]
   }
 ]
