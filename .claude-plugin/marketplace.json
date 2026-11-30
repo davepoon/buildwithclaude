@@ -25,6 +25,30 @@
   },
   "plugins": [
     {
+      "name": "socialmediascraper-research",
+      "description": "17 MIT social media research Skills. Free installation; data operations need customer OAuth/API keys and prepaid API balance. Static metadata validation only; no paid end-to-end runtime test.",
+      "version": "1.0.0",
+      "author": {
+        "name": "SocialMediaScraper",
+        "url": "https://socialmediascraper.org/"
+      },
+      "homepage": "https://socialmediascraper.org/",
+      "repository": "https://github.com/aistudio12/socialmediascraper-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "creator-research",
+        "scraping"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "aistudio12/socialmediascraper-skills",
+        "sha": "c4a1d82052cb44395510e88a616bca452791f3fb"
+      }
+    },
+    {
       "name": "mobile-debug-tools",
       "description": "Inspect and interact with Android and iOS apps through the mobile-debug-mcp server and a usage skill.",
       "version": "0.0.1",
