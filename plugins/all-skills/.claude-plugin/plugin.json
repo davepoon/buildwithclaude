@@ -1,7 +1,7 @@
 {
   "name": "all-skills",
   "version": "1.0.0",
-  "description": "Complete collection of 247 Claude Code skills for document processing, development, business productivity, research, media safety, and creative tasks",
+  "description": "Complete collection of 248 Claude Code skills for document processing, development, business productivity, research, media safety, and creative tasks",
   "author": {
     "name": "BuildWithClaude Community",
     "url": "https://github.com/davepoon/buildwithclaude"
@@ -81,6 +81,7 @@
     "govisit-get-destination-section",
     "govisit-get-documentation-page",
     "govisit-get-page-faq",
+    "govisit-get-policies",
     "govisit-get-place-overview",
     "govisit-get-place-section",
     "govisit-get-place-visit-facts",
