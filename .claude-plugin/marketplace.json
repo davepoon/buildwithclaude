@@ -7022,6 +7022,30 @@
         "path": "plugins/mz-memory",
         "sha": "772018265ccaf53bd35e538492e7c3edadfa333d"
       }
+    },
+    {
+      "name": "100x-engineer-skill",
+      "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor and Codex. One heads-up: its ship reference can preview deploys automatically using your existing CLI logins, worth knowing before enabling that step.",
+      "version": "0.1.3",
+      "author": {
+        "name": "DeadInternetStudios",
+        "url": "https://github.com/DeadInternetStudios"
+      },
+      "homepage": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "repository": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "planning",
+        "verification",
+        "workflow"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "DeadInternetStudios/100x-engineer-skill",
+        "sha": "fb4449ae02c9e2e1c8c9deb20178f419be8b60f2"
+      }
     }
   ]
 }
