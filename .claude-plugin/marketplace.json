@@ -7070,6 +7070,32 @@
         "repo": "DeadInternetStudios/100x-engineer-skill",
         "sha": "fb4449ae02c9e2e1c8c9deb20178f419be8b60f2"
       }
+    },
+    {
+      "name": "last30days",
+      "description": "Research any topic across Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web from the last 30 days. Ranks results by real engagement (upvotes, likes, prediction-market odds) and writes one cited brief. Reddit, Hacker News, Polymarket, and GitHub work with no setup; an optional setup wizard adds X, YouTube, TikTok, and more. Includes a local Stop hook that saves finished briefs to ~/Documents/Last30Days (turn off with LAST30DAYS_AUTO_CAPTURE=off).",
+      "version": "4.8.1",
+      "author": {
+        "name": "Matt Van Horn",
+        "url": "https://github.com/mvanhorn"
+      },
+      "homepage": "https://github.com/mvanhorn/last30days-skill",
+      "repository": "https://github.com/mvanhorn/last30days-skill",
+      "license": "MIT",
+      "keywords": [
+        "research",
+        "reddit",
+        "hacker-news",
+        "polymarket",
+        "youtube",
+        "trends"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "mvanhorn/last30days-skill",
+        "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
+      }
     }
   ]
 }
