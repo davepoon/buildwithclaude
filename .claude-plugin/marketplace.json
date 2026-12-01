@@ -6852,10 +6852,10 @@
     {
       "name": "tiktok-slideshows",
       "description": "Plan TikTok and Instagram slideshows that bring users to your app: hook shapes, eight slide-by-slide recipes and picture rules from a study of 131 slideshows that grew. Works by itself; no account or server needed.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
-        "name": "HookSlides",
-        "url": "https://hookslides.app"
+        "name": "Slidenaut",
+        "url": "https://slidenaut.com"
       },
       "homepage": "https://github.com/tomoyaf/tiktok-slideshow-skill",
       "repository": "https://github.com/tomoyaf/tiktok-slideshow-skill",
@@ -6873,7 +6873,7 @@
       "source": {
         "source": "github",
         "repo": "tomoyaf/tiktok-slideshow-skill",
-        "sha": "8de8991605b6d9e9102eca4a5b0be9a69d16206d"
+        "sha": "2955ecb4f0c3e21bfb3354c0f742dfd9b289c349"
       },
       "strict": false,
       "skills": [
@@ -6881,14 +6881,15 @@
       ]
     },
     {
-      "name": "hookslides",
-      "description": "Make TikTok and Instagram slideshows for your app, post or schedule them, and read each post's views and saves. Connects the official HookSlides MCP server (https://hookslides.app/mcp, OAuth 2.1, 26 tools). A HookSlides account is required.",
+      "name": "slidenaut",
+      "description": "Make TikTok and Instagram slideshows for your app, post or schedule them, and read each post's views and saves. Connects the official Slidenaut MCP server (https://slidenaut.com/mcp, OAuth 2.1, 26 tools). A Slidenaut account is required (formerly HookSlides).",
+      "version": "1.0.0",
       "author": {
-        "name": "HookSlides",
-        "url": "https://hookslides.app"
+        "name": "Slidenaut",
+        "url": "https://slidenaut.com"
       },
-      "homepage": "https://hookslides.app/docs",
-      "repository": "https://github.com/tomoyaf/hookslides-mcp",
+      "homepage": "https://slidenaut.com/docs",
+      "repository": "https://github.com/tomoyaf/slidenaut-mcp",
       "license": "MIT",
       "keywords": [
         "tiktok",
@@ -6901,8 +6902,8 @@
       "category": "sales-marketing",
       "source": {
         "source": "github",
-        "repo": "tomoyaf/hookslides-mcp",
-        "sha": "931fb661afbeed860b2dae7b0bcada3c5b24d600"
+        "repo": "tomoyaf/slidenaut-mcp",
+        "sha": "f59b585d9984e9932882b9cedbf9fa0b60e37d4d"
       }
     },
     {
