@@ -8,29 +8,28 @@ function pluginUpdatedAtMs(p: UnifiedPlugin): number | null {
   return Number.isNaN(t) ? null : t
 }
 
-/**
- * Sort plugins by the given sort option
- */
-export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?: string): UnifiedPlugin[] {
-  const sorted = [...plugins]
+type PluginComparator = (a: UnifiedPlugin, b: UnifiedPlugin) => number
 
+/**
+ * The comparator behind sortPlugins for the given sort option
+ */
+function pluginComparator(sort: SortOption, search?: string): PluginComparator {
   switch (sort) {
     case 'name':
-      return sorted.sort((a, b) => a.name.localeCompare(b.name))
+      return (a, b) => a.name.localeCompare(b.name)
     case 'name-desc':
-      return sorted.sort((a, b) => b.name.localeCompare(a.name))
+      return (a, b) => b.name.localeCompare(a.name)
     case 'stars':
-      return sorted.sort((a, b) => (b.stars || 0) - (a.stars || 0))
+      return (a, b) => (b.stars || 0) - (a.stars || 0)
     case 'installs':
       // Mirror the DB ORDER BY (installs DESC, stars DESC); name keeps ties stable
-      return sorted.sort((a, b) =>
+      return (a, b) =>
         (b.installs || 0) - (a.installs || 0) ||
         (b.stars || 0) - (a.stars || 0) ||
         a.name.localeCompare(b.name)
-      )
     case 'newest':
     case 'updated':
-      return sorted.sort((a, b) => {
+      return (a, b) => {
         const ta = pluginUpdatedAtMs(a)
         const tb = pluginUpdatedAtMs(b)
         if (ta === null && tb === null) return a.name.localeCompare(b.name)
@@ -38,9 +37,9 @@ export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?:
         if (tb === null) return -1
         if (tb !== ta) return tb - ta
         return a.name.localeCompare(b.name)
-      })
+      }
     case 'oldest':
-      return sorted.sort((a, b) => {
+      return (a, b) => {
         const ta = pluginUpdatedAtMs(a)
         const tb = pluginUpdatedAtMs(b)
         if (ta === null && tb === null) return a.name.localeCompare(b.name)
@@ -48,12 +47,12 @@ export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?:
         if (tb === null) return 1
         if (ta !== tb) return ta - tb
         return a.name.localeCompare(b.name)
-      })
+      }
     case 'relevance':
     default:
       if (search) {
         const searchLower = search.toLowerCase()
-        return sorted.sort((a, b) => {
+        return (a, b) => {
           // Exact name match first
           const aExact = a.name.toLowerCase() === searchLower ? 0 : 1
           const bExact = b.name.toLowerCase() === searchLower ? 0 : 1
@@ -71,8 +70,95 @@ export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?:
 
           // Fall back to alphabetical
           return a.name.localeCompare(b.name)
-        })
+        }
       }
-      return sorted.sort((a, b) => a.name.localeCompare(b.name))
+      return (a, b) => a.name.localeCompare(b.name)
   }
+}
+
+/**
+ * Sort plugins by the given sort option
+ */
+export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?: string): UnifiedPlugin[] {
+  return [...plugins].sort(pluginComparator(sort, search))
+}
+
+/**
+ * Key the plugin list dedupes on: one row per type + case-insensitive name.
+ * The database side counts the same key as `type || ':' || lower(name)`.
+ */
+export function pluginDedupeKey(p: Pick<UnifiedPlugin, 'type' | 'name'>): string {
+  return `${p.type}:${p.name.toLowerCase()}`
+}
+
+/**
+ * One page of the local Build with Claude plugins merged with database rows.
+ *
+ * `localPlugins` must already be sorted with sortPlugins. `fetchDbRows(offset, limit)`
+ * returns database rows in their ORDER BY for the same filters. The two lists
+ * are merged like a merge sort, so the first N merged rows only ever need the
+ * first N database rows (plus the ones dropped as duplicates). That keeps every
+ * page consistent with the others, with no row repeated or skipped, even where
+ * the database collation orders names a little differently from localeCompare.
+ *
+ * Duplicates follow the list's rule: a local plugin wins over a database row
+ * with the same dedupe key, and the first database row wins over later ones.
+ */
+export async function pageMergedPlugins(options: {
+  localPlugins: UnifiedPlugin[]
+  fetchDbRows: (offset: number, limit: number) => Promise<UnifiedPlugin[]>
+  offset: number
+  limit: number
+  sort: SortOption
+  search?: string
+}): Promise<UnifiedPlugin[]> {
+  const { fetchDbRows, offset, limit, sort, search } = options
+  const compare = pluginComparator(sort, search)
+  const needed = offset + limit
+
+  const seen = new Set<string>()
+  const local = options.localPlugins.filter((p) => {
+    const key = pluginDedupeKey(p)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+
+  // A database row can be dropped as a duplicate of a local plugin, so fetch
+  // enough to fill the page even if every local plugin shadows one.
+  const chunkSize = Math.max(needed + local.length, 100)
+  let dbOffset = 0
+  let dbExhausted = false
+  let dbQueue: UnifiedPlugin[] = []
+  let localIndex = 0
+  const merged: UnifiedPlugin[] = []
+
+  while (merged.length < needed) {
+    if (dbQueue.length === 0 && !dbExhausted) {
+      const rows = await fetchDbRows(dbOffset, chunkSize)
+      dbOffset += rows.length
+      dbExhausted = rows.length < chunkSize
+      dbQueue = rows.filter((p) => {
+        const key = pluginDedupeKey(p)
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      continue
+    }
+
+    const nextLocal = local[localIndex]
+    const nextDb = dbQueue[0]
+    if (!nextLocal && !nextDb) break
+
+    // On a tie the local plugin goes first, as the stable re-sort did before.
+    if (nextLocal && (!nextDb || compare(nextLocal, nextDb) <= 0)) {
+      merged.push(nextLocal)
+      localIndex++
+    } else {
+      merged.push(dbQueue.shift() as UnifiedPlugin)
+    }
+  }
+
+  return merged.slice(offset, needed)
 }

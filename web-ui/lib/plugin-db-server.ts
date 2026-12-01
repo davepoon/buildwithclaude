@@ -1,6 +1,6 @@
 import { db } from '@/lib/db/client'
 import { plugins, skills, marketplaces } from '@/lib/db/schema'
-import { eq, ilike, or, sql, desc, asc, and, inArray, ne } from 'drizzle-orm'
+import { eq, ilike, or, sql, desc, asc, and, inArray, ne, type SQL } from 'drizzle-orm'
 import type { UnifiedPlugin, PluginType } from './plugin-types'
 import { safeDbQuery } from '@/lib/db/safe-query'
 
@@ -11,7 +11,7 @@ import { getAllHooks } from './hooks-server'
 import { getAllSkills } from './skills-server'
 import { getAllPlugins as getLocalPlugins } from './plugins-server'
 
-import { sortPlugins, type SortOption } from './plugin-sort'
+import { pageMergedPlugins, pluginDedupeKey, sortPlugins, type SortOption } from './plugin-sort'
 
 export type { SortOption }
 
@@ -317,34 +317,38 @@ export async function getPluginsPaginated(options: {
     )
   }
 
-  // Determine sort order for database
-  let orderBy
+  // Determine sort order for database. Name orders compare lower(name) so the
+  // database order follows the case-insensitive localeCompare used for local
+  // plugins whatever the column collation is; every order ends on id, because
+  // pages re-run the query with a growing LIMIT and ties must not reshuffle.
+  const lowerName = sql`lower(${plugins.name})`
+  let orderBy: SQL[]
   switch (sort) {
     case 'name':
-      orderBy = asc(plugins.name)
+      orderBy = [asc(lowerName), asc(plugins.name)]
       break
     case 'name-desc':
-      orderBy = desc(plugins.name)
+      orderBy = [desc(lowerName), desc(plugins.name)]
       break
     case 'newest':
-      orderBy = desc(plugins.updatedAt)
+      orderBy = [desc(plugins.updatedAt)]
       break
     case 'oldest':
-      orderBy = asc(plugins.updatedAt)
+      orderBy = [asc(plugins.updatedAt)]
       break
     case 'updated':
-      orderBy = desc(plugins.updatedAt)
+      orderBy = [desc(plugins.updatedAt)]
       break
     case 'stars':
-      orderBy = sql`COALESCE(${plugins.stars}, 0) DESC`
+      orderBy = [sql`COALESCE(${plugins.stars}, 0) DESC`]
       break
     case 'installs':
-      orderBy = sql`COALESCE(${plugins.installs}, 0) DESC, COALESCE(${plugins.stars}, 0) DESC`
+      orderBy = [sql`COALESCE(${plugins.installs}, 0) DESC, COALESCE(${plugins.stars}, 0) DESC`, asc(lowerName)]
       break
     case 'relevance':
     default:
       if (search) {
-        orderBy = sql`
+        orderBy = [sql`
           CASE
             WHEN ${plugins.name} ILIKE ${search} THEN 0
             WHEN ${plugins.name} ILIKE ${`${search}%`} THEN 1
@@ -353,19 +357,22 @@ export async function getPluginsPaginated(options: {
             ELSE 4
           END,
           COALESCE(${plugins.stars}, 0) DESC
-        `
+        `]
       } else {
-        orderBy = asc(plugins.name)
+        orderBy = [asc(lowerName), asc(plugins.name)]
       }
       break
   }
+  orderBy.push(asc(plugins.id))
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
-  // Query database (wrapped for resilience)
-  const { data: [dbResults, dbCountResult] } = await safeDbQuery(
-    () => Promise.all([
-      db
+  // 4. Merge local and DB plugins into one sorted list and cut the page from it.
+  // DB rows are fetched in order only as far as this page needs, so every page
+  // is reachable (the old single fetch stopped at 1000 rows).
+  const fetchDbRows = async (dbOffset: number, dbLimit: number): Promise<UnifiedPlugin[]> => {
+    const { data: rows } = await safeDbQuery(
+      () => db
         .select({
           id: plugins.id,
           name: plugins.name,
@@ -387,72 +394,70 @@ export async function getPluginsPaginated(options: {
         })
         .from(plugins)
         .where(whereClause)
-        .orderBy(orderBy)
-        .limit(1000),
+        .orderBy(...orderBy)
+        .limit(dbLimit)
+        .offset(dbOffset),
+      [] as any[],
+      'getPluginsPaginated',
+    )
 
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(plugins)
-        .where(whereClause),
-    ]),
-    [[] as any[], [{ count: 0 }]],
-    'getPluginsPaginated',
+    // Transform database results to UnifiedPlugin format
+    return rows.map((p) => ({
+      type: (p.type as PluginType) || 'plugin',
+      name: p.name,
+      description: p.description || '',
+      category: p.categories?.[0] || 'uncategorized',
+      tags: p.keywords || [],
+      slug: p.slug,
+      marketplaceId: p.marketplaceId || undefined,
+      marketplaceName: p.marketplaceName || undefined,
+      repository: p.repository || undefined,
+      stars: p.stars,
+      installs: p.installs,
+      installCommand: p.installCommand || undefined,
+      namespace: p.namespace,
+      author: p.author || undefined,
+      version: p.version || undefined,
+      updatedAt:
+        p.updatedAt instanceof Date
+          ? p.updatedAt.toISOString()
+          : p.updatedAt != null
+            ? String(p.updatedAt)
+            : undefined,
+    }))
+  }
+
+  // 5. Count what the merged list holds: distinct DB rows by the same key the
+  // merge dedupes on, plus local plugins that don't already have a DB row.
+  const dedupeKey = sql<string>`${plugins.type} || ':' || lower(${plugins.name})`
+  const localKeys = Array.from(new Set(localPlugins.map(pluginDedupeKey)))
+
+  const [paginatedResults, { data: [dbCountResult, localKeysInDb] }] = await Promise.all([
+    pageMergedPlugins({ localPlugins, fetchDbRows, offset, limit, sort, search }),
+    safeDbQuery<[{ count: number }[], { key: string }[]]>(
+      () => Promise.all([
+        db
+          .select({ count: sql<number>`count(distinct ${dedupeKey})` })
+          .from(plugins)
+          .where(whereClause),
+        localKeys.length
+          ? db
+              .selectDistinct({ key: dedupeKey })
+              .from(plugins)
+              .where(and(whereClause, inArray(dedupeKey, localKeys)))
+          : Promise.resolve([] as { key: string }[]),
+      ]),
+      [[{ count: 0 }], []],
+      'getPluginsPaginated:count',
+    ),
+  ])
+
+  // Never report fewer rows than this page has already shown (e.g. when the
+  // count query fails and falls back to 0).
+  const total = Math.max(
+    localKeys.length + Number(dbCountResult[0]?.count || 0) - localKeysInDb.length,
+    offset + paginatedResults.length,
   )
-
-  // Transform database results to UnifiedPlugin format
-  const dbPlugins: UnifiedPlugin[] = dbResults.map((p) => ({
-    type: (p.type as PluginType) || 'plugin',
-    name: p.name,
-    description: p.description || '',
-    category: p.categories?.[0] || 'uncategorized',
-    tags: p.keywords || [],
-    slug: p.slug,
-    marketplaceId: p.marketplaceId || undefined,
-    marketplaceName: p.marketplaceName || undefined,
-    repository: p.repository || undefined,
-    stars: p.stars,
-    installs: p.installs,
-    installCommand: p.installCommand || undefined,
-    namespace: p.namespace,
-    author: p.author || undefined,
-    version: p.version || undefined,
-    updatedAt:
-      p.updatedAt instanceof Date
-        ? p.updatedAt.toISOString()
-        : p.updatedAt != null
-          ? String(p.updatedAt)
-          : undefined,
-  }))
-
-  // 4. Merge local and DB plugins (local first for relevance sort)
-  // Deduplicate by name+type (local takes precedence)
-  const seen = new Set<string>()
-  const merged: UnifiedPlugin[] = []
-
-  // Add local plugins first
-  for (const p of localPlugins) {
-    const key = `${p.type}:${p.name.toLowerCase()}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      merged.push(p)
-    }
-  }
-
-  // Add database plugins (skip duplicates)
-  for (const p of dbPlugins) {
-    const key = `${p.type}:${p.name.toLowerCase()}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      merged.push(p)
-    }
-  }
-
-  // 5. Re-sort the merged list
-  const sortedMerged = sortPlugins(merged, sort, search)
-
-  // 6. Paginate
-  const total = sortedMerged.length
-  const paginatedResults = sortedMerged.slice(offset, offset + limit)
 
   return {
     plugins: paginatedResults,
