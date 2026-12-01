@@ -1453,5 +1453,20 @@
       "/plugin marketplace add MoebiuS451/event-horizon",
       "/plugin install event-horizon@event-horizon"
     ]
+  },
+  {
+    "slug": "ares-grid",
+    "name": "Ares Grid",
+    "author": "sn-sniper",
+    "repo": "sn-sniper/ares-grid",
+    "kind": "terminal",
+    "appearance": "dark",
+    "description": "Red-on-black neon /theme in a single #F00 red with cyan accents, plus a plugin that swaps the welcome mascot for a red identity disc. Optional Ghostty shaders add an animated grid floor and a cursor light trail.",
+    "preview": "https://raw.githubusercontent.com/sn-sniper/ares-grid/main/docs/preview.png",
+    "install": [
+      "mkdir -p ~/.claude/themes && curl -fsSL https://raw.githubusercontent.com/sn-sniper/ares-grid/main/themes/ares-grid.json -o ~/.claude/themes/ares-grid.json",
+      "/plugin marketplace add sn-sniper/ares-grid",
+      "/plugin install ares-grid-disc@ares-grid"
+    ]
   }
 ]
