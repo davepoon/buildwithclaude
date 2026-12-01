@@ -7096,6 +7096,32 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "checkleaked",
+      "description": "Check whether an email, username, domain, phone, password or hash appears in data breaches, and run OSINT lookups (IP, WHOIS, Gmail, stealer logs) through the CheckLeaked.cc API. Email and password exposure checks are free and k-anonymous: only a hash prefix leaves your machine. Other lookups need a CHECKLEAKED_API_KEY and send the searched value to api.checkleaked.cc. Plaintext passwords in results are masked unless you ask for them. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked.cc",
+        "url": "https://checkleaked.cc"
+      },
+      "homepage": "https://checkleaked.cc/developers",
+      "repository": "https://github.com/eduair94/CheckLeakedCC",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "data-breach",
+        "osint",
+        "pwned",
+        "password-security",
+        "threat-intelligence"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/CheckLeakedCC",
+        "sha": "f1305de85c01da62aedee263b47f8e413810fafb"
+      }
     }
   ]
 }
