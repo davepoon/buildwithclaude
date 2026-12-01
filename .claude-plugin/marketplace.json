@@ -26,8 +26,8 @@
   "plugins": [
     {
       "name": "socialmediascraper-research",
-      "description": "17 MIT social media research Skills. Free installation; data operations need customer OAuth/API keys and prepaid API balance. Static metadata validation only; no paid end-to-end runtime test.",
-      "version": "1.0.0",
+      "description": "20 MIT social media research Skills. Free installation; data operations need customer OAuth/API keys and prepaid API balance. Static metadata validation only; no paid end-to-end runtime test.",
+      "version": "1.1.0",
       "author": {
         "name": "SocialMediaScraper",
         "url": "https://socialmediascraper.org/"
@@ -45,7 +45,7 @@
       "source": {
         "source": "github",
         "repo": "aistudio12/socialmediascraper-skills",
-        "sha": "c4a1d82052cb44395510e88a616bca452791f3fb"
+        "sha": "e42723077247538117c5dd5c92c65c65d85ba50a"
       }
     },
     {
