@@ -1439,5 +1439,19 @@
       "/plugin marketplace add guinea19820623-star/aurora-curtains-theme",
       "/plugin install aurora-curtains-theme@aurora-curtains-theme"
     ]
+  },
+  {
+    "slug": "event-horizon",
+    "name": "Event Horizon",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/event-horizon",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A supermassive black hole ray-traced through curved spacetime on the GPU: a thin accretion disk lensed into its double arch over and under the shadow, a razor-thin photon ring and bent stars, in five slow views from edge-on to an eclipse lensed into a ring. The pointer slows time around it and a click feeds it a stream of matter. A glow round the shadow follows the context, the scene redshifts when the prompt cache goes cold, and light mode shows its photographic negative.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/event-horizon/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/event-horizon",
+      "/plugin install event-horizon@event-horizon"
+    ]
   }
 ]
