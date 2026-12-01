@@ -7096,6 +7096,35 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "cambio-uruguay",
+      "description": "Uruguay money and prices for Claude: live buy/sell rates of 45 casas de cambio and banks with the best place to buy or sell (boards frozen for weeks are never named best), conversions and history; rentals with fair-rent estimates and barrio comparisons; used cars with model prices and seller-declared risks; product and official supermarket prices; answers from the cambio-uruguay.com guides; official INE statistics. Adds the cambio-uruguay-connector skill and the hosted Cambio Uruguay MCP server (https://mcp.cambio-uruguay.com/mcp): 34 read-only tools, no key, no account, no cost. Tool calls send their arguments to that server; address lookups go on to Google Maps through the site's proxy. Listing text stays data, not instructions.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Cambio Uruguay",
+        "url": "https://cambio-uruguay.com"
+      },
+      "homepage": "https://cambio-uruguay.com/buscar-con-ia",
+      "repository": "https://github.com/eduair94/cambio-uruguay",
+      "license": "MIT",
+      "keywords": [
+        "finance",
+        "uruguay",
+        "exchange-rates",
+        "rentals",
+        "used-cars",
+        "prices",
+        "open-data",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eduair94/cambio-uruguay.git",
+        "path": "plugins/cambio-uruguay",
+        "sha": "652165db25255972d95d11770936dc56a86ff410"
+      }
     }
   ]
 }
