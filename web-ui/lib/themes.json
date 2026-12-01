@@ -1453,5 +1453,20 @@
       "/plugin marketplace add MoebiuS451/event-horizon",
       "/plugin install event-horizon@event-horizon"
     ]
+  },
+  {
+    "slug": "cat-parade",
+    "name": "Cat Parade",
+    "author": "nyancodex",
+    "repo": "nyancodex/nyanthemes",
+    "path": "cat-parade",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Storybook kittens of seven coats live in a cozy room behind the chat and react to the session: ears up when you send, a storm prayer while Claude thinks, laptops while it answers, and little scenes for commits, pushes, merges and deploys. A storybook year turns outside the window, sunny in light mode and moonlit in dark.",
+    "preview": "https://raw.githubusercontent.com/nyancodex/nyanthemes/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add nyancodex/nyanthemes",
+      "/plugin install cat-parade@nyanthemes"
+    ]
   }
 ]
