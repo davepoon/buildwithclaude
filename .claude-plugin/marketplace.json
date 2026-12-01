@@ -7096,6 +7096,35 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "pm-os",
+      "description": "Eight product-manager skills: PRD, user stories, OKRs, backlog prioritization, funnel read, competitor profile, launch checklist and exec update. Every figure must come from your input or be labelled as an assumption, target or TBD; no invented benchmarks. Evals are in the repo.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Avinash Gaurav",
+        "url": "https://github.com/avinashgaurav"
+      },
+      "homepage": "https://github.com/avinashgaurav/pm-os/tree/main/plugin",
+      "repository": "https://github.com/avinashgaurav/pm-os",
+      "license": "MIT",
+      "keywords": [
+        "product-management",
+        "prd",
+        "okrs",
+        "user-stories",
+        "prioritization",
+        "launch",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/avinashgaurav/pm-os.git",
+        "path": "plugin",
+        "ref": "main",
+        "sha": "febf53d09e6e1488031119938ffe7ab2c3fc475b"
+      }
     }
   ]
 }
