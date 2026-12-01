@@ -7096,6 +7096,32 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "whatsapp-data",
+      "description": "Check whether phone numbers are on WhatsApp, read their public profile and business profile, clean phone lists in bulk, search a database of WhatsApp business records by country, category or map radius, and add carrier, Telegram, web and data-breach enrichment through the WhatsApp Data API (whatsapp.checkleaked.cc). Service status and pricing are free; every lookup needs a paid WHATSAPP_DATA_API_KEY and sends the looked-up numbers to whatsapp-proxy.checkleaked.cc. The skill asks before more than ~10 paid calls, masks breach passwords, drops AI ethnicity estimates and declines lookups of private people without a reason. Lookups never message the number. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked",
+        "url": "https://whatsapp.checkleaked.cc"
+      },
+      "homepage": "https://whatsapp.checkleaked.cc/docs",
+      "repository": "https://github.com/eduair94/whatsapp-mcp-server",
+      "license": "MIT",
+      "keywords": [
+        "whatsapp",
+        "phone-lookup",
+        "phone-validation",
+        "osint",
+        "business-leads",
+        "data-enrichment"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/whatsapp-mcp-server",
+        "sha": "a79a12a469045c203b3aec7bf22854ee6a620bd7"
+      }
     }
   ]
 }
