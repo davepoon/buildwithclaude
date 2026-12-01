@@ -6468,8 +6468,8 @@
     },
     {
       "name": "hermoso",
-      "description": "Launch and market from your coding agent: put the site you built live with a domain, email and payments, then research ads, make image and video ads, post and schedule, and run campaigns. Eleven skills that drive the hermoso CLI, pinned to hermoso@0.1.681. Requires a Hermoso account (free to start).",
-      "version": "1.5.0",
+      "description": "Launch and market from your coding agent: put the site you built live with a domain, email and payments, then research ads, make image and video ads, post and schedule, and run campaigns. Eleven skills that drive the hermoso CLI, pinned to hermoso@0.1.705. Requires a Hermoso account (free to start).",
+      "version": "1.5.13",
       "author": {
         "name": "Hermoso AI",
         "url": "https://hermoso.ai"
@@ -6491,7 +6491,7 @@
       "source": {
         "source": "github",
         "repo": "hermoso-ai/hermoso",
-        "sha": "c9f3476e577448841b910e4c938b68c2fcfb2a1d"
+        "sha": "3178c824b96f6e7842e39877776c47320b67cbe6"
       }
     },
     {
