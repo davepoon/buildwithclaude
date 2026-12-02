@@ -7096,6 +7096,32 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "aymu",
+      "description": "Search and install Astro + Tailwind CSS website templates and sections from the Aymu library. Bundles the Aymu remote MCP server (OAuth sign-in) and a skill that walks Claude through search, preview and install with the Aymu CLI, which checks the project and never overwrites files without approval.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Aymu",
+        "url": "https://aymu.dev"
+      },
+      "homepage": "https://aymu.dev/docs/mcp",
+      "repository": "https://github.com/aymu-dev/aymu-agent-kit",
+      "license": "MIT",
+      "keywords": [
+        "astro",
+        "tailwindcss",
+        "website-templates",
+        "sections",
+        "landing-page",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "aymu-dev/aymu-agent-kit",
+        "sha": "e96d233a3e4cf2cfe2b0f15b95f81737c1c07c96"
+      }
     }
   ]
 }
