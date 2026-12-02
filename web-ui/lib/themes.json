@@ -1385,17 +1385,17 @@
     ]
   },
   {
-    "slug": "matrix-rain",
-    "name": "Matrix Rain",
+    "slug": "desktop-matrix-rain",
+    "name": "Desktop Matrix Rain",
     "author": "MoebiuS451",
-    "repo": "MoebiuS451/matrix-rain",
+    "repo": "MoebiuS451/claude-desktop-matrix-rain",
     "kind": "desktop",
     "appearance": "both",
     "description": "Phosphor-green digital rain drawn by a GPU shader: original vector glyphs light up under a white head and fade in place, part under the pointer and ripple on click. A context gauge glows along the bottom, the rain turns cyan when the prompt cache goes cold, and a light Ink variant writes it in navy on paper.",
-    "preview": "https://raw.githubusercontent.com/MoebiuS451/matrix-rain/main/docs/preview.png",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-matrix-rain/main/docs/preview.png",
     "install": [
-      "/plugin marketplace add MoebiuS451/matrix-rain",
-      "/plugin install matrix-rain@matrix-rain"
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-matrix-rain@moebius451"
     ]
   },
   {
@@ -1413,17 +1413,17 @@
     ]
   },
   {
-    "slug": "blue-marble",
-    "name": "Blue Marble",
+    "slug": "desktop-blue-marble",
+    "name": "Desktop Blue Marble",
     "author": "MoebiuS451",
-    "repo": "MoebiuS451/blue-marble",
+    "repo": "MoebiuS451/claude-desktop-blue-marble",
     "kind": "desktop",
-    "appearance": "dark",
+    "appearance": "both",
     "description": "The Earth seen from orbit, drawn by a GPU shader from NASA Blue Marble land and Natural Earth coastlines: six slow camera sequences from sun glint to a sunrise behind the limb, drifting clouds, an aurora on the night side, and storms that follow the pointer, with cyclones on click. An orbit ring fills as the context grows, and the Earth freezes when the prompt cache goes cold.",
-    "preview": "https://raw.githubusercontent.com/MoebiuS451/blue-marble/main/docs/preview.png",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-blue-marble/main/docs/preview.png",
     "install": [
-      "/plugin marketplace add MoebiuS451/blue-marble",
-      "/plugin install blue-marble@blue-marble"
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-blue-marble@moebius451"
     ]
   },
   {
@@ -1441,17 +1441,31 @@
     ]
   },
   {
-    "slug": "event-horizon",
-    "name": "Event Horizon",
+    "slug": "desktop-event-horizon",
+    "name": "Desktop Event Horizon",
     "author": "MoebiuS451",
-    "repo": "MoebiuS451/event-horizon",
+    "repo": "MoebiuS451/claude-desktop-event-horizon",
     "kind": "desktop",
     "appearance": "both",
     "description": "A supermassive black hole ray-traced through curved spacetime on the GPU: a thin accretion disk lensed into its double arch over and under the shadow, a razor-thin photon ring and bent stars, in five slow views from edge-on to an eclipse lensed into a ring. The pointer slows time around it and a click feeds it a stream of matter. A glow round the shadow follows the context, the scene redshifts when the prompt cache goes cold, and light mode shows its photographic negative.",
-    "preview": "https://raw.githubusercontent.com/MoebiuS451/event-horizon/main/docs/preview.png",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-event-horizon/main/docs/preview.png",
     "install": [
-      "/plugin marketplace add MoebiuS451/event-horizon",
-      "/plugin install event-horizon@event-horizon"
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-event-horizon@moebius451"
+    ]
+  },
+  {
+    "slug": "desktop-fourfiveone",
+    "name": "Desktop FourFiveOne",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-fourfiveone",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Fire along the bottom of the window, after Fahrenheit 451: a fluid simulated on the GPU every frame, black-body flames in high dynamic range, rising embers, smoke and heat haze, over a blue-black night or a page scorched along its edge. The pointer fans the flames and a click drops a burning book page; the context gauge is a heat halo, a burn front and a reading in degrees Fahrenheit (231K tokens reads 231 °F).",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-fourfiveone/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-fourfiveone@moebius451"
     ]
   }
 ]
