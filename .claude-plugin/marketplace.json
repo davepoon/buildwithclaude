@@ -7232,6 +7232,35 @@
         "path": "plugins/cambio-uruguay",
         "sha": "652165db25255972d95d11770936dc56a86ff410"
       }
+    },
+    {
+      "name": "pm-os",
+      "description": "Eight product-manager skills: PRD, user stories, OKRs, backlog prioritization, funnel read, competitor profile, launch checklist and exec update. Every figure must come from your input or be labelled as an assumption, target or TBD; no invented benchmarks. Evals are in the repo.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Avinash Gaurav",
+        "url": "https://github.com/avinashgaurav"
+      },
+      "homepage": "https://github.com/avinashgaurav/pm-os/tree/main/plugin",
+      "repository": "https://github.com/avinashgaurav/pm-os",
+      "license": "MIT",
+      "keywords": [
+        "product-management",
+        "prd",
+        "okrs",
+        "user-stories",
+        "prioritization",
+        "launch",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/avinashgaurav/pm-os.git",
+        "path": "plugin",
+        "ref": "main",
+        "sha": "febf53d09e6e1488031119938ffe7ab2c3fc475b"
+      }
     }
   ]
 }
