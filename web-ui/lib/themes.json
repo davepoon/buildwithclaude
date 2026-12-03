@@ -1481,5 +1481,19 @@
       "/plugin marketplace add nghhung/celestial-blade",
       "/plugin install celestial-blade@celestial-blade"
     ]
+  },
+  {
+    "slug": "pixel-candy",
+    "name": "Pixel Candy",
+    "author": "AllieQQQ",
+    "repo": "AllieQQQ/pixel-candy",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Strawberry-milk pink by day and soft plum by night, with 52 hand-drawn pixel sweets (cake slices, swiss rolls, lollipops, macarons, little hearts and more) drifting down both sides of the window.",
+    "preview": "https://raw.githubusercontent.com/AllieQQQ/pixel-candy/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add AllieQQQ/pixel-candy",
+      "/plugin install pixel-candy@pixel-candy"
+    ]
   }
 ]
