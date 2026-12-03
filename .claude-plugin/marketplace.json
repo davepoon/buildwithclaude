@@ -7097,6 +7097,34 @@
         "repo": "mvanhorn/last30days-skill",
         "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
       }
+    },
+    {
+      "name": "chordsi",
+      "description": "ChordSI by Chord: 34 skills for crypto and market data, each a SKILL.md and a Python 3 standard library script that calls the Chord API (api.getchord.xyz). Trade skills (swap, tokenized stocks, Solana swap, cross-chain move, send) show the amount, route, fee and minimum received, wait for the user's yes in a later message, then prepare an unsigned transaction that the user's own wallet signs. Read skills cover token safety checks, holders, charts, live trades, smart money, wallet PnL, market map and calendar, prediction odds, DeFi yields, liquidations, backtests and keyless RPC on 30+ chains through MoltNode. Optional CHORD_API_KEY (free key at chordsi.xyz/me): trade skills are free to call; other calls have a free allowance of 300 calls and 5 Ask questions per 30 days, then cost $0.006 a call or $0.05 a question from a prepaid credit. No hooks, commands or MCP server.",
+      "author": {
+        "name": "Chord",
+        "url": "https://getchord.xyz"
+      },
+      "homepage": "https://chordsi.xyz",
+      "repository": "https://github.com/tuantqse90/chordsi",
+      "license": "MIT",
+      "keywords": [
+        "crypto",
+        "dex",
+        "swap",
+        "defi",
+        "market-data",
+        "onchain",
+        "tokenized-stocks",
+        "agent-skills"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "github",
+        "repo": "tuantqse90/chordsi",
+        "sha": "2d31a322d52f661d453d6711666e27e14a682fc2"
+      },
+      "strict": false
     }
   ]
 }
