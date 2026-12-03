@@ -1,5 +1,6 @@
 ---
 name: wan30-media
+category: media-content
 description: Estimate, create, poll, and download Wan30 videos with the user's wan30.video account through @wan30/cli or its seven MCP tools. Use for a Wan30 text, first-frame, or reference video. Account, model, estimate, and task reads do not create a video. Generation spends purchased credits and needs an explicit confirmation after the estimate. Sign-up, check-in, and gift credits alone do not qualify.
 license: MIT
 ---
