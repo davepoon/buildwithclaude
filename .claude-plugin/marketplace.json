@@ -7261,6 +7261,36 @@
         "ref": "main",
         "sha": "febf53d09e6e1488031119938ffe7ab2c3fc475b"
       }
+    },
+    {
+      "name": "sendbird-client",
+      "description": "18 skills and 4 agents that add Sendbird Chat (including authentication and sessions), UIKit, and Calls to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the SDK installed in the project. It runs local shell scripts as hooks; see \"What runs on your machine\" in the README.",
+      "version": "1.0.9",
+      "author": {
+        "name": "Sendbird",
+        "url": "https://sendbird.com"
+      },
+      "homepage": "https://tools.docs.sendbird.com/plugins/client",
+      "repository": "https://github.com/sendbird/sendbird-client-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "sendbird",
+        "chat",
+        "uikit",
+        "calls",
+        "ios",
+        "android",
+        "react",
+        "react-native",
+        "in-app-chat"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/sendbird/sendbird-client-plugin.git",
+        "path": "plugins/sendbird-client",
+        "sha": "cdeafa2f6a4911ca7698136ae1bbb40c66c24ab2"
+      }
     }
   ]
 }
