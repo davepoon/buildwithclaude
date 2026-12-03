@@ -1467,5 +1467,19 @@
       "/plugin marketplace add MoebiuS451/claude-plugins",
       "/plugin install desktop-fourfiveone@moebius451"
     ]
+  },
+  {
+    "slug": "celestial-blade",
+    "name": "Celestial Blade",
+    "author": "nghhung",
+    "repo": "nghhung/celestial-blade",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A xianxia night theme: animated sword-and-moon scenes, flying-sword formations that follow your cursor and answer your clicks, and a matching terminal look with snippet cards.",
+    "preview": "https://raw.githubusercontent.com/nghhung/celestial-blade/main/docs/images/demo-night-sea.gif",
+    "install": [
+      "/plugin marketplace add nghhung/celestial-blade",
+      "/plugin install celestial-blade@celestial-blade"
+    ]
   }
 ]
