@@ -1525,5 +1525,19 @@
       "/plugin marketplace add nyancodex/nyanthemes",
       "/plugin install cat-parade@nyanthemes"
     ]
+  },
+  {
+    "slug": "sparks-of-civilization",
+    "name": "Sparks of Civilization",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/sparks-of-civilization-theme",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "The night side of the Earth from the International Space Station, drawn live on the GPU: city lights from NASA's Black Marble stream toward you along coasts and roads, clouds lit by the real moon flicker with lightning, fishing fleets glow at sea, aurora hangs toward the poles, and Starlink trains and meteors pass. Click the ground to hear its name, country and local time, and drag the ✥ pad above the prompt to look around and stay there.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/sparks-of-civilization-theme/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/sparks-of-civilization-theme",
+      "/plugin install sparks-of-civilization-theme@sparks-of-civilization-theme"
+    ]
   }
 ]
