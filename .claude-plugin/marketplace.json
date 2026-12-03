@@ -7291,6 +7291,35 @@
         "path": "plugins/sendbird-client",
         "sha": "cdeafa2f6a4911ca7698136ae1bbb40c66c24ab2"
       }
+    },
+    {
+      "name": "motion-website",
+      "description": "Builds websites and landing pages whose hero does something on screen (a camera fly-through into a photo, a WebGL particle portrait, a photo that moves like water) in Next.js, React (Vite) or Astro with Tailwind CSS v4. Starts from the full source of three released Aymu hero sections, rebrands the chosen one, then screenshots the scroll on desktop, phone and reduced motion and fixes what it finds.",
+      "version": "1.0.2",
+      "author": {
+        "name": "Aymu",
+        "url": "https://aymu.dev"
+      },
+      "homepage": "https://github.com/aymu-dev/motion-website-skill",
+      "repository": "https://github.com/aymu-dev/motion-website-skill",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "landing-page",
+        "hero-section",
+        "webgl",
+        "threejs",
+        "nextjs",
+        "react",
+        "astro",
+        "tailwindcss"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/aymu-dev/motion-website-skill.git",
+        "path": "plugins/motion-website",
+        "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
+      }
     }
   ]
 }
