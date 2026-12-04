@@ -7320,6 +7320,34 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "groundsocial-skills",
+      "description": "20 skills for social media research on the Groundsocial API: brand mention scans, competitor audits, creator vetting, subreddit and Reddit pain-point research, TikTok and cross-platform trend scans, YouTube transcripts, comment mining and more. Read-only; ships the hosted Groundsocial MCP server (OAuth or API key).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Groundsocial",
+        "url": "https://groundsocial.dev"
+      },
+      "homepage": "https://groundsocial.dev",
+      "repository": "https://github.com/shivanshmehendiratta/groundsocial-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "reddit",
+        "tiktok",
+        "youtube",
+        "social-listening",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "shivanshmehendiratta/groundsocial-skills",
+        "sha": "dddc8c291896956b83855c55a04e1d030cb7f974"
+      }
     }
   ]
 }
