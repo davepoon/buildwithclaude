@@ -7320,6 +7320,33 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "mimikflow",
+      "description": "MimikFlow connector and two skills for Claude Code. Work your hot leads from your AI assistant: buying signals, multichannel follow-up (LinkedIn, email, WhatsApp), who to call first, replies to approve and booked meetings. Connects the hosted MimikFlow MCP server (https://mimikflow.com/api/mcp, Streamable HTTP, OAuth sign-in, no API key); needs a MimikFlow account (paid, 14-day free trial). The skills ask for confirmation before anything is sent or any credit is spent.",
+      "version": "1.2.1",
+      "author": {
+        "name": "MimikFlow",
+        "url": "https://mimikflow.com"
+      },
+      "homepage": "https://mimikflow.com/features/mcp",
+      "repository": "https://github.com/mohamedalani/mimikflow-mcp",
+      "license": "MIT",
+      "keywords": [
+        "sales",
+        "lead-generation",
+        "prospecting",
+        "ai-sdr",
+        "email",
+        "whatsapp",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "mohamedalani/mimikflow-mcp",
+        "sha": "1565c271c91b584eada82df6da9c844e5cb6e302"
+      }
     }
   ]
 }
