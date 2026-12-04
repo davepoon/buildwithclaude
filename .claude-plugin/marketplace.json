@@ -7320,6 +7320,36 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "almighty-3d",
+      "description": "Almighty 3D asset pipeline plugin: keyless remote Streamable HTTP MCP server (https://almighty.you/api/mcp) and Agent Skill for 3D game asset workflows (GLB, Draco GLB, Mixamo FBX, USDZ, VRM, STL), verified Godot 4 / Unity / Unreal Engine 5 / Blender 4.2+ / Three.js / Babylon.js import snippets, 25+ local zero-upload browser 3D converters, public 3D gallery search, and Almighty Studio prompt preparation. Read-only MCP tools are free with no API key or sign-in required.",
+      "author": {
+        "name": "Almighty",
+        "url": "https://almighty.you"
+      },
+      "homepage": "https://almighty.you/mcp",
+      "repository": "https://github.com/founden-bot/almighty-3d-mcp",
+      "license": "MIT",
+      "keywords": [
+        "3d",
+        "glb",
+        "fbx",
+        "godot",
+        "unity",
+        "unreal",
+        "blender",
+        "threejs",
+        "mcp",
+        "gamedev"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "founden-bot/almighty-3d-mcp",
+        "sha": "624aa6955471e0ac4f599df68e32b8aaa3cd9823"
+      },
+      "strict": false
     }
   ]
 }
