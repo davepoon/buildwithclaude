@@ -1539,5 +1539,19 @@
       "/plugin marketplace add guinea19820623-star/sparks-of-civilization-theme",
       "/plugin install sparks-of-civilization-theme@sparks-of-civilization-theme"
     ]
+  },
+  {
+    "slug": "paper-sunset",
+    "name": "Paper Sunset",
+    "author": "gani-pibit",
+    "repo": "gani-pibit/paper-sunset",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A cut-paper sunset over a layered sea: drifting waves, clouds, gulls and a sailboat by day, a paper moon and twinkling stars by night. Your messages are sunset-coloured paper notes; Claude's replies are plain paper cards.",
+    "preview": "https://raw.githubusercontent.com/gani-pibit/paper-sunset/main/docs/preview-light.png",
+    "install": [
+      "/plugin marketplace add gani-pibit/paper-sunset",
+      "/plugin install paper-sunset@paper-sunset"
+    ]
   }
 ]
