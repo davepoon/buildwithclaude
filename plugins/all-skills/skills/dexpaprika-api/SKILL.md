@@ -1,56 +1,52 @@
 ---
 name: dexpaprika-api
 category: finance
-description: "Access DeFi data from DexPaprika: token prices, liquidity pools, OHLCV, transactions across 34+ blockchains and 30M+ pools. Free, no API key needed. Install MCP: add https://mcp.dexpaprika.com/sse as SSE server, or install plugin: /plugin marketplace add coinpaprika/claude-marketplace"
+description: "Access on-chain DEX data from DexPaprika: token prices, liquidity pools, OHLCV and technical indicators across 30+ blockchains. Free tier with no API key to start. Install MCP: add https://mcp.dexpaprika.com/streamable-http as an HTTP server, or install plugin: /plugin marketplace add coinpaprika/claude-marketplace"
 ---
 
 # DexPaprika API
 
-Access DeFi data across 34+ blockchains, 30M+ liquidity pools, and 28M+ tokens via the DexPaprika MCP server.
+Access on-chain DEX data across 30+ blockchains and tens of millions of pools and tokens via the hosted DexPaprika MCP server.
 
 ## Setup
 
-Add the MCP server to your Claude Code config:
+Add the MCP server to Claude Code:
 
-```json
-{
-  "mcpServers": {
-    "dexpaprika": {
-      "url": "https://mcp.dexpaprika.com/sse"
-    }
-  }
-}
+```bash
+claude mcp add --transport http dexpaprika https://mcp.dexpaprika.com/streamable-http
 ```
 
-Or install the full plugin (includes agent + 4 skills):
+Or install the full plugin (includes agent + skills):
 ```
 /plugin marketplace add coinpaprika/claude-marketplace
 /plugin install dexpaprika@coinpaprika-plugins
 ```
 
-## Available MCP Tools (14)
+## Available MCP Tools (20)
 
-- `getCapabilities` — Server capabilities, workflow examples, network synonyms
-- `getNetworks` — List 34+ supported blockchains
-- `getStats` — Platform-wide statistics
-- `getNetworkDexes` — DEXes on a network
-- `getNetworkPools` — Top pools (sortable by volume, price, txns)
-- `getNetworkPoolsFilter` — Filter pools by volume, txns, creation date
-- `getDexPools` — Pools for a specific DEX
-- `getPoolDetails` — Pool details (tokens, volume, liquidity)
-- `getPoolOHLCV` — Historical price candles (1m to 24h intervals)
-- `getPoolTransactions` — Recent swaps and trades
-- `getTokenDetails` — Token price, liquidity, metrics
-- `getTokenPools` — All pools containing a token
-- `getTokenMultiPrices` — Batch prices for up to 10 tokens
-- `search` — Search tokens, pools, DEXes across all networks
+- `getCapabilities`: onboarding guide, workflow patterns, network synonyms
+- `getNetworks` / `getStats`: supported chains and platform totals
+- `getNetworkDexes` / `getDexPools`: DEXes on a network and their pools
+- `getNetworkPools` / `getNetworkPoolsFilter`: top pools, or pools filtered by volume, liquidity, creation date
+- `getPoolDetails` / `getPoolOHLCV` / `getPoolIndicator`: one pool's snapshot, candles, RSI/EMA/MACD/Bollinger/VWAP
+- `getPoolTransactions`: a pool's recent swaps (needs your own Dev or Pro key)
+- `getTokenDetails` / `getTokenPools` / `getTopTokens` / `filterNetworkTokens`: token data and discovery
+- `getTokenMultiPrices`: prices for up to 10 tokens in one call
+- `getTokenOHLCV` / `getTokenIndicator`: token-level candles and indicators (need your own Dev or Pro key)
+- `search`: tokens, pools and DEXes across all networks
+- `submitFeedback`: report a problem to the DexPaprika team
+
+Every read tool takes a short `rationale` string saying why it is called.
 
 ## Common Network IDs
 
 `ethereum`, `solana`, `bsc`, `polygon`, `arbitrum`, `base`, `avalanche`, `optimism`, `sui`, `ton`, `tron`
 
-## Rate Limits
+Call `getNetworks` for the full list.
 
-- Free: 10,000 requests/day, no API key needed
+## Limits and plans
+
+- Free tier with no API key to start; a free key from https://console.dexpaprika.com raises the limits. Free data is delayed; paid plans are real-time.
+- Current limits and prices: https://dexpaprika.com/api/pricing
 - Docs: https://docs.dexpaprika.com
-- Streaming: https://streaming.dexpaprika.com (real-time SSE, ~1s updates)
+- Streaming (SSE): https://docs.dexpaprika.com/streaming/introduction
