@@ -7320,6 +7320,56 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "kling-ai",
+      "description": "Official Kling AI Global Claude Code plugin for image and video creation through the Global Kling remote MCP service. OAuth required; generation uses Global Kling credits.",
+      "version": "1.4.0",
+      "author": {
+        "name": "Kling AI",
+        "url": "https://github.com/klingai-tech"
+      },
+      "homepage": "https://kling.ai/app/mcp/guide",
+      "repository": "https://github.com/klingai-tech/claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "kling",
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "claude-code"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "klingai-tech/claude-plugin",
+        "sha": "6c6348076b03f5e713399b1bd7e1d8b770115bc1"
+      }
+    },
+    {
+      "name": "kling-ai-cn",
+      "description": "Official Kling AI China Claude Code plugin for image and video creation through the China Kling remote MCP service. OAuth required; generation uses China Kling credits.",
+      "version": "1.3.3",
+      "author": {
+        "name": "Kling AI",
+        "url": "https://github.com/klingai-tech"
+      },
+      "homepage": "https://klingai.com/app/mcp/guide",
+      "repository": "https://github.com/klingai-tech/claude-plugin-cn",
+      "license": "MIT",
+      "keywords": [
+        "kling",
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "claude-code"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "klingai-tech/claude-plugin-cn",
+        "sha": "acc7791f4fc6ce5c7462e1a9989bc424f8cfd8aa"
+      }
     }
   ]
 }
