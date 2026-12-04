@@ -7320,6 +7320,31 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "speedhumanizer",
+      "description": "Rewrites AI-sounding text so it reads naturally and checks it with an AI detector. One skill, a standard-library Python script and the hosted SpeedHumanizer MCP server (https://speedhumanizer.ai/mcp, OAuth sign-in). Text you rewrite or check with them is sent to speedhumanizer.ai. Rewriting uses a word balance: new accounts get 1,000 free words, then one-time packs. AI detection is free. Without an account, Claude edits the text itself. No hooks.",
+      "version": "1.0.0",
+      "author": {
+        "name": "SpeedHumanizer",
+        "url": "https://speedhumanizer.ai"
+      },
+      "homepage": "https://speedhumanizer.ai/humanizer-skill",
+      "repository": "https://github.com/speedhumanizer/humanizer-skill",
+      "license": "MIT",
+      "keywords": [
+        "humanizer",
+        "ai-detector",
+        "writing",
+        "editing",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "speedhumanizer/humanizer-skill",
+        "sha": "bb7222444ceff30b58c857b66bb236ef857057ae"
+      }
     }
   ]
 }
