@@ -7606,6 +7606,31 @@
         "repo": "hboon/linkbunny-exchange-claude",
         "sha": "10406af92f5719b02203eee9371efe5ec87fb55e"
       }
+    },
+    {
+      "name": "features",
+      "description": "Send to Features: a skill that hands a task from a Claude Code session to Features for Mac, where a lead coding agent per feature plans the work and starts a track in each repository it touches, each in its own Git worktree. The skill writes a self-contained prompt, shows it to you, and opens Features' New feature window with it filled in, in the product that has your repository (a features://new link). Nothing is sent until you press Send in Features, and the link never picks the agent, model or mode. Needs macOS with Features installed (free; Apple silicon, macOS 14 or later), Python 3 and Git. One skill and a standard-library Python script that reads the checkout's GitHub origin and opens the link; no network calls, hooks, commands or MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Conceited Software",
+        "url": "https://github.com/conceited-software"
+      },
+      "homepage": "https://getfeatures.app/?c=directory-buildwithclaude",
+      "repository": "https://github.com/conceited-software/features-skills",
+      "license": "MIT",
+      "keywords": [
+        "features",
+        "handoff",
+        "worktree",
+        "multi-repo",
+        "macos"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "conceited-software/features-skills",
+        "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
+      }
     }
   ]
 }
