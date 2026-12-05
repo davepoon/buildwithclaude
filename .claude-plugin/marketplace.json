@@ -7423,6 +7423,33 @@
         "repo": "speedhumanizer/humanizer-skill",
         "sha": "77675b52d223cf5729a131803d3812a57b4092f6"
       }
+    },
+    {
+      "name": "orpheus",
+      "description": "Connects the Claude Code agents on a computer to the Orpheus board with one command, /orpheus:connect. The command prints a link and a code; approve it in the browser and the sessions show on the board with each account's 5-hour and weekly use. Also /orpheus:status and /orpheus:disconnect. Needs Node.js 18+ and tmux.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Orpheus",
+        "url": "https://useorpheus.com"
+      },
+      "homepage": "https://useorpheus.com/claude-code-plugin?utm_source=buildwithclaude&utm_medium=listing&utm_campaign=orph_devdist_v1",
+      "repository": "https://github.com/useorpheus/orpheus-statusline",
+      "license": "MIT",
+      "keywords": [
+        "orpheus",
+        "connect",
+        "agents",
+        "tmux",
+        "usage",
+        "limits"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/useorpheus/orpheus-statusline.git",
+        "path": "plugins/orpheus",
+        "sha": "53d347fac236ddbd4d8d5e8d1dbee7687c058ac8"
+      }
     }
   ]
 }
