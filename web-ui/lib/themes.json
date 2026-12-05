@@ -1553,5 +1553,19 @@
       "/plugin marketplace add gani-pibit/paper-sunset",
       "/plugin install paper-sunset@paper-sunset"
     ]
+  },
+  {
+    "slug": "theme-shelf",
+    "name": "Theme Shelf",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/theme-shelf",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Keeps one desktop theme on at a time and switches between the themes you have in the same session, no new session needed: a Themes button above the prompt lists them, and Off turns them all off. Browse opens a pane of the desktop themes listed here, with previews and search, and installs one only after asking, naming whose code it is.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/theme-shelf/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/theme-shelf",
+      "/plugin install theme-shelf@theme-shelf"
+    ]
   }
 ]
