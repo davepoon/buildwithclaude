@@ -7631,6 +7631,33 @@
         "repo": "conceited-software/features-skills",
         "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
       }
+    },
+    {
+      "name": "kunavo",
+      "description": "Kunavo skill and local MCP connector for finding model prices, text and media tasks, and calling-key usage costs. Requires a Kunavo account and API key; generation uses paid prepaid balance. The MCP connector needs Node.js 20.3+.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Kunavo",
+        "url": "https://kunavo.com"
+      },
+      "homepage": "https://kunavo.com",
+      "repository": "https://github.com/cooldk/kunavo-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "ai-gateway",
+        "mcp",
+        "model-pricing",
+        "usage",
+        "image-generation",
+        "video-generation",
+        "music-generation"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "github",
+        "repo": "cooldk/kunavo-claude-plugin",
+        "sha": "de12f33621988d428fce6fb1c022610a1591a5e3"
+      }
     }
   ]
 }
