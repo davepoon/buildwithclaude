@@ -1,0 +1,25 @@
+{
+  "name": "craftcamp-web-intel",
+  "displayName": "CraftCamp Web Intelligence",
+  "version": "1.0.0",
+  "description": "Connect Claude Code to 10 hosted Streamable HTTP web-intelligence MCP servers on Apify ($0 Actor start fee, $5/mo free Apify credit, no API key required with OAuth 2.1): Career Site ATS Jobs Scraper, Domain Enricher & Contact Scraper, Shopify Store Scraper, llms.txt & AI Crawler Checker, App Store & Google Play Scraper, Google News & RSS Feed Scraper, Polymarket & Kalshi Prediction Market Scraper, SEC EDGAR Filings Scraper, Substack Scraper & Apple Podcasts, and Chrome Extension Scraper.",
+  "author": {
+    "name": "CraftCamp1",
+    "url": "https://github.com/CraftCamp1"
+  },
+  "homepage": "https://craftcamp1.github.io/apify-mcp-servers/",
+  "repository": "https://github.com/CraftCamp1/apify-mcp-servers",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "apify",
+    "web-scraping",
+    "seo",
+    "llms-txt",
+    "shopify",
+    "ats-jobs",
+    "sec-edgar",
+    "polymarket",
+    "domain-enrichment"
+  ]
+}
