@@ -7631,6 +7631,33 @@
         "repo": "conceited-software/features-skills",
         "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
       }
+    },
+    {
+      "name": "fetchproof",
+      "description": "Five research skills backed by the Fetchproof public-data API: creator teardowns (YouTube, TikTok, Instagram, X), outlier videos with their opening hooks, Meta Ad Library competitor research, YouTube transcripts, and Reddit pain-point research. Each skill runs a small Python script with your FETCHPROOF_API_KEY. No MCP server, hooks, commands or agents.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Fetchproof",
+        "url": "https://github.com/fetchproof"
+      },
+      "homepage": "https://github.com/fetchproof/skill",
+      "repository": "https://github.com/fetchproof/skill",
+      "license": "MIT",
+      "keywords": [
+        "youtube",
+        "tiktok",
+        "meta-ads",
+        "ad-library",
+        "reddit",
+        "transcripts",
+        "research"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "fetchproof/skill",
+        "sha": "80008a59cac66e152790955dea2f7213b51e924a"
+      }
     }
   ]
 }
