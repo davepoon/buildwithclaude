@@ -7554,6 +7554,33 @@
         "repo": "waterdolphinkiller/slimepulse",
         "sha": "3c84943496d5e172d2ba07e8a9b75ead0cc16934"
       }
+    },
+    {
+      "name": "cerver",
+      "description": "Run work on your own computers from Claude Code: your Macs and Linux boxes as one pool, plus cloud computers (E2B, Vercel) on demand. A remote MCP server with Sign in with Cerver (OAuth, no key to paste) and the cerver-pool skill: check what is free, start a computer, run commands or hand a task to Claude Code or Codex, and stop when done.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Cerver",
+        "url": "https://cerver.ai"
+      },
+      "homepage": "https://cerver.ai",
+      "repository": "https://github.com/eyal-gor/cerver-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "compute",
+        "remote",
+        "sandbox",
+        "mcp",
+        "codex",
+        "claude-code"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eyal-gor/cerver-claude-plugin.git",
+        "path": "plugins/cerver",
+        "sha": "fc839c0733edaf03570397d07dce44330596844f"
+      }
     }
   ]
 }
