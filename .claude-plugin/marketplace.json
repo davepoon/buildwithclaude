@@ -7320,6 +7320,36 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "lane-kit",
+      "description": "Lane Kit from House Party Protocol, a local-first Python harness for multi-agent coding with Claude Code and Codex CLI. Parallel sessions (lanes) share one repo through a state board from CLAIMED to MERGED: an item reaches CHECKPOINT-READY only with evidence, VERIFIED only from a reviewer in another lane and another model family than its builders (cross-model maker-checker), and a red-tagged item needs the operator's approval before MERGED. Ships the /deliberate command (needs pip install house-party-protocol), two skills and four local Python hook entries: lane registration on SessionStart, a heartbeat on PostToolUse, a git guard on Bash and a territory guard on Edit/Write, both guards warning by default. Requires Python 3.9+ and PyYAML. Its scripts open no outbound connections; the optional Lane Dashboard binds to 127.0.0.1.",
+      "version": "1.11.2",
+      "author": {
+        "name": "Max Parisi",
+        "url": "https://rusharlabs.com"
+      },
+      "homepage": "https://rusharlabs.github.io/house-party-protocol/",
+      "repository": "https://github.com/rusharlabs/house-party-protocol",
+      "license": "MIT",
+      "keywords": [
+        "lane",
+        "lanes",
+        "multi-session",
+        "concurrency",
+        "maker-checker",
+        "git-guard",
+        "territory-guard",
+        "board",
+        "coordination"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/rusharlabs/house-party-protocol.git",
+        "path": "multi-session/lane-kit-1.11.2",
+        "sha": "fa8a8d783331fef0c43d8d8a240cd7054f6d3267"
+      }
     }
   ]
 }
