@@ -7527,6 +7527,33 @@
         "repo": "mohamedalani/mimikflow-mcp",
         "sha": "1565c271c91b584eada82df6da9c844e5cb6e302"
       }
+    },
+    {
+      "name": "slimepulse",
+      "description": "Lightweight (~2 MB) 3D WebGL2 desktop companion and visual lie-detector for Claude Code, Codex CLI, Cursor, and Gemini CLI. Ships a zero-dependency 5-tool stdio MCP server (`slimepulse_record_evidence`, `slimepulse_verify_claim`, `slimepulse_set_state`, `slimepulse_notify`, `slimepulse_report_usage`) plus local hook scripts (`hooks/guard-dangerous-command.mjs`, `hooks/lazy-check.mjs`) that watch `~/.claude/projects` logs, catch unverified or stale test claims, guard against destructive shell commands (`rm -rf`, `git push --force`, `DROP TABLE`), and bind strictly to `127.0.0.1:47890` with zero telemetry.",
+      "version": "6.4.0",
+      "author": {
+        "name": "waterdolphinkiller",
+        "url": "https://github.com/waterdolphinkiller"
+      },
+      "homepage": "https://waterdolphinkiller.github.io/slimepulse/",
+      "repository": "https://github.com/waterdolphinkiller/slimepulse",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "desktop-pet",
+        "truth-core",
+        "guardrails",
+        "hooks",
+        "mcp",
+        "webgl2"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "github",
+        "repo": "waterdolphinkiller/slimepulse",
+        "sha": "3c84943496d5e172d2ba07e8a9b75ead0cc16934"
+      }
     }
   ]
 }
