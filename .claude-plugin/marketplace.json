@@ -7320,6 +7320,31 @@
         "path": "plugins/motion-website",
         "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
       }
+    },
+    {
+      "name": "linkbunny-exchange",
+      "description": "Contextual nofollow link exchanges for sites you control. Bundles LinkBunny's hosted Exchange MCP server (browser OAuth sign-in, no API token) and a skill that walks Claude through site status, site registration and one link request at a time. You approve every placement before it goes live.",
+      "version": "1.0.0",
+      "author": {
+        "name": "LinkBunny",
+        "url": "https://getlinkbunny.com/about"
+      },
+      "homepage": "https://getlinkbunny.com/mcp#exchange",
+      "repository": "https://github.com/hboon/linkbunny-exchange-claude",
+      "license": "MIT",
+      "keywords": [
+        "backlinks",
+        "nofollow",
+        "link-exchange",
+        "seo",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "hboon/linkbunny-exchange-claude",
+        "sha": "10406af92f5719b02203eee9371efe5ec87fb55e"
+      }
     }
   ]
 }
