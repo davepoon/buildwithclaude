@@ -7631,6 +7631,32 @@
         "repo": "conceited-software/features-skills",
         "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
       }
+    },
+    {
+      "name": "sightradar-face-recognition",
+      "description": "Face recognition skills for the SightRadar API: find every photo of a person from one selfie, compare two faces, detect faces and check photo quality, bulk-index galleries with signed webhooks, delete face data with verified erasure, and migrate from AWS Rekognition. Seven skills; the agent states the cost and asks before any bulk run or permanent delete.",
+      "version": "1.0.0",
+      "author": {
+        "name": "SightRadar team",
+        "url": "https://sightradar.com"
+      },
+      "homepage": "https://sightradar.com",
+      "repository": "https://github.com/sightradar-hq/sightradar-skills",
+      "license": "MIT",
+      "keywords": [
+        "face-recognition",
+        "face-search",
+        "face-compare",
+        "face-detection",
+        "computer-vision",
+        "photos"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "sightradar-hq/sightradar-skills",
+        "sha": "70736f87047441c31934a35dc263ba9be6782646"
+      }
     }
   ]
 }
