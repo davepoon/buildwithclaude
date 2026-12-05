@@ -4033,7 +4033,7 @@
     {
       "name": "anode",
       "description": "A hidden background Windows desktop for agents: GUI automation, UI Automation, screenshots and app testing without taking over your mouse.",
-      "version": "0.11.3",
+      "version": "0.11.5",
       "author": {
         "name": "skulitom",
         "url": "https://github.com/skulitom"
@@ -4051,7 +4051,7 @@
       "source": {
         "source": "github",
         "repo": "skulitom/Anode",
-        "sha": "dc368ecd2c1fdaaa9c6cd7a9dfe74ccf1a36e6ce"
+        "sha": "d009881d9460a60024ae609774d77f79f6b04b66"
       }
     },
     {
