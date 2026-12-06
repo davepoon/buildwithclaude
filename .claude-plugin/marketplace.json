@@ -25,6 +25,29 @@
   },
   "plugins": [
     {
+      "name": "desearch",
+      "description": "Search the web and public social content, extract pages, find people and companies, and schedule recurring searches with Desearch. Requires a Desearch API key.",
+      "version": "0.6.0",
+      "author": {
+        "name": "Desearch AI",
+        "url": "https://www.desearch.ai"
+      },
+      "homepage": "https://desearch.ai",
+      "repository": "https://github.com/Desearch-ai/desearch-plugin",
+      "license": "MIT",
+      "keywords": [
+        "desearch",
+        "search",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "Desearch-ai/desearch-plugin",
+        "sha": "12437a7d94b854d772644654676e2efae096b53b"
+      }
+    },
+    {
       "name": "socialmediascraper-research",
       "description": "20 MIT social media research Skills. Free installation; data operations need customer OAuth/API keys and prepaid API balance. Static metadata validation only; no paid end-to-end runtime test.",
       "version": "1.1.0",
