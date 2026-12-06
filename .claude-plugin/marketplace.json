@@ -5092,7 +5092,7 @@
     {
       "name": "clawd-band",
       "description": "A band above the prompt: an animated Clawd sprite, five-hour and weekly usage bars with a countdown to each window's reset, and a context-window bar with a countdown until the prompt cache goes cold. A Claude Code mod; the sprite needs kitty's graphics protocol.",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "author": {
         "name": "SleepNoMore",
         "url": "https://github.com/nninkovic95"
@@ -5112,7 +5112,7 @@
         "source": "git-subdir",
         "url": "https://github.com/nninkovic95/clawd-band.git",
         "path": "plugins/clawd-band",
-        "sha": "fa326ea2e7896d5f590def89e3e1206e3b45ccf1"
+        "sha": "390a7b9ac63ec46570130763885d34b7768c0f8e"
       }
     },
     {
