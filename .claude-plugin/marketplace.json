@@ -7631,6 +7631,33 @@
         "repo": "conceited-software/features-skills",
         "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
       }
+    },
+    {
+      "name": "coldmemory",
+      "description": "Local-first AI agent memory for Claude Code over stdio MCP. Indexes local Markdown notes and repository docs into a local SQLite store with pure Python stdlib (zero runtime dependencies, $0 LLM calls at ingest, macOS and Linux). Returns live file:line quotes verified from disk on every query, includes a Keyed Decision Ledger (--why-not) that overrides stale logs and survives compaction, redacts secrets on ingest, and forgets deleted files on the next query. Single-tool mode (--tools memory_ask) uses 234 o200k_base schema tokens (198 wire tokens).",
+      "version": "0.3.8",
+      "author": {
+        "name": "ColdStack",
+        "url": "https://coldstack.dev"
+      },
+      "homepage": "https://coldstack.dev",
+      "repository": "https://github.com/ColdStack-dev/coldstack",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "mcp",
+        "markdown",
+        "local-first",
+        "sqlite",
+        "citations",
+        "decision-ledger"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "ColdStack-dev/coldstack",
+        "sha": "c15d5fde9cab52e23cc2c4c12868a44034c83931"
+      }
     }
   ]
 }
