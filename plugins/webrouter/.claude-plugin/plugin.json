@@ -1,0 +1,21 @@
+{
+  "name": "webrouter",
+  "displayName": "WebRouter",
+  "version": "0.17.0",
+  "description": "Search the web and read pages as clean markdown through the WebRouter MCP server (search, extract). Works with no API key; add provider keys only if you want more backends.",
+  "author": {
+    "name": "Nimbleway",
+    "url": "https://github.com/Nimbleway"
+  },
+  "homepage": "https://docs.webrouter.net/mcp-server",
+  "repository": "https://github.com/Nimbleway/webrouter",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "web-search",
+    "extract",
+    "research",
+    "markdown",
+    "no-api-key"
+  ]
+}

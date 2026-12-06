@@ -7631,6 +7631,28 @@
         "repo": "conceited-software/features-skills",
         "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
       }
+    },
+    {
+      "name": "webrouter",
+      "description": "Search the web and read pages as clean markdown through the WebRouter MCP server (search, extract). Works with no API key; add provider keys only if you want more backends.",
+      "version": "0.17.0",
+      "author": {
+        "name": "Nimbleway",
+        "url": "https://github.com/Nimbleway"
+      },
+      "homepage": "https://docs.webrouter.net/mcp-server",
+      "repository": "https://github.com/Nimbleway/webrouter",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mcp",
+        "web-search",
+        "extract",
+        "research",
+        "markdown",
+        "no-api-key"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/webrouter"
     }
   ]
 }
