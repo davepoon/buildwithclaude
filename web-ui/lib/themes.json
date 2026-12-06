@@ -1567,5 +1567,20 @@
       "/plugin marketplace add guinea19820623-star/theme-shelf",
       "/plugin install theme-shelf@theme-shelf"
     ]
+  },
+  {
+    "slug": "reskin-light",
+    "name": "Reskin light (17 themes)",
+    "author": "gregts",
+    "repo": "gregts/reskin-for-claude",
+    "path": "reskin-light",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Seventeen classic editor palettes, each with a light and a dark half: Nord, Dracula, Catppuccin, Tokyo Night, Solarized, Gruvbox, Rosé Pine, Kanagawa, a pure black OLED and more. Colours only. Pick one with /skin <name>.",
+    "preview": "https://raw.githubusercontent.com/gregts/reskin-for-claude/main/screenshots/nord.png",
+    "install": [
+      "/plugin marketplace add gregts/reskin-for-claude",
+      "/plugin install reskin-light@reskin-for-claude"
+    ]
   }
 ]
