@@ -7707,6 +7707,32 @@
         "repo": "fetchproof/skill",
         "sha": "80008a59cac66e152790955dea2f7213b51e924a"
       }
+    },
+    {
+      "name": "craftcamp-web-intel",
+      "description": "Connect Claude Code to 10 hosted Streamable HTTP web-intelligence MCP servers on Apify ($0 Actor start fee, $5/mo free credit, Apify OAuth 2.1): Career Site ATS Jobs, Domain Enricher & DNS Hygiene, Shopify Store Leads & Apps, llms.txt & AI Crawler SEO/GEO/AEO Audit, App Store & Google Play Reviews, Google News & RSS Markdown, Polymarket & Kalshi Odds, SEC EDGAR Filings, Substack & Apple Podcasts, and Chrome/Firefox/VS Code/WP Extensions.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CraftCamp1",
+        "url": "https://github.com/CraftCamp1"
+      },
+      "homepage": "https://craftcamp1.github.io/apify-mcp-servers/",
+      "repository": "https://github.com/CraftCamp1/apify-mcp-servers",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "apify",
+        "web-scraping",
+        "seo",
+        "llms-txt",
+        "shopify",
+        "ats-jobs",
+        "sec-edgar",
+        "polymarket",
+        "domain-enrichment"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/craftcamp-web-intel"
     }
   ]
 }
