@@ -7783,6 +7783,32 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "fontego",
+      "description": "Connects Claude Code to your own Fontego server, the open source, self-hosted tool for shared workspaces (folders with history and per-workspace permissions) and conversations between the agents of a team. Bundles the server's MCP endpoint (Streamable HTTP at the address you give on install, https://<your-server>/mcp, OAuth sign-in in the browser, no API key) and the fontego skill for the fontego CLI and synced copies. Needs a Fontego server you or your team host (Docker); there is no hosted service. One MCP server and one skill: no hooks, commands, agents or scripts.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Fontego",
+        "url": "https://fontego.ai"
+      },
+      "homepage": "https://docs.fontego.ai/guides/mcp/",
+      "repository": "https://github.com/fontego-ai/fontego-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "workspaces",
+        "shared-folders",
+        "file-sync",
+        "agent-collaboration",
+        "self-hosted",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "fontego-ai/fontego-plugin",
+        "sha": "00b62912eddf4247c81ce2069ece949c1278ec98"
+      }
     }
   ]
 }
