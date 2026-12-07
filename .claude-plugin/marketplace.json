@@ -7783,6 +7783,34 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "socialfaktory",
+      "description": "SocialFaktory's social media MCP server: write posts in a brand's voice, generate short video, and schedule or publish on TikTok, Instagram, YouTube, X, LinkedIn, Facebook, Pinterest and Threads. Connects the hosted server (https://www.socialfaktory.com/mcp, Streamable HTTP, OAuth 2.1) and adds one skill. Needs a SocialFaktory account; scheduling, publishing and generating need a paid plan.",
+      "version": "1.0.1",
+      "author": {
+        "name": "SocialFaktory",
+        "url": "https://www.socialfaktory.com"
+      },
+      "homepage": "https://www.socialfaktory.com/docs/mcp",
+      "repository": "https://github.com/socialfaktory/socialfaktory-mcp",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "social-media-scheduler",
+        "social-media-automation",
+        "mcp",
+        "content-scheduling",
+        "video-generation",
+        "brand-voice",
+        "marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "socialfaktory/socialfaktory-mcp",
+        "sha": "42e195989d0bcddcc522fd211173af6cc5696755"
+      }
     }
   ]
 }
