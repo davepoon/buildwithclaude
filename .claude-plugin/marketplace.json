@@ -7426,8 +7426,8 @@
     },
     {
       "name": "orpheus",
-      "description": "Connects the Claude Code agents on a computer to the Orpheus board with one command, /orpheus:connect. The command prints a link and a code; approve it in the browser and the sessions show on the board with each account's 5-hour and weekly use. Also /orpheus:status and /orpheus:disconnect. Needs Node.js 18+ and tmux.",
-      "version": "0.1.0",
+      "description": "Connects the Claude Code agents on a computer to the Orpheus board with one command, /orpheus:connect. The command prints a link and a code; approve it in the browser and the sessions show on the board with each account's 5-hour and weekly use. The same install adds hooks (a question Claude asks you also shows on the board and phone; long-term memory at session start) and a local MCP server (memory search/save, ask a person). Needs Node.js 18+ and tmux.",
+      "version": "0.2.0",
       "author": {
         "name": "Orpheus",
         "url": "https://useorpheus.com"
@@ -7448,7 +7448,7 @@
         "source": "git-subdir",
         "url": "https://github.com/useorpheus/orpheus-statusline.git",
         "path": "plugins/orpheus",
-        "sha": "53d347fac236ddbd4d8d5e8d1dbee7687c058ac8"
+        "sha": "55932d6526cc8c0e87fccc74a7728a84d41fee8d"
       }
     },
     {
