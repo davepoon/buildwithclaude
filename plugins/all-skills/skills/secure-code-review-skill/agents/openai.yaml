@@ -1,0 +1,4 @@
+interface:
+  display_name: "Secure Code Review Skill"
+  short_description: "Find security issues in new code without modifying it"
+  default_prompt: "Use $secure-code-review-skill to check the current changes for security issues and report their locations, trigger conditions, impact, and evidence. Do not modify files or propose fixes."
