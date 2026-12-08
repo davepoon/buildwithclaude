@@ -25,6 +25,33 @@
   },
   "plugins": [
     {
+      "name": "screvi",
+      "description": "Your reading library in Claude: semantic search over your book highlights (Kindle, Kobo, Apple Books, KOReader, PDFs), saved articles, notes and tags, plus daily review and saving/tagging articles. Connects the hosted Screvi MCP server (https://api.screvi.com/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when to use it. Needs a Screvi account (14-day free trial, no card).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Screvi",
+        "url": "https://screvi.com"
+      },
+      "homepage": "https://screvi.com/mcp",
+      "repository": "https://github.com/screvi/screvi-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "highlights",
+        "kindle",
+        "reading",
+        "notes",
+        "read-it-later",
+        "knowledge-management",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "screvi/screvi-claude-plugin",
+        "sha": "0e1687f17bdb8607fd6ba54c100633061cbee72f"
+      }
+    },
+    {
       "name": "desearch",
       "description": "Search the web and public social content, extract pages, find people and companies, and schedule recurring searches with Desearch. Requires a Desearch API key.",
       "version": "0.6.0",
