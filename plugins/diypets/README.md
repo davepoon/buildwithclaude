@@ -1,14 +1,37 @@
-# diypets  [![smresponsibilities/diypets MCP server](https://glama.ai/mcp/servers/smresponsibilities/diypets/badges/score.svg)](https://glama.ai/mcp/servers/smresponsibilities/diypets)  Cross-platform desktop mascot engine written in Rust (~7.8 MB idle RAM), with multi-pet herds, a built-in 2D/SVG sprite studio, and an MCP server for coding agents.  Live sandbox: [shivammahajan.com/diypets](https://shivammahajan.com/diypets/) · Package: [crates.io/crates/diypets](https://crates.io/crates/diypets)  ![DIYPets built-in mascots](docs/og-image.png)  ## Install  Windows x64 (PowerShell; download and review the script before running it): ```powershell $installer = Join-Path $env:TEMP "diypets-install.ps1" Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/smresponsibilities/diypets/main/install.ps1 -OutFile $installer & $installer ```  Linux x86-64 / macOS Apple Silicon: ```bash curl -fsSL https://raw.githubusercontent.com/smresponsibilities/diypets/main/install.sh -o diypets-install.sh bash diypets-install.sh ```  Both installers verify the published SHA-256 checksum and retain bundled assets. You can also download and extract a matching archive from [GitHub Releases](https://github.com/smresponsibilities/diypets/releases/latest). Start a new terminal or follow the PATH instructions. Other architectures must build from source.  From source via Cargo: ```bash cargo install diypets
+# DIYPets
 
-Package managers:
-```bash
-# Scoop (own bucket)
-scoop bucket add diypets https://github.com/smresponsibilities/diypets-bucket
-scoop install diypets
+Desktop pets for Claude Code with a local MCP server and an SVG mascot creation skill.
 
-# Homebrew (own tap, macOS arm64 / Linux x64)
-brew tap smresponsibilities/diypets
-brew install diypets
+## Prerequisites
+
+Install DIYPets and ensure `diypets` is on PATH. Restart Claude Code after changing PATH.
+
+Windows x64:
+
+```powershell
+winget install --id smresponsibilities.diypets --exact
 ```
 
-Distribution status: published on [crates.io](https://crates.io/crates/diypets); winget ([PR #487350](https://github.com/microsoft/winget-pkgs/pull/487350)) pending upstream review. ```  ## Usage  ```bash diypets                       # start desktop pet runner diypets say "Build passed"    # trigger a speech bubble on the active pet diypets mcp                   # run stdio MCP server for Claude / Cursor / Codex diypets hooks install all     # auto-wire Claude Code & Cursor lifecycle hooks diypets export-gif pet.xml    # export a lossless transparent looping GIF diypets doctor                # print config path, logs, herd state, and build info diypets --version             # print version, git commit, and target triple diypets-settings              # open herd & behavior settings UI diypets-creator               # open 2D/SVG pet studio ```  Right-click any pet or the system tray icon to drop a bouncy ball, toggle Follow Cursor, headpat, sleep, or clone up to 8 pets. Settings live in `%APPDATA%\diypets\settings.toml` (Windows) or `~/.config/diypets/settings.toml` (macOS/Linux); rotating logs auto-prune after 7 days in the sibling `logs/` directory.  ## What's included  | Component | Details | | :--- | :--- | | Runner (`diypets`) | Per-pixel layered transparency (Win32 `UpdateLayeredWindow`, Cocoa, X11/Wayland), window-ledge walking, squash-and-stretch physics, fullscreen auto-hide, multi-pet herds (up to 8). | | Packs | 5 built-in pixel mascots (Highland Cow, Dog, Polar Bear, Goat, Stegosaurus) plus on-demand eSheep XML pack catalog (27+ community packs). | | Studio (`diypets-creator`) | 128x128 layered pixel editor, Marquee Select, Mirror X, Onion Skinning, 1-click Auto-Outline, SVG auto-rigging, 4x EPX RotSprite rotation, live sandbox, and XML export. | | Agent MCP (`diypets mcp`) | Stdio & local HTTP MCP server for agent-driven reactions, custom SVG mascots, and herd management. |  ## MCP configuration  `mcp-name: io.github.smresponsibilities/diypets`  Add to Claude Desktop, Cursor, or Claude Code (`mcp.json`):  ```json {   "mcpServers": {     "diypets": {       "command": "diypets",       "args": ["mcp"]     }   } } ```  ### MCP tools  | Tool | Purpose | | :--- | :--- | | `launch_app` | Launch the desktop app from the stdio bridge if not running. | | `say` | Display a speech bubble (up to 160 characters). | | `react_pet` | Trigger a mascot reaction and optional speech bubble. | | `create_pet_from_svg` | Auto-rig, install and optionally spawn a mascot from inline SVG (up to 64 KiB) or a local SVG path. | | `spawn_pet` | Add a mascot to the herd (up to eight pets). | | `drop_ball` | Drop a physics toy for the herd. | | `set_follow_cursor` | Toggle cursor-following play mode. | | `list_herd` | Return active mascot count and pack IDs. |  The headless stdio bridge can initialize and list tools without a display. Desktop reactions require the running desktop app. The local HTTP endpoint accepts non-browser loopback clients and rejects unrelated browser origins (including other localhost ports); use the stdio transport for browser-based MCP inspectors via their local proxy. Close running DIYPets executables before upgrading on Windows.  ## Building & testing  ```bash cargo test --all-targets cargo clippy --all-targets -- -D warnings python scripts/validate_sprites.py   # checks sprite transparency, foot baselines, and generates walk GIFs ```  See [CONTRIBUTING.md](CONTRIBUTING.md) and [TICKETS.md](TICKETS.md) for open starter issues and roadmap items.  ## License  Dual-licensed under MIT or Apache-2.0.
+macOS Apple Silicon / Linux x64:
+
+```bash
+brew install smresponsibilities/tap/diypets
+```
+
+Other installation options: [GitHub releases](https://github.com/smresponsibilities/diypets/releases/latest) and [source instructions](https://github.com/smresponsibilities/diypets#install).
+
+## Usage
+
+The plugin connects to `diypets mcp` over stdio. Start the desktop app using `diypets` or the `launch_app` tool. The bridge can list tools without a display, but desktop reactions need the app running.
+
+Example prompts:
+
+- Show a speech bubble saying "Build passed".
+- Drop a toy ball for the pets.
+- Create a custom mascot from an SVG.
+
+The bundled `diypets-creator` skill describes the supported SVG format. Lifecycle hooks are optional and are not installed by this plugin.
+
+[Project source](https://github.com/smresponsibilities/diypets) · [Live sandbox](https://shivammahajan.com/diypets/)
+
+License: MIT OR Apache-2.0.

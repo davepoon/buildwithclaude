@@ -1,13 +1,13 @@
 ---
 name: diypets-creator
-description: Create, auto-rig, animate, and control ~7.8 MB native Rust DIYPets desktop mascots directly from AI prompts using the create_pet_from_svg MCP tool, 2D SVG CLI, and 1-click Claude Code / Cursor hooks.
+description: Create and control DIYPets desktop mascots using the local MCP server and SVG creator.
 ---
 
 # DIYPets Creator & Agent Companion Skill
 
-Give Claude Code, Cursor, Codex, or Claude Desktop the ability to generate custom rigged pixel-art desktop pets in 1 prompt and react to coding lifecycle events (~7.8 MB idle RAM, cross-platform Rust).
+Create custom pixel-art desktop pets and trigger their reactions through DIYPets.
 
-## 1. Connect Native stdio MCP Server
+## 1. Connect the local MCP server
 
 ```json
 {
@@ -20,12 +20,12 @@ Give Claude Code, Cursor, Codex, or Claude Desktop the ability to generate custo
 }
 ```
 
-Install 1-click lifecycle hooks:
+Optional: install lifecycle hooks only if the user requests them:
 ```bash
 diypets hooks install all
 ```
 
-## 2. Create & Spawn Any Custom Desktop Pet in 1 Tool Call
+## 2. Create and spawn a custom desktop pet
 
 1. Author a clean 128x128 SVG facing LEFT (`viewBox="0 0 128 128"`).
 2. Group semantic parts with `<g id="...">`: `body`, `front_leg`, `back_leg`, `wing`, `tail`, `ear`, `face`, `face_blink`, `face_happy`, `face_sleep`, `face_surprised`.
@@ -36,7 +36,9 @@ CLI fallback:
 diypets-creator --from-svg pet.svg --name "My Pet" --archetype quadruped --author "AI Agent" --activate
 ```
 
-## 3. All 7 MCP Tools (`diypets mcp`)
+## 3. MCP tools (`diypets mcp`)
+
+- `launch_app`: Launch the desktop app if it is not running.
 
 - `create_pet_from_svg`: Generate, auto-rig, install, and spawn a custom desktop pet from inline SVG or `.svg` file.
 - `react_pet`: Trigger `happy`, `hop`, `sleep`, `walk`, or `ball` with an optional speech bubble.

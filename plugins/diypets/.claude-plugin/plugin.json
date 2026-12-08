@@ -1,7 +1,7 @@
 {
   "name": "diypets",
   "version": "0.4.3",
-  "description": "Lightweight (~7.8 MB RAM) Rust desktop mascot engine with SVG pet generator MCP tool and 1-click Claude Code / Cursor hooks.",
+  "description": "Desktop mascot engine with a local MCP server and a skill for creating custom pets.",
   "author": {
     "name": "Shivam Mahajan",
     "url": "https://shivammahajan.com/diypets/"
@@ -12,9 +12,8 @@
     "desktop-pet",
     "mascot",
     "mcp",
-    "rust",
-    "codex"
+    "rust"
   ],
   "skills": "./skills",
-  "mcpServers": "./.mcp.json"
+  "homepage": "https://shivammahajan.com/diypets/"
 }
