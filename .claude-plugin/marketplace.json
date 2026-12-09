@@ -25,6 +25,32 @@
   },
   "plugins": [
     {
+      "name": "kreatix",
+      "description": "Schedule one video or post to many Instagram, TikTok, YouTube, Facebook, X, LinkedIn and Pinterest accounts from Claude, each with its own caption and time. Connects to the hosted Kreatix MCP server; sign in with a Kreatix account (paid plans, 7-day trial).",
+      "version": "0.3.0",
+      "author": {
+        "name": "Kreatix",
+        "url": "https://kreatix.cc"
+      },
+      "homepage": "https://kreatix.cc",
+      "repository": "https://github.com/abrahimceylan/kreatix-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "scheduler",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "abrahimceylan/kreatix-skills",
+        "sha": "602120d868be440dd98f1d7a2396a8b6c0804f36"
+      }
+    },
+    {
       "name": "desearch",
       "description": "Search the web and public social content, extract pages, find people and companies, and schedule recurring searches with Desearch. Requires a Desearch API key.",
       "version": "0.6.0",
