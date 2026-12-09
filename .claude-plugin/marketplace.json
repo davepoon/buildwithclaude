@@ -7783,6 +7783,32 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "sensai-seo-skills",
+      "description": "Eight free Agent Skills for editing content, checking claims against supplied sources and brainstorming search phrases. Skills only: no MCP server, hooks, commands or scripts, and no external requests. They need no SensAI account or API key.",
+      "version": "1.2.0",
+      "author": {
+        "name": "SensAI Academy",
+        "url": "https://sensai.io"
+      },
+      "homepage": "https://sensai.io/en/free-skills/",
+      "repository": "https://github.com/sensai-academy/sensai-free-skills",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "content-editing",
+        "seo",
+        "evidence",
+        "query-expansion",
+        "e-e-a-t"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "sensai-academy/sensai-free-skills",
+        "sha": "3ac88fc8dd829b9b19b402502d90adbebb1b4516"
+      }
     }
   ]
 }
