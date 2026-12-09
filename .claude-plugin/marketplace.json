@@ -7783,6 +7783,29 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "eventtia",
+      "description": "Manage events, attendees, registrations, agendas, check-ins and payments on Eventtia through Eventtia's official remote MCP server (51 tools). Sign in with your own Eventtia account over OAuth.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eventtia",
+        "url": "https://www.eventtia.com"
+      },
+      "homepage": "https://www.eventtia.com/mcp-server/",
+      "repository": "https://github.com/Eventtia/connect-mcp-server",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "eventtia",
+        "events",
+        "event-management",
+        "registration",
+        "attendees",
+        "check-in"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/eventtia"
     }
   ]
 }

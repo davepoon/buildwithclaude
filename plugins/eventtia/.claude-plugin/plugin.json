@@ -1,0 +1,23 @@
+{
+  "name": "eventtia",
+  "displayName": "Eventtia",
+  "version": "1.0.0",
+  "description": "Manage events, attendees, registrations, agendas, check-ins and payments on Eventtia from Claude Code through Eventtia's official remote MCP server (51 tools). Sign in with your own Eventtia account over OAuth; every action respects your Eventtia permissions.",
+  "author": {
+    "name": "Eventtia",
+    "url": "https://www.eventtia.com"
+  },
+  "homepage": "https://www.eventtia.com/mcp-server/",
+  "repository": "https://github.com/Eventtia/connect-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "eventtia",
+    "events",
+    "event-management",
+    "registration",
+    "attendees",
+    "check-in"
+  ],
+  "mcpServers": "./.mcp.json"
+}
