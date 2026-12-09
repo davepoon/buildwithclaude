@@ -7783,6 +7783,35 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "variantgate",
+      "description": "Sends every Bash command Claude Code wants to run to your VariantGate approvals inbox and waits for a person to approve or deny it from their phone, Slack, Telegram or email. A denial or no answer in time blocks the command; if the service cannot be reached, Claude Code's own permission prompt takes over. Also adds the hosted approvals MCP server and two skills (asking before risky actions, adding approval checks to code you build). Needs a free VariantGate account and an agent key.",
+      "version": "0.27.0",
+      "author": {
+        "name": "VariantGate",
+        "url": "https://variantgate.com"
+      },
+      "homepage": "https://variantgate.com/docs/integrations/claude-code#plugin",
+      "repository": "https://github.com/Clensh/variantgate-agent",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "hooks",
+        "pretooluse",
+        "approvals",
+        "human-in-the-loop",
+        "mobile",
+        "mcp"
+      ],
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Clensh/variantgate-agent.git",
+        "path": "integrations/claude-code",
+        "ref": "main",
+        "sha": "194f0ac67c28c82b3b208e945f581ba6ea36f480"
+      }
     }
   ]
 }
