@@ -7783,6 +7783,34 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "social-media-skills",
+      "description": "OpenShortForm by Virlo: open-source short-form video intelligence for TikTok, Instagram Reels and YouTube Shorts. A free account audit that measures every post against the creator's own typical views (no API key), plus 17 skills for niche breakouts, trend radar, hook bank, sound scout, content ideas, scripts, competitor watch, creator and video teardowns, creator finder, audience voice, Meta ad watch, and launch/niche monitors (live data via the Virlo MCP/API).",
+      "version": "1.1.0",
+      "author": {
+        "name": "Virlo",
+        "url": "https://dev.virlo.ai"
+      },
+      "homepage": "https://github.com/Virlo-AI/openshortform",
+      "repository": "https://github.com/Virlo-AI/openshortform",
+      "license": "MIT",
+      "keywords": [
+        "short-form-video",
+        "tiktok",
+        "instagram-reels",
+        "youtube-shorts",
+        "content-marketing",
+        "meta-ad-library",
+        "outliers",
+        "marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Virlo-AI/openshortform",
+        "sha": "75f7686ea43af5b6ca0b854f64a9eb18c4947176"
+      }
     }
   ]
 }
