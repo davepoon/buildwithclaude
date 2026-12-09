@@ -39,7 +39,7 @@ Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a 
    - Codex: `codex mcp add taskade --url https://www.taskade.com/mcp`, then `codex mcp login taskade`
    - Other clients: add `https://www.taskade.com/mcp` as a remote MCP server
 2. Sign in with the Taskade account. A client that can only send a header can use a personal access token from `https://www.taskade.com/settings/api` as `Authorization: Bearer <token>`. Keep the token in the client configuration, never in the chat.
-3. Call `list_spaces`. The connection works when it answers. MCP access is part of every paid Taskade plan. If the result has `hiddenForPlan` and a `hint`, show the hint to the user: that workspace is on the Free plan.
+3. Call `list_spaces`. The connection works when it answers. MCP access is part of every Taskade plan, Free included. If the result has `hiddenForPlan` and a `hint`, show the hint to the user.
 
 For the official Taskade skills (a front door and one skill for each job), run `npx skills add taskade/skills`. An agent can also read the front-door skill at `https://www.taskade.com/SKILL.md`.
 
