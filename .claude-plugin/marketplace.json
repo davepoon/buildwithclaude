@@ -7783,6 +7783,32 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/webrouter"
+    },
+    {
+      "name": "decision-models",
+      "description": "Tells your coding agent which decision model to use for classify, route, gate, rank and judge tasks, with live benchmarks; MCP server and Claude plugin.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Huy Tieu",
+        "url": "https://github.com/huytieu"
+      },
+      "homepage": "https://decision.land/",
+      "repository": "https://github.com/huytieu/decision-model-leaderboard",
+      "license": "MIT",
+      "keywords": [
+        "decision-model",
+        "llm-as-a-judge",
+        "routing",
+        "moderation",
+        "classification",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "huytieu/decision-model-leaderboard",
+        "sha": "3c31c60f924f07e6e2ff6ae6e594e72e1e24f280"
+      }
     }
   ]
 }
