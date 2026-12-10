@@ -7785,9 +7785,9 @@
       "source": "./plugins/webrouter"
     },
     {
-      "name": "greenai",
+      "name": "greenai-guide",
       "description": "Green AI practice from greenai.guide: skills to right-size AI (smallest adequate model, routing, caching, batching), write energy-efficient AI code, estimate and report AI energy, carbon and water with sources, and buy AI with green criteria; a /green-ai-review command that reports suggestions without changing code; and the read-only greenai.guide MCP server (https://greenai.guide/mcp, Streamable HTTP, no sign-in, no API key).",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "Digital Tactics Ltd",
         "url": "https://greenai.guide/"
@@ -7807,9 +7807,10 @@
       ],
       "category": "development",
       "source": {
-        "source": "github",
-        "repo": "DigitalTactics/greenai-claude-plugin",
-        "sha": "e16d9b42b62101cc6d80a59767c7bce11380b68f"
+        "source": "git-subdir",
+        "url": "https://github.com/DigitalTactics/greenai-claude-plugin.git",
+        "path": "plugins/greenai-guide",
+        "sha": "d0b7a0b9ab1a6981a05db9135675d0d5c90c7d2e"
       }
     }
   ]
