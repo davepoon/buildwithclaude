@@ -1582,5 +1582,20 @@
       "/plugin marketplace add gregts/reskin-for-claude",
       "/plugin install reskin-light@reskin-for-claude"
     ]
+  },
+  {
+    "slug": "navarasu-one-dark-classic",
+    "name": "One Dark Classic",
+    "author": "navarasu",
+    "repo": "navarasu/onedark.nvim",
+    "path": "extras/claude-code",
+    "kind": "terminal",
+    "appearance": "both",
+    "description": "One Dark in 6 dark styles (Dark, Darker, Cool, Deep, Warm, Warmer) and a light version of each, the same colours as onedark.nvim, VS Code and your terminal.",
+    "preview": "https://raw.githubusercontent.com/navarasu/onedark.nvim/master/.github/screenshots/ai-clis.png",
+    "install": [
+      "/plugin marketplace add navarasu/onedark.nvim",
+      "/plugin install onedark-classic@navarasu"
+    ]
   }
 ]
