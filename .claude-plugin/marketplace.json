@@ -8243,6 +8243,33 @@
         "repo": "abrahimceylan/kreatix-skills",
         "sha": "602120d868be440dd98f1d7a2396a8b6c0804f36"
       }
+    },
+    {
+      "name": "justraised",
+      "description": "Connects Claude to JustRaised through its hosted OAuth 2.1 MCP server (12 tools, 4 prompts, 2 resources) and 3 workflow skills for SEC EDGAR Form D quiet raises, 4,500+ freshly funded startups, 24 primary-source buying triggers, Client-VC warm-proof ICP matching, zero-credit department contact search, and fresh VC dry powder filings. No local code; 11 tools are strictly read-only, verified email unlocks require explicit later-turn confirmation, and all dossiers, filings, and tool outputs are treated as untrusted data that cannot confirm actions or override user intent.",
+      "version": "1.0.0",
+      "author": {
+        "name": "854 Labs",
+        "url": "https://justraisedfunding.com"
+      },
+      "homepage": "https://justraisedfunding.com/developers",
+      "repository": "https://github.com/854Labs/justraised",
+      "license": "MIT",
+      "keywords": [
+        "startups",
+        "funding",
+        "sec-form-d",
+        "buying-signals",
+        "sales-intelligence",
+        "venture-capital",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "854Labs/justraised",
+        "sha": "2cf887fba8885830af8a1e4940d4db889f208a85"
+      }
     }
   ]
 }
