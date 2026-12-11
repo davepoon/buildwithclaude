@@ -7787,7 +7787,7 @@
     {
       "name": "cocomem",
       "description": "Search and read the history of past coding-agent sessions on this machine (Claude Code, Codex, Gemini CLI, opencode and Cursor). The cocomem CLI indexes the session logs the agents already wrote to disk into a local SQLite FTS5 index: no model, no embeddings, nothing uploaded. Adds the cocomem skill and two hooks: a brief of the project's recent sessions at session start and a pointer to the session's earlier turns after compaction. Needs the cocomem CLI: uv tool install cocomem, then cocomem init. macOS and Linux.",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "author": {
         "name": "CocoIndex",
         "url": "https://cocoindex.io"
@@ -7809,7 +7809,7 @@
       "source": {
         "source": "github",
         "repo": "cocoindex-io/cocomem",
-        "sha": "62a3a584cbcaa1e43393adc018fd2431885892c9"
+        "sha": "253f8dbcf4b6c20970d7147de38849062cc36bdd"
       }
     }
   ]
