@@ -8084,6 +8084,40 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/eventtia"
+    },
+    {
+      "name": "rizamo",
+      "description": "Publish and schedule posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile and Bluesky, see how they did (analytics and audience), and answer comments, messages and Google reviews. Connects Rizamo's hosted MCP server (https://mcp.rizamo.com/mcp, Streamable HTTP, OAuth 2.1 sign-in, no API key to paste). Free for two social accounts, no card. MCP connection only: no skills, hooks, commands or scripts.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Rizamo",
+        "url": "https://rizamo.com"
+      },
+      "homepage": "https://rizamo.com/agents/",
+      "repository": "https://github.com/rizamohq/rizamo-mcp",
+      "license": "MIT",
+      "keywords": [
+        "rizamo",
+        "social-media",
+        "scheduler",
+        "instagram",
+        "facebook",
+        "tiktok",
+        "threads",
+        "linkedin",
+        "youtube",
+        "google-business-profile",
+        "bluesky",
+        "analytics",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/rizamohq/rizamo-mcp.git",
+        "path": "claude",
+        "sha": "05a9c64d3b74589b7d6a83db3848555b4c1f982d"
+      }
     }
   ]
 }
