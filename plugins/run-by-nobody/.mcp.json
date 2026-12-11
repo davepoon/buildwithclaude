@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "run-by-nobody": { "type": "http", "url": "https://runbynobody.com/mcp" }
+  }
+}
