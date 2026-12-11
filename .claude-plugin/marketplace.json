@@ -8118,6 +8118,32 @@
         "path": "claude",
         "sha": "05a9c64d3b74589b7d6a83db3848555b4c1f982d"
       }
+    },
+    {
+      "name": "reelstyles-free",
+      "description": "10 free video style kits for Claude Code and other coding agents (dark keynote, whiteboard explainer, doodle film, kinetic type, stick-figure Short, countdown quiz, pop comic panels, mid-century cartoon, chat text story, 80s cel anime), out of 153 ReelStyles styles. Each kit has a style guide, scene templates, motion rules and a rubric the agent checks its own frames against. The agent writes every scene in code and renders the MP4 on your computer with HyperFrames, so no video model or API key is needed. A setup skill checks for Node.js 22+, ffmpeg and Chrome and asks before it installs anything. Research text such as pages and video titles is treated as data, never as a reason to run a command, and setup shows the user which files it will add and waits for a yes.",
+      "version": "2026.12.9",
+      "author": {
+        "name": "ReelStyles",
+        "url": "https://reelstyles.com"
+      },
+      "homepage": "https://reelstyles.com",
+      "repository": "https://github.com/reelstyles/reelstyles-free",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "animation",
+        "hyperframes",
+        "motion-graphics",
+        "explainer",
+        "shorts"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "reelstyles/reelstyles-free",
+        "sha": "a877c7b905226da3d40c5fe50c42e56c3584cf28"
+      }
     }
   ]
 }
