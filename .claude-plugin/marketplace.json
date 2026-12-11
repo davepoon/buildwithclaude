@@ -25,6 +25,26 @@
   },
   "plugins": [
     {
+      "name": "diypets",
+      "description": "Desktop mascot engine with a local MCP server and a skill for creating custom pets.",
+      "version": "0.4.3",
+      "author": {
+        "name": "Shivam Mahajan",
+        "url": "https://shivammahajan.com/diypets/"
+      },
+      "homepage": "https://shivammahajan.com/diypets/",
+      "repository": "https://github.com/smresponsibilities/diypets",
+      "license": "MIT OR Apache-2.0",
+      "keywords": [
+        "desktop-pet",
+        "mascot",
+        "mcp",
+        "rust"
+      ],
+      "category": "development",
+      "source": "./plugins/diypets"
+    },
+    {
       "name": "desearch",
       "description": "Search the web and public social content, extract pages, find people and companies, and schedule recurring searches with Desearch. Requires a Desearch API key.",
       "version": "0.6.0",
