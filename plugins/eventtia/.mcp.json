@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "eventtia": {
+      "type": "http",
+      "url": "https://connect-mcp.eventtia.com/mcp"
+    }
+  }
+}
