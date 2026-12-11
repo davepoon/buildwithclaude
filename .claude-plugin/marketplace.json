@@ -8167,6 +8167,32 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/alphaosint-mcp"
+    },
+    {
+      "name": "standup",
+      "description": "Writes your standup update for a day, a week or a month from your git commits and your coding agents' sessions (Claude Code, Codex, Cursor, Gemini CLI, opencode and more), with token counts and an estimated cost. Local Python scripts and a local stdio MCP server; no network unless you turn on GitHub.",
+      "version": "0.10.0",
+      "author": {
+        "name": "What Could Go Wrong",
+        "url": "https://github.com/wcgwhq"
+      },
+      "homepage": "https://standup.wcgw.fun/claude-code/",
+      "repository": "https://github.com/wcgwhq/standup",
+      "license": "MIT",
+      "keywords": [
+        "standup",
+        "git",
+        "productivity",
+        "token-usage",
+        "agents"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wcgwhq/standup.git",
+        "path": "plugin",
+        "sha": "a066660e7dfaf5b8cf351f02b258f6b054b2b8f3"
+      }
     }
   ]
 }
