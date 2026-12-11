@@ -5585,7 +5585,7 @@
     {
       "name": "tokentab",
       "description": "See what Claude Code is spending while you work: every API call priced from the first prompt, a live cost pane, and budget limits that warn or stop. No setup, no account, nothing sent over the network. A Claude Code mod; needs Claude Code 2.1.304 or later.",
-      "version": "1.17.1",
+      "version": "1.17.3",
       "author": {
         "name": "Supertab",
         "url": "https://supertab.co"
@@ -5606,7 +5606,7 @@
         "source": "git-subdir",
         "url": "https://github.com/getsupertab/claude-marketplace.git",
         "path": "plugins/tokentab",
-        "sha": "d112690cb51a787967b4d9e42b3b26226e39fd99"
+        "sha": "662453a40312a6cb72c2e698ac73718124146393"
       }
     },
     {
