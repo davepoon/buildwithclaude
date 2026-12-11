@@ -8380,6 +8380,48 @@
         "repo": "cocoindex-io/cocoindex-code",
         "sha": "a552c3975b6fe611b96f275959cf255320980f99"
       }
+    },
+    {
+      "name": "batscrape-agent-skills",
+      "description": "Seven Agent Skills that collect public web data through BatScrape's Apify Actors: Threads and Reddit brand monitoring, TikTok and Douyin trend research, TikTok Shop product research, Realtor.com real estate research, and football fixtures and scores. Each skill shows a cost estimate and sets a cap before a paid run, and treats the scraped data as untrusted. Needs an Apify account; the Actors are paid per event.",
+      "version": "0.1.1",
+      "author": {
+        "name": "BatScrape",
+        "url": "https://batscrape.com"
+      },
+      "homepage": "https://github.com/batscrape/agent-skills",
+      "repository": "https://github.com/batscrape/agent-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "apify",
+        "web-scraping",
+        "social-listening",
+        "brand-monitoring",
+        "trend-research",
+        "tiktok",
+        "threads",
+        "reddit",
+        "douyin",
+        "real-estate",
+        "football",
+        "agent-skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "batscrape/agent-skills",
+        "sha": "d388d5fd9a870dd1a0b0f22e35aa7b266e659a4a"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/threads-brand-monitor/",
+        "./skills/reddit-brand-monitor/",
+        "./skills/tiktok-trend-research/",
+        "./skills/douyin-trend-research/",
+        "./skills/tiktok-shop-product-research/",
+        "./skills/real-estate-market-research/",
+        "./skills/football-scores-and-fixtures/"
+      ]
     }
   ]
 }
