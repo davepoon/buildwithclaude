@@ -8380,6 +8380,34 @@
         "repo": "cocoindex-io/cocoindex-code",
         "sha": "a552c3975b6fe611b96f275959cf255320980f99"
       }
+    },
+    {
+      "name": "asoscan",
+      "description": "App Store Optimization for your own App Store and Google Play apps, from ASOScan, a complete App Store Optimization platform also used in a web dashboard. Nine skills (keyword research with volume and difficulty, daily rank tracking and history, keyword opportunities, competitor keywords, review insights with replies you approve, and a metadata and ASO score audit) plus the hosted ASOScan MCP server (https://asoscan.com/mcp, OAuth sign-in). aso-fundamentals and asoscan-setup work without an account; the data skills need an ASOScan account (7-day free trial, no card; plans from $15 a month).",
+      "version": "1.3.8",
+      "author": {
+        "name": "ASOScan",
+        "url": "https://asoscan.com"
+      },
+      "homepage": "https://asoscan.com/features/aso-skill",
+      "repository": "https://github.com/ASOScan/aso-skills",
+      "license": "MIT",
+      "keywords": [
+        "app-store-optimization",
+        "aso",
+        "app-store",
+        "google-play",
+        "keyword-research",
+        "rank-tracking",
+        "app-marketing",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "ASOScan/aso-skills",
+        "sha": "bac585aa58a6a765e45d59a77872ecbe487e8770"
+      }
     }
   ]
 }
