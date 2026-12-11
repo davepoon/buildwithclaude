@@ -7860,6 +7860,27 @@
         "repo": "fontego-ai/fontego-plugin",
         "sha": "00b62912eddf4247c81ce2069ece949c1278ec98"
       }
+    },
+    {
+      "name": "every-signal",
+      "description": "Marketing evidence for Claude Code: sector briefs, task playbooks, published company teardowns and measured funnel benchmarks from Every Signal, each fact tagged by source. Hosted MCP server, read-only, no sign-in or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Every Signal",
+        "url": "https://everysignal.com"
+      },
+      "homepage": "https://everysignal.com",
+      "license": "MIT",
+      "keywords": [
+        "marketing",
+        "growth",
+        "funnels",
+        "benchmarks",
+        "teardowns",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/every-signal"
     }
   ]
 }
