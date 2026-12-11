@@ -8144,6 +8144,29 @@
         "repo": "reelstyles/reelstyles-free",
         "sha": "a877c7b905226da3d40c5fe50c42e56c3584cf28"
       }
+    },
+    {
+      "name": "alphaosint-mcp",
+      "description": "Connect Claude Code to five hosted Streamable HTTP MCP servers on Apify with Apify OAuth: YouTube Transcripts, Google Jobs, Google Flights, Google Scholar and Google AI Overview. Pay per use on your own Apify account; the free monthly credit covers light use.",
+      "version": "1.0.0",
+      "author": {
+        "name": "John Cole",
+        "url": "https://github.com/johnisanerd"
+      },
+      "homepage": "https://alphaosint.com/mcp/",
+      "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "apify",
+        "youtube-transcripts",
+        "google-jobs",
+        "google-flights",
+        "google-scholar",
+        "ai-overview"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/alphaosint-mcp"
     }
   ]
 }
