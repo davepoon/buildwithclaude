@@ -8299,6 +8299,32 @@
         "path": "plugins/greenai-guide",
         "sha": "d0b7a0b9ab1a6981a05db9135675d0d5c90c7d2e"
       }
+    },
+    {
+      "name": "done-receipts",
+      "description": "Stop hook that checks Claude's committed / pushed / tests passed / sent claims against successful tool calls in the same turn.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Junlong Zhu",
+        "url": "https://github.com/jonasun147852"
+      },
+      "repository": "https://github.com/jonasun147852/done-receipts",
+      "homepage": "https://github.com/jonasun147852/done-receipts",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "stop-hook",
+        "verification",
+        "git",
+        "testing"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/jonasun147852/done-receipts.git",
+        "path": "done-receipts",
+        "sha": "d834f334691a64c5fc4401bcaba2bde5e97b3bf0"
+      }
     }
   ]
 }
