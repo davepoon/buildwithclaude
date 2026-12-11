@@ -8380,6 +8380,35 @@
         "repo": "cocoindex-io/cocoindex-code",
         "sha": "a552c3975b6fe611b96f275959cf255320980f99"
       }
+    },
+    {
+      "name": "revyl-cli",
+      "description": "Revyl gives coding agents cloud iOS and Android devices, cloud browsers and cloud Macs. Skills drive the Revyl CLI to install a build, check a change on a device with screenshots and step results as evidence, run AI end-to-end tests and keep Atlas maps of the app's screens and flows. Bundles Revyl's hosted MCP server (https://backend.revyl.ai/api/v1/mcp, Streamable HTTP, OAuth sign-in or a Revyl API key). Needs a Revyl account.",
+      "version": "0.2.31",
+      "author": {
+        "name": "Revyl",
+        "url": "https://revyl.com"
+      },
+      "homepage": "https://docs.revyl.com/agents/mcp",
+      "repository": "https://github.com/RevylAI/revyl-cli",
+      "license": "MIT",
+      "keywords": [
+        "mobile",
+        "ios",
+        "android",
+        "testing",
+        "e2e",
+        "device",
+        "mcp",
+        "agent-skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/RevylAI/revyl-cli.git",
+        "path": "plugins/revyl",
+        "sha": "a4a87ebc0f65521e4b119a29fab61eb0ce8600ca"
+      }
     }
   ]
 }
