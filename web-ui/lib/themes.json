@@ -1582,5 +1582,19 @@
       "/plugin marketplace add gregts/reskin-for-claude",
       "/plugin install reskin-light@reskin-for-claude"
     ]
+  },
+  {
+    "slug": "claudecord",
+    "name": "Claudecord",
+    "author": "NassCT",
+    "repo": "NassCT/claudecord",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Discord's colors for the Claude app, in its four themes (Light, Ash, Dark, Onyx) plus sync with the system, picked with /claudecord. Your messages sit in a blurple-framed bubble, tool calls in embed-style cards with a blurple bar, and the spinner becomes Discord's typing indicator. Unofficial, not affiliated with Discord.",
+    "preview": "https://raw.githubusercontent.com/NassCT/claudecord/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add NassCT/claudecord",
+      "/plugin install claudecord@claudecord"
+    ]
   }
 ]
