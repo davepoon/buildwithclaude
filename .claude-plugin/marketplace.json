@@ -8353,6 +8353,33 @@
         "repo": "cocoindex-io/cocomem",
         "sha": "253f8dbcf4b6c20970d7147de38849062cc36bdd"
       }
+    },
+    {
+      "name": "cocoindex-code",
+      "description": "AST-based semantic code search with the ccc CLI: tree-sitter splits the repository into syntax-aware chunks, embeddings from a local model or a cloud provider go into a local sqlite-vec index, and re-indexing is incremental. Bundles the ccc skill, a SessionStart and PostToolUse hook that runs an incremental ccc index in projects already set up with ccc init, and the ccc mcp stdio server (one tool, search). Needs the ccc CLI: uv tool install --upgrade 'cocoindex-code[full]' for local embeddings, then ccc init in the repository.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CocoIndex",
+        "url": "https://cocoindex.io"
+      },
+      "homepage": "https://github.com/cocoindex-io/cocoindex-code",
+      "repository": "https://github.com/cocoindex-io/cocoindex-code",
+      "license": "Apache-2.0",
+      "keywords": [
+        "semantic-search",
+        "code-search",
+        "ast",
+        "tree-sitter",
+        "indexing",
+        "mcp",
+        "skill"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "cocoindex-io/cocoindex-code",
+        "sha": "a552c3975b6fe611b96f275959cf255320980f99"
+      }
     }
   ]
 }
