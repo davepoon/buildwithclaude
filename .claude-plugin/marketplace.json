@@ -7929,6 +7929,32 @@
         "repo": "socialfaktory/socialfaktory-mcp",
         "sha": "42e195989d0bcddcc522fd211173af6cc5696755"
       }
+    },
+    {
+      "name": "revo-flow",
+      "description": "Turns one request into a plan and a team of sub-agents with a live progress bar each, then a verification gate (lint, types, related tests, CRAP score, optional proof in Chrome or on a phone) must pass before the flow is called done. Opens the pull request, never merges it.",
+      "version": "3.15.1",
+      "author": {
+        "name": "Lilian Malinge",
+        "url": "https://github.com/LilianMLG"
+      },
+      "homepage": "https://github.com/LilianMLG/revo-flow",
+      "repository": "https://github.com/LilianMLG/revo-flow",
+      "license": "MIT",
+      "keywords": [
+        "orchestration",
+        "sub-agents",
+        "verification",
+        "testing",
+        "code-quality",
+        "pull-request"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "LilianMLG/revo-flow",
+        "sha": "e302b1643d6f5d6b75bfae7afd2f4eaf11daa504"
+      }
     }
   ]
 }
