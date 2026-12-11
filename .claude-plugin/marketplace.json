@@ -7808,6 +7808,32 @@
         "repo": "alexadams6ix/imagera-skills",
         "sha": "481a928012739ddc1fe382d09fcdcc3e839e016f"
       }
+    },
+    {
+      "name": "coldmemory",
+      "description": "Fast AI agent memory for Claude Code over stdio MCP. Indexes Markdown notes and repository docs into SQLite with pure Python stdlib (zero runtime dependencies, $0 LLM calls at ingest, macOS and Linux). Returns live file:line quotes verified from disk on every query, includes a Keyed Decision Ledger (--why-not) that overrides stale logs and survives compaction, redacts secrets on ingest, and forgets deleted files on the next query. Single-tool mode (--tools memory_ask) uses 234 o200k_base schema tokens (196 wire tokens).",
+      "version": "0.6.0",
+      "author": {
+        "name": "ColdStack",
+        "url": "https://coldstack.dev"
+      },
+      "homepage": "https://coldstack.dev",
+      "repository": "https://github.com/ColdStack-dev/coldstack",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "mcp",
+        "markdown",
+        "sqlite",
+        "citations",
+        "decision-ledger"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "ColdStack-dev/coldstack",
+        "sha": "d8e007b72cafe1ddd34f939f0c37408343fc7617"
+      }
     }
   ]
 }
