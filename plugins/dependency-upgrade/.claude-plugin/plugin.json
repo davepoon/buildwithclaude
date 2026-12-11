@@ -1,0 +1,11 @@
+{
+  "name": "dependency-upgrade",
+  "version": "1.0.0",
+  "description": "Guides a careful dependency upgrade: establish a baseline, order the work by risk, verify after each step, and commit each step on its own.",
+  "author": {
+    "name": "NortiQ Tools",
+    "url": "https://github.com/nortiqtools"
+  },
+  "repository": "https://github.com/nortiqtools/claude-skills",
+  "license": "MIT"
+}
