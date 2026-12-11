@@ -8035,6 +8035,32 @@
         "repo": "gettaskhold/taskhold-plugin",
         "sha": "55bb21cf2140b29663d96851e3dabf0e57eb59f1"
       }
+    },
+    {
+      "name": "scrapeatlas",
+      "description": "Social media research skills for AI agents, backed by the hosted ScrapeAtlas MCP server (https://api.scrapeatlas.com/mcp): outlier posts, comment mining, transcripts, ad library teardowns, influencer prospecting and social listening across public data from 60 platforms, with 435 documented endpoints.",
+      "version": "1.3.0",
+      "author": {
+        "name": "ScrapeAtlas",
+        "url": "https://scrapeatlas.com"
+      },
+      "homepage": "https://scrapeatlas.com/mcp/",
+      "repository": "https://github.com/ScrapeAtlas/social-media-agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "agent-skills",
+        "mcp",
+        "ad-library",
+        "transcripts"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "ScrapeAtlas/social-media-agent-skills",
+        "sha": "025861c13538eb9c9ba7124ebe59c0d835b4b27d"
+      }
     }
   ]
 }
