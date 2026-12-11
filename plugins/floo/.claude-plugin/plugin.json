@@ -1,0 +1,24 @@
+{
+  "name": "floo",
+  "displayName": "Floo",
+  "version": "1.0.0",
+  "description": "Floo - build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP. Connects Claude Code to the remote Floo MCP server (40 tools) with your Floo API key.",
+  "author": {
+    "name": "Floo",
+    "url": "https://getfloo.com"
+  },
+  "homepage": "https://getfloo.com/docs/guides/mcp",
+  "repository": "https://github.com/getfloo",
+  "license": "MIT",
+  "keywords": [
+    "floo",
+    "hosting",
+    "postgres",
+    "deployment",
+    "auth",
+    "scheduled-jobs",
+    "storage",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}
