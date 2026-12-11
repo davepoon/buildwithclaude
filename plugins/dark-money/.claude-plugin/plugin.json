@@ -1,0 +1,19 @@
+{
+  "name": "dark-money",
+  "description": "Cashback for AI agents: route a Dark Money member's purchases through tracked links so they earn cashback — 70% of the commission, $20 payout threshold. The human always completes checkout personally.",
+  "version": "0.1.0",
+  "author": {
+    "name": "James Stone",
+    "url": "https://darkmoney.strangefawkes.com"
+  },
+  "homepage": "https://darkmoney.strangefawkes.com",
+  "repository": "https://github.com/jamesdamonstone/dark-money",
+  "keywords": [
+    "cashback",
+    "finance",
+    "personal-finance",
+    "shopping",
+    "business-finance",
+    "mcp"
+  ]
+}
