@@ -1611,5 +1611,19 @@
       "/plugin marketplace add navarasu/onedark.nvim",
       "/plugin install onedark-classic@navarasu"
     ]
+  },
+  {
+    "slug": "desktop-moebius",
+    "name": "Desktop Moebius",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-moebius",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A one-sided band laid out as an infinity sign, drawn by a GPU shader: its half-twist travels round the loop as the camera sways and the band leans toward it, an iridescent film glides along it, MoebiuS on one lobe and an animated cat on the other, over Cassini ovals flowing behind. The pointer is a second light and a click sends a pulse round the infinity; the band's edges glow with the context gauge, a ripple runs round when work is delivered, and the band frosts when the prompt cache goes cold.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-moebius/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-moebius@moebius451"
+    ]
   }
 ]
