@@ -8437,6 +8437,35 @@
         "repo": "ASOScan/aso-skills",
         "sha": "bac585aa58a6a765e45d59a77872ecbe487e8770"
       }
+    },
+    {
+      "name": "variantgate",
+      "description": "Sends every Bash command Claude Code wants to run to your VariantGate approvals inbox and waits for a person to approve or deny it from their phone, Slack, Telegram or email. A denial or no answer in time blocks the command. The hook runs a bundled copy of the open-source client with node, so nothing is downloaded when it runs. Also guards edits to Claude Code's own settings, and adds the hosted approvals MCP server and two skills. Needs a free VariantGate account and an agent key.",
+      "version": "0.29.0",
+      "author": {
+        "name": "VariantGate",
+        "url": "https://variantgate.com"
+      },
+      "homepage": "https://variantgate.com/docs/integrations/claude-code#plugin",
+      "repository": "https://github.com/Clensh/variantgate-agent",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "hooks",
+        "pretooluse",
+        "approvals",
+        "human-in-the-loop",
+        "mobile",
+        "mcp"
+      ],
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Clensh/variantgate-agent.git",
+        "path": "integrations/claude-code",
+        "ref": "main",
+        "sha": "1ed64bc2b05b5f6fb0baec3f3270364305c8a451"
+      }
     }
   ]
 }
