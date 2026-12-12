@@ -1611,5 +1611,20 @@
       "/plugin marketplace add navarasu/onedark.nvim",
       "/plugin install onedark-classic@navarasu"
     ]
+  },
+  {
+    "slug": "raphael-core",
+    "name": "Raphael Core",
+    "author": "bhurn02",
+    "repo": "bhurn02/raphael-core",
+    "path": "mod",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Raphael from Tensura as a gold or teal voice core in the margin that pulses while Claude works, then speaks a one-line report of each reply in a local Kokoro voice, with English subtitles.",
+    "preview": "https://raw.githubusercontent.com/bhurn02/raphael-core/main/docs/images/app-raphael.png",
+    "install": [
+      "/plugin marketplace add bhurn02/raphael-core",
+      "/plugin install raphael-core@raphael-core"
+    ]
   }
 ]
