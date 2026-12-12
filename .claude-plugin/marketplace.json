@@ -8535,6 +8535,32 @@
         "./skills/real-estate-market-research/",
         "./skills/football-scores-and-fixtures/"
       ]
+    },
+    {
+      "name": "hyperframes",
+      "description": "HyperFrames skills from HeyGen: Claude Code creates, edits and renders videos as HTML compositions with the open-source HyperFrames framework (Apache-2.0), rendered to MP4 on your computer with headless Chrome and FFmpeg. Nine skills: the composition contract, the hyperframes CLI, the component registry, media (voiceover, music, captions, images), remaking a reference video, style sampling, slideshows, Figma import and Remotion ports. Needs Node.js 22.19+, Chrome and FFmpeg. The CLI sends pseudonymous usage data unless you run npx hyperframes telemetry disable; on a paid HeyGen plan the CLI skill's final render uses hyperframes cloud render, which spends that plan's credits.",
+      "version": "0.10.35",
+      "author": {
+        "name": "HeyGen",
+        "url": "https://hyperframes.heygen.com"
+      },
+      "homepage": "https://hyperframes.heygen.com",
+      "repository": "https://github.com/heygen-com/hyperframes",
+      "license": "Apache-2.0",
+      "keywords": [
+        "video",
+        "html",
+        "animation",
+        "motion-graphics",
+        "captions",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "heygen-com/hyperframes",
+        "sha": "01415e27c87b93f167ad17b7b84b7a2fca2f04cd"
+      }
     }
   ]
 }
