@@ -8615,6 +8615,60 @@
         "repo": "FlicLabs/mcpmails-mcp",
         "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
       }
+    },
+    {
+      "name": "rpg-maker-helper",
+      "description": "Claude explains your RPG Maker MV or MZ project and finds its bugs: events, switches, items, maps and plugins, in the words of the editor. Read only.",
+      "version": "1.0.7",
+      "author": {
+        "name": "oasis-b",
+        "url": "https://oasis-b.itch.io"
+      },
+      "homepage": "https://github.com/oasis-b/living-world-kit-lite/tree/main/rpg-maker-helper",
+      "repository": "https://github.com/oasis-b/living-world-kit-lite",
+      "license": "MIT",
+      "keywords": [
+        "rpg-maker",
+        "rpg-maker-mv",
+        "rpg-maker-mz",
+        "game-development",
+        "gamedev",
+        "debugging"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/oasis-b/living-world-kit-lite.git",
+        "path": "rpg-maker-helper",
+        "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
+      }
+    },
+    {
+      "name": "living-world-kit-lite",
+      "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
+      "version": "1.0.3",
+      "author": {
+        "name": "oasis-b",
+        "url": "https://oasis-b.itch.io"
+      },
+      "homepage": "https://github.com/oasis-b/living-world-kit-lite",
+      "repository": "https://github.com/oasis-b/living-world-kit-lite",
+      "license": "MIT",
+      "keywords": [
+        "rpg-maker",
+        "rpg-maker-mv",
+        "rpg-maker-mz",
+        "game-development",
+        "gamedev",
+        "debugging",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "oasis-b/living-world-kit-lite",
+        "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
+      }
     }
   ]
 }
