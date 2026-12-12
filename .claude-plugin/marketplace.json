@@ -8615,6 +8615,31 @@
         "repo": "FlicLabs/mcpmails-mcp",
         "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
       }
+    },
+    {
+      "name": "aops",
+      "description": "Use /aops:distribute to route coding tasks across configured CLI accounts or request independent review. If one login hits its quota, the next eligible worker can pick up a saved note and changed paths on a keyed write task. Optional hooks carry progress between Claude Code profiles. Requires Python 3.10+ and signed-in CLIs for routing. Eligible providers can receive task briefs, code, diffs and checkpoint details.",
+      "version": "0.3.1",
+      "author": {
+        "name": "Kapil Chauhan",
+        "url": "https://github.com/kapilnchauhan77"
+      },
+      "homepage": "https://kapilnchauhan77.github.io/aops/",
+      "repository": "https://github.com/kapilnchauhan77/aops",
+      "license": "MIT",
+      "keywords": [
+        "checkpoints",
+        "account-switching",
+        "codex",
+        "code-review",
+        "orchestration"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "kapilnchauhan77/aops",
+        "sha": "75620116f41358e4e62176117afefaac1b911547"
+      }
     }
   ]
 }
