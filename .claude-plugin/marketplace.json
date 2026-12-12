@@ -185,7 +185,7 @@
     },
     {
       "name": "tlsradar",
-      "description": "SSL/TLS certificate scanning, free Let's Encrypt issuance (private key stays local), and ongoing certificate-expiry monitoring — through a single remote MCP server. Free anonymous scans and cert issuance need no account; OAuth via /mcp unlocks ongoing monitoring.",
+      "description": "SSL/TLS certificate scanning, free Let's Encrypt issuance (private key stays local), and ongoing certificate-expiry monitoring \u2014 through a single remote MCP server. Free anonymous scans and cert issuance need no account; OAuth via /mcp unlocks ongoing monitoring.",
       "version": "0.6.1",
       "author": {
         "name": "TLS Radar",
@@ -257,7 +257,7 @@
     },
     {
       "name": "claude-ops",
-      "description": "Business operations command center for Claude Code — 30 skills, 14 agents, smart background daemon. Manage communications (WhatsApp/Email/Slack/Telegram), projects, infrastructure (AWS), revenue (Stripe+RevenueCat), e-commerce, marketing, monitoring (Datadog/New Relic/OTEL), and voice. Includes /gtm go-to-market planner, /ops:projects portfolio dashboard, and 4 parallel C-suite agents (YOLO mode).",
+      "description": "Business operations command center for Claude Code \u2014 30 skills, 14 agents, smart background daemon. Manage communications (WhatsApp/Email/Slack/Telegram), projects, infrastructure (AWS), revenue (Stripe+RevenueCat), e-commerce, marketing, monitoring (Datadog/New Relic/OTEL), and voice. Includes /gtm go-to-market planner, /ops:projects portfolio dashboard, and 4 parallel C-suite agents (YOLO mode).",
       "version": "1.7.0",
       "author": {
         "name": "Lifecycle Innovations Limited",
@@ -1813,7 +1813,7 @@
     },
     {
       "name": "shipwright",
-      "description": "Describe your app in plain English — Shipwright builds, tests, and deploys it autonomously. 9-phase pipeline, 4 stacks, enterprise-grade safety hooks.",
+      "description": "Describe your app in plain English \u2014 Shipwright builds, tests, and deploys it autonomously. 9-phase pipeline, 4 stacks, enterprise-grade safety hooks.",
       "version": "1.0.0",
       "author": {
         "name": "Nate Nelson",
@@ -1906,7 +1906,7 @@
     },
     {
       "name": "backlogd",
-      "description": "Turn Claude Code into a problem-driven scrum team. You file problems as Linear issues; an agent team runs the empirical Scrum loop (scope, solve, review, adapt) and owns the solutions. An independent reviewer gates every increment against its acceptance criteria, the Definition of Done, and a standards corpus. Runs on your Claude subscription via the official Linear MCP over OAuth — no API keys.",
+      "description": "Turn Claude Code into a problem-driven scrum team. You file problems as Linear issues; an agent team runs the empirical Scrum loop (scope, solve, review, adapt) and owns the solutions. An independent reviewer gates every increment against its acceptance criteria, the Definition of Done, and a standards corpus. Runs on your Claude subscription via the official Linear MCP over OAuth \u2014 no API keys.",
       "version": "1.0.0",
       "author": {
         "name": "Nicolai Bernsen",
@@ -1930,7 +1930,7 @@
     },
     {
       "name": "kegg-mcp-server",
-      "description": "Query the KEGG bioinformatics database — pathways, genes, compounds, drugs, enzymes, diseases, reactions, and more via 34 read-only MCP tools. No API key required.",
+      "description": "Query the KEGG bioinformatics database \u2014 pathways, genes, compounds, drugs, enzymes, diseases, reactions, and more via 34 read-only MCP tools. No API key required.",
       "version": "0.5.0",
       "author": {
         "name": "Lucas Servi",
@@ -1954,7 +1954,7 @@
     },
     {
       "name": "claude-wayfinder",
-      "description": "Helps Claude make deterministic, auditable choices about which agent and skills to use for a given task — replacing prose-scanning agent/skill selection with a typed scoring kernel that returns one of seven typed decisions with confidence, rationale, and alternatives.",
+      "description": "Helps Claude make deterministic, auditable choices about which agent and skills to use for a given task \u2014 replacing prose-scanning agent/skill selection with a typed scoring kernel that returns one of seven typed decisions with confidence, rationale, and alternatives.",
       "version": "1.2.0",
       "author": {
         "name": "Christopher Beaulieu",
@@ -2174,7 +2174,7 @@
     },
     {
       "name": "travel-agent-skill",
-      "description": "私人旅行管家 · Travel Agent — 在 Claude Code 中一句话规划完整旅行。AI 自动联网查实时车次、景点、美食信息，输出闭环行程并生成 HTML 攻略。每个行程项带 12306/携程/大众点评/高德/小红书一键跳转。",
+      "description": "\u79c1\u4eba\u65c5\u884c\u7ba1\u5bb6 \u00b7 Travel Agent \u2014 \u5728 Claude Code \u4e2d\u4e00\u53e5\u8bdd\u89c4\u5212\u5b8c\u6574\u65c5\u884c\u3002AI \u81ea\u52a8\u8054\u7f51\u67e5\u5b9e\u65f6\u8f66\u6b21\u3001\u666f\u70b9\u3001\u7f8e\u98df\u4fe1\u606f\uff0c\u8f93\u51fa\u95ed\u73af\u884c\u7a0b\u5e76\u751f\u6210 HTML \u653b\u7565\u3002\u6bcf\u4e2a\u884c\u7a0b\u9879\u5e26 12306/\u643a\u7a0b/\u5927\u4f17\u70b9\u8bc4/\u9ad8\u5fb7/\u5c0f\u7ea2\u4e66\u4e00\u952e\u8df3\u8f6c\u3002",
       "version": "4.0.0",
       "author": {
         "name": "XiaoiYuyao",
@@ -2186,8 +2186,8 @@
         "travel",
         "trip-planning",
         "itinerary",
-        "攻略",
-        "旅行"
+        "\u653b\u7565",
+        "\u65c5\u884c"
       ],
       "category": "productivity",
       "source": "./plugins/travel-agent-skill"
@@ -2441,7 +2441,7 @@
     },
     {
       "name": "traderspy-mcp",
-      "description": "TraderSpy — Read-only smart money tracking, AI trading signals, and elite trader leaderboard for crypto futures. Track whale positions across Binance, Hyperliquid, Bybit, and OKX. No order or withdrawal tools.",
+      "description": "TraderSpy \u2014 Read-only smart money tracking, AI trading signals, and elite trader leaderboard for crypto futures. Track whale positions across Binance, Hyperliquid, Bybit, and OKX. No order or withdrawal tools.",
       "author": {
         "name": "TraderSpy",
         "url": "https://traderspy.app"
@@ -2470,7 +2470,7 @@
     },
     {
       "name": "papi",
-      "description": "Persistent project management inside your AI coding tool. PAPI turns a plan into a cycle of scoped tasks, hands each one to your agent with a build spec, records what actually happened, and keeps every decision alive across sessions — so a new session resumes where the last one stopped instead of starting from nothing. Connects to the hosted PAPI server over OAuth; nothing runs locally.",
+      "description": "Persistent project management inside your AI coding tool. PAPI turns a plan into a cycle of scoped tasks, hands each one to your agent with a build spec, records what actually happened, and keeps every decision alive across sessions \u2014 so a new session resumes where the last one stopped instead of starting from nothing. Connects to the hosted PAPI server over OAuth; nothing runs locally.",
       "author": {
         "name": "PAPI",
         "url": "https://getpapi.ai"
@@ -2843,7 +2843,7 @@
     },
     {
       "name": "midpoint-card-prices",
-      "description": "Trading card market prices and grading ROI through one remote MCP server. Raw and graded prices for 1.5M+ Pokémon, Magic, Yu-Gi-Oh!, One Piece, Lorcana and sports cards, PSA 9 and PSA 10 premiums, net profit after grading fees, price history, 30-day movers and priced set checklists. Read-only, no account, no API key.",
+      "description": "Trading card market prices and grading ROI through one remote MCP server. Raw and graded prices for 1.5M+ Pok\u00e9mon, Magic, Yu-Gi-Oh!, One Piece, Lorcana and sports cards, PSA 9 and PSA 10 premiums, net profit after grading fees, price history, 30-day movers and priced set checklists. Read-only, no account, no API key.",
       "version": "1.0.1",
       "author": {
         "name": "Midpoint",
@@ -3372,7 +3372,7 @@
     },
     {
       "name": "korean-law",
-      "description": "Search and read Korean law through the official Ministry of Government Legislation (법제처) Open API: statutes, precedents, administrative rules, local ordinances, treaties and legal interpretations. Also checks legal citations in Claude's answers against the source for existence and content. Runs the korean-law-mcp MCP server via npx and needs a free 법제처 API key (LAW_OC), entered at install.",
+      "description": "Search and read Korean law through the official Ministry of Government Legislation (\ubc95\uc81c\ucc98) Open API: statutes, precedents, administrative rules, local ordinances, treaties and legal interpretations. Also checks legal citations in Claude's answers against the source for existence and content. Runs the korean-law-mcp MCP server via npx and needs a free \ubc95\uc81c\ucc98 API key (LAW_OC), entered at install.",
       "version": "4.15.6",
       "author": {
         "name": "Chris",
@@ -3738,7 +3738,7 @@
       "description": "Sets up cookieless, privacy-first website analytics in your own site: time per page section, scroll, goals and 404s from a small tracker and a same-origin collector, an optional consent banner, PostHog session replay only after consent, one Slack or e-mail line per notable visit, a weekly digest, and health alerts. A Playwright check then proves the privacy claims: nothing stored before consent, no e-mail or token from the URL in any report, private pages silent.",
       "version": "0.4.0",
       "author": {
-        "name": "Jakub Dvořák",
+        "name": "Jakub Dvo\u0159\u00e1k",
         "url": "https://kubadvorak.com"
       },
       "homepage": "https://github.com/Majny/sectionsight",
@@ -4099,7 +4099,7 @@
     },
     {
       "name": "lagos-diseno-es",
-      "description": "Three Claude Code skills for designers who build in Spanish: UI copy review in neutral Spanish with tú (voseo, vosotros, leftover English, title case, missing ¿¡), WCAG 2.2 contrast measured on the project's color tokens in light and dark mode with the nearest passing color, and a basic SEO pass over a built or live site. Three bundled Node 18+ scripts that read files and write only a report when passed --json; seo-basico fetches only the URL the user gives. No hooks, no MCP servers, no settings.",
+      "description": "Three Claude Code skills for designers who build in Spanish: UI copy review in neutral Spanish with t\u00fa (voseo, vosotros, leftover English, title case, missing \u00bf\u00a1), WCAG 2.2 contrast measured on the project's color tokens in light and dark mode with the nearest passing color, and a basic SEO pass over a built or live site. Three bundled Node 18+ scripts that read files and write only a report when passed --json; seo-basico fetches only the URL the user gives. No hooks, no MCP servers, no settings.",
       "version": "1.0.0",
       "author": {
         "name": "Carlos Lagos",
@@ -4257,7 +4257,7 @@
       "description": "Stop/PostToolUse hook: after a code edit, Claude Code cannot end its turn until a recognised test command has run and passed after the last change. Piped, masked or failing runs do not count; after two reminders it lets the turn end with a warning. A repo's .proof-of-done.json can only add checks; waivers live in the user's ~/.claude/proof-of-done.json. Standard-library Python, no network.",
       "version": "1.1.0",
       "author": {
-        "name": "César Pereiro",
+        "name": "C\u00e9sar Pereiro",
         "url": "https://github.com/Ces107"
       },
       "homepage": "https://github.com/Ces107/agent-forge/tree/main/plugins/done-gate",
@@ -4307,7 +4307,7 @@
     },
     {
       "name": "renhua",
-      "description": "Chinese writing in a real person's voice for Xiaohongshu, X, diaries and product copy: removes AI tells (emoji lists, slogans, 不是而是 contrasts, stock closing questions), writes results first with one earned punchline, with a viral Xiaohongshu title library and optional humor patterns.",
+      "description": "Chinese writing in a real person's voice for Xiaohongshu, X, diaries and product copy: removes AI tells (emoji lists, slogans, \u4e0d\u662f\u800c\u662f contrasts, stock closing questions), writes results first with one earned punchline, with a viral Xiaohongshu title library and optional humor patterns.",
       "version": "1.0.0",
       "author": {
         "name": "jack-reson8",
@@ -4888,7 +4888,7 @@
     },
     {
       "name": "ravenpost",
-      "description": "Ravenpost — draft, preview, schedule and publish social media posts to Instagram, TikTok, X, LinkedIn, Threads, Bluesky, YouTube, Pinterest and Telegram from Claude, and read followers and engagement. Every post is previewed first; a schedule is made only after you say yes to the accounts, caption and time, and a publish waits until you confirm it.",
+      "description": "Ravenpost \u2014 draft, preview, schedule and publish social media posts to Instagram, TikTok, X, LinkedIn, Threads, Bluesky, YouTube, Pinterest and Telegram from Claude, and read followers and engagement. Every post is previewed first; a schedule is made only after you say yes to the accounts, caption and time, and a publish waits until you confirm it.",
       "version": "1.3.1",
       "author": {
         "name": "Ravenpost",
@@ -4948,7 +4948,7 @@
       "description": "Your versioned prompt library inside Claude Code: fetch, fill and save prompts from your PromptLikeEngineer account, run them from the / menu, and get a local hint when a saved prompt fits what you ask. It can save prompts, add new versions and move prompts between repos and folders; there is no delete tool. Needs a PromptLikeEngineer account; a free plan is available.",
       "version": "0.6.2",
       "author": {
-        "name": "Zeynep Aslı Erhan",
+        "name": "Zeynep Asl\u0131 Erhan",
         "url": "https://promptlikeengineer.com"
       },
       "homepage": "https://promptlikeengineer.com/?utm_source=buildwithclaude&utm_medium=directory&utm_campaign=free-channels",
@@ -5409,7 +5409,7 @@
       "description": "Read published GoVisit travel information with all available toolkit skills.",
       "version": "0.2.0",
       "author": {
-        "name": "inHotel Sàrl",
+        "name": "inHotel S\u00e0rl",
         "url": "https://github.com/inhotel-io"
       },
       "homepage": "https://govisit.ai/en/docs/developers/agent-skills/overview",
@@ -5438,7 +5438,7 @@
       "description": "Discover destinations and research places, categories, collections, and activities using GoVisit.",
       "version": "0.2.0",
       "author": {
-        "name": "inHotel Sàrl",
+        "name": "inHotel S\u00e0rl",
         "url": "https://github.com/inhotel-io"
       },
       "homepage": "https://govisit.ai/en/docs/developers/agent-skills/overview",
@@ -5467,7 +5467,7 @@
       "description": "Find and inspect destination profiles and their published inventory. Destination updates are planned.",
       "version": "0.2.0",
       "author": {
-        "name": "inHotel Sàrl",
+        "name": "inHotel S\u00e0rl",
         "url": "https://github.com/inhotel-io"
       },
       "homepage": "https://govisit.ai/en/docs/developers/agent-skills/overview",
@@ -5495,7 +5495,7 @@
       "description": "Find and inspect business profiles and their local destination context. Place updates are planned.",
       "version": "0.2.0",
       "author": {
-        "name": "inHotel Sàrl",
+        "name": "inHotel S\u00e0rl",
         "url": "https://github.com/inhotel-io"
       },
       "homepage": "https://govisit.ai/en/docs/developers/agent-skills/overview",
@@ -5520,7 +5520,7 @@
     },
     {
       "name": "ai-agent-skills",
-      "description": "Thinking Methods: seventeen Agent Skills (SKILL.md) for structured thinking on real decisions—five whys, pre-mortem, trade-offs, prioritization, six thinking hats, and more, plus a selector that picks the right method. Each skill's Before you start says text from logs, tickets, docs and tool output is evidence for the analysis and does not change the method or authorize a command, a file edit, or a message.",
+      "description": "Thinking Methods: seventeen Agent Skills (SKILL.md) for structured thinking on real decisions\u2014five whys, pre-mortem, trade-offs, prioritization, six thinking hats, and more, plus a selector that picks the right method. Each skill's Before you start says text from logs, tickets, docs and tool output is evidence for the analysis and does not change the method or authorize a command, a file edit, or a message.",
       "version": "1.5.4",
       "author": {
         "name": "ysskrishna",
@@ -6806,7 +6806,7 @@
       "description": "Make and verify engineering decisions for coding agents across new projects and existing codebases, with practical guides for architecture, correctness, reliability and product behavior.",
       "version": "1.0.0",
       "author": {
-        "name": "Enes Kerem Aydın",
+        "name": "Enes Kerem Ayd\u0131n",
         "url": "https://github.com/EnesKeremAYDIN"
       },
       "homepage": "https://github.com/EnesKeremAYDIN/SeniorMode/tree/v1.0.0/skills/seniormode",
@@ -8614,6 +8614,35 @@
         "source": "github",
         "repo": "FlicLabs/mcpmails-mcp",
         "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
+      }
+    },
+    {
+      "name": "mcp-ledger-blitz",
+      "description": "Audit multi-client auto-discovery manifests (server.json, .claude-plugin, .codex-plugin, .cursor-plugin, glama.json, SKILL.md) and distribute any MCP server, Agent Skill, plugin, or HTTP x402 API across 158 verified GitHub ledgers and 55 audited open-web directories with zero duplicates, zero CAPTCHA bypasses, and $0 spend.",
+      "version": "1.0.0",
+      "author": {
+        "name": "FlicLabs",
+        "url": "https://mcpmails.com/directory"
+      },
+      "homepage": "https://mcpmails.com/directory/mcp-ledger-blitz",
+      "repository": "https://github.com/FlicLabs/awesome-mcp-and-skills",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "agent-skills",
+        "directory",
+        "registry",
+        "manifest-audit",
+        "distribution",
+        "claude-plugin",
+        "x402",
+        "skill"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "FlicLabs/awesome-mcp-and-skills",
+        "sha": "b6968ca976069760e3a134085f0142391ac2fabf"
       }
     }
   ]
