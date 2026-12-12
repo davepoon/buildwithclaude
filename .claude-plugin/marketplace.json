@@ -8380,6 +8380,35 @@
         "repo": "cocoindex-io/cocoindex-code",
         "sha": "a552c3975b6fe611b96f275959cf255320980f99"
       }
+    },
+    {
+      "name": "mcpmails",
+      "description": "Remote Streamable HTTP MCP server (https://mcpmails.com/mcp) and 3 MIT Agent Skills (mcpmails-physical, mcpmails-hyper-abm, mcpmails-bespoke-negotiator) for sending real physical USPS mail (4x6/6x9 photo postcards, First-Class & legal letters, USPS Certified Mail + Electronic Return Receipt, MICR checks, bulk CSV, EDDM carrier routes) and custom-domain email. Keyless free USPS quotes and route lookups; live mailpieces settle per piece via Stripe Checkout or HTTP x402 Base Mainnet USDC.",
+      "version": "1.5.0",
+      "author": {
+        "name": "MCPMails",
+        "url": "https://mcpmails.com"
+      },
+      "homepage": "https://mcpmails.com/physical",
+      "repository": "https://github.com/FlicLabs/mcpmails-mcp",
+      "license": "MIT",
+      "keywords": [
+        "physical-mail",
+        "usps",
+        "certified-mail",
+        "postcards",
+        "eddm",
+        "email",
+        "x402",
+        "mcp",
+        "skill"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "FlicLabs/mcpmails-mcp",
+        "sha": "919b583ea2d2627626677677ed65168f5179057a"
+      }
     }
   ]
 }
