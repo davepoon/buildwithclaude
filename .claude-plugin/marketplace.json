@@ -8561,6 +8561,31 @@
         "repo": "heygen-com/hyperframes",
         "sha": "01415e27c87b93f167ad17b7b84b7a2fca2f04cd"
       }
+    },
+    {
+      "name": "zabbix-ai-skills",
+      "description": "46 Agent Skills for operating Zabbix through the Zabbix MCP Server: status, incident history, host investigation, graphs, PDF reports, capacity, audits, maintenance, onboarding and template work.",
+      "version": "2.0.0",
+      "author": {
+        "name": "initMAX s.r.o.",
+        "url": "https://www.initmax.com"
+      },
+      "homepage": "https://github.com/initMAX/zabbix-ai-skills",
+      "repository": "https://github.com/initMAX/zabbix-ai-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "zabbix",
+        "monitoring",
+        "mcp",
+        "sre",
+        "devops"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "github",
+        "repo": "initMAX/zabbix-ai-skills",
+        "sha": "101a68c19e7f379ebffab427eec1ac6a49782773"
+      }
     }
   ]
 }
