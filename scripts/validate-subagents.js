@@ -28,6 +28,7 @@ const SUBAGENT_DIR = 'plugins/all-agents/agents/';
 
 // Find all subagent and command markdown files
 const subagentFiles = globSync([`${SUBAGENT_DIR}*.md`, 'plugins/all-commands/commands/*.md'])
+  .map(file => file.split(path.sep).join('/'))
   .filter(file => !file.endsWith('README.md') && !file.endsWith('INDEX.md'));
 
 console.log(`\n\x1b[34mValidating ${subagentFiles.length} subagent files...\x1b[0m\n`);
