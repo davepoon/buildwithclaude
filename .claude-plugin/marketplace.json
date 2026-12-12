@@ -8466,6 +8466,33 @@
         "ref": "main",
         "sha": "1ed64bc2b05b5f6fb0baec3f3270364305c8a451"
       }
+    },
+    {
+      "name": "caprock",
+      "description": "Ask Caprock from Claude Code: memories and decisions, what past sessions did, spend and tokens per repo, CI status, stuck sessions. Install: claude plugin marketplace add dspv/caprock, then claude plugin install caprock@caprock. It adds the read-only caprock mcp server, reads the coding agents on your own computer and sends nothing. Caprock is free. Caprock for Teams is for teams running coding agents. Needs the Caprock app running.",
+      "version": "0.226.0",
+      "author": {
+        "name": "Dmitriy Solodukha",
+        "url": "https://caprock.dev/?ref=cc-plugin"
+      },
+      "homepage": "https://caprock.dev/?ref=cc-plugin",
+      "repository": "https://github.com/dspv/caprock",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mcp",
+        "memory",
+        "session-history",
+        "cost-tracking",
+        "ci",
+        "local-first"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dspv/caprock.git",
+        "path": "plugins/caprock",
+        "sha": "a05555c146d658cd61604bdb1f67f157cc940c08"
+      }
     }
   ]
 }
