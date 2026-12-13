@@ -9,6 +9,13 @@ Connects Claude Code to the [WebRouter](https://github.com/Nimbleway/webrouter) 
 /plugin install webrouter@buildwithclaude
 ```
 
+If you already have WebRouter installed, refresh the marketplace and update the plugin from your shell. Restart Claude Code to load the update.
+
+```sh
+claude plugin marketplace update buildwithclaude
+claude plugin update webrouter@buildwithclaude
+```
+
 ## Tools
 
 - `search`: web search results with titles, URLs and snippets.
@@ -18,7 +25,7 @@ Connects Claude Code to the [WebRouter](https://github.com/Nimbleway/webrouter) 
 
 ## Notes
 
-- Needs [uv](https://docs.astral.sh/uv/); `uvx` downloads `webrouter[mcp]==0.17.0` on first start. Python 3.11 or later.
+- Needs [uv](https://docs.astral.sh/uv/); `uvx` downloads `webrouter[mcp]==0.18.0` on first start. Python 3.11 or later.
 - `search` and `extract` work with no API key. Provider keys present in the environment Claude Code starts the server with are used, and billed by that provider.
 - Pairs with the `check-source-quotation` skill, which reads the cited page with the `extract` tool.
 
