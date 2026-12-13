@@ -8720,6 +8720,33 @@
         "repo": "oasis-b/living-world-kit-lite",
         "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
       }
+    },
+    {
+      "name": "afar",
+      "description": "Use Claude Code sessions from your phone or any browser: approve tool calls, answer questions, send prompts and photos, start sessions. Claude can also work in the Chrome you are signed in to, and several of your own Claude Code accounts stay apart on one computer. Pairs by QR code and a 6-digit code, end-to-end encrypted, with a relay you can run yourself. Requires Claude Code 2.1.287+.",
+      "version": "0.1.1",
+      "author": {
+        "name": "nk-batman21",
+        "url": "https://github.com/nk-batman21"
+      },
+      "homepage": "https://github.com/nk-batman21/afar",
+      "repository": "https://github.com/nk-batman21/afar",
+      "license": "MIT",
+      "keywords": [
+        "remote-control",
+        "mobile",
+        "browser-automation",
+        "multiple-accounts",
+        "self-hosted",
+        "end-to-end-encryption"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nk-batman21/afar.git",
+        "path": "plugin",
+        "sha": "215365dc101cfc38612e96f93214c934fea35bc8"
+      }
     }
   ]
 }
