@@ -8720,6 +8720,35 @@
         "repo": "oasis-b/living-world-kit-lite",
         "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
       }
+    },
+    {
+      "name": "safetocall",
+      "description": "Read-only check of an EVM contract before an agent sends a transaction to it: recent upgrade, queued timelock change, who can change it, token sell and tax results. Answers no_flags_found, caution or stop with a not_checked list; no_flags_found is not a safety guarantee. Connects to the free remote MCP server https://safetocall.xyz/mcp (no key, no wallet). Chains: Ethereum, Base, Arbitrum One, OP Mainnet, Polygon PoS, BNB Smart Chain.",
+      "version": "0.2.2",
+      "author": {
+        "name": "SafeToCall",
+        "url": "https://safetocall.xyz"
+      },
+      "homepage": "https://safetocall.xyz",
+      "repository": "https://github.com/AvrahamAdvisory/safetocall-plugins",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "evm",
+        "ethereum",
+        "base",
+        "smart-contracts",
+        "pre-transaction",
+        "web3-security",
+        "ai-agents",
+        "skill"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "AvrahamAdvisory/safetocall-plugins",
+        "sha": "e4888ea10fa6dcb67baa10f5ba3222d558981de6"
+      }
     }
   ]
 }
