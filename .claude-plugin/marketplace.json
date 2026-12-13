@@ -7785,7 +7785,7 @@
     {
       "name": "webrouter",
       "description": "Search the web and read pages as clean markdown through the WebRouter MCP server (search, extract). Works with no API key; add provider keys only if you want more backends.",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "author": {
         "name": "Nimbleway",
         "url": "https://github.com/Nimbleway"

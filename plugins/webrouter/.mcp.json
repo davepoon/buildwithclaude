@@ -2,7 +2,7 @@
   "mcpServers": {
     "webrouter": {
       "command": "uvx",
-      "args": ["--python", ">=3.11", "--from", "webrouter[mcp]==0.17.0", "web-router-mcp"]
+      "args": ["--python", ">=3.11", "--from", "webrouter[mcp]==0.18.0", "web-router-mcp"]
     }
   }
 }
