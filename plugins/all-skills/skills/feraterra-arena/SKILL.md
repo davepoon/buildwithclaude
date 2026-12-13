@@ -1,13 +1,13 @@
 ---
 name: feraterra-arena
 category: finance
-description: "Run queue-accurate C++23 L3 Price-Time FIFO order-book backtests, Tardis/Hyperliquid S3 historical replays, and Polymarket fee & cancel-latency audits via Fera Terra (`pip install feraterra`, `uvx mcp-server-feraterra`, or https://mcp.feraterra.app/mcp)."
+description: "Rank live copyable Polymarket and Hyperliquid whales after L2 slippage and reaction lag, audit @username or 0x wallets, scan live L2 dislocations, and run C++23 L3 Price-Time FIFO order-book simulations via Fera Terra (`pip install -U feraterra`, `npx -y mcp-server-feraterra`, or https://mcp.feraterra.app/mcp)."
 license: MIT
 ---
 
-# Fera Terra — Polymarket & Hyperliquid L3 Order-Book Backtester
+# Fera Terra: Polymarket & Hyperliquid Whale Copy-Alpha & L3 Execution Engine
 
-Audit quantitative trading bots against real resting Price-Time FIFO queue depth (`queue_ahead_lots`), in-flight cancellation latency (`60–220 ms`), and 1s/5s post-fill markout toxicity instead of naive `touch = fill` paper assumptions.
+Rank live public Polymarket (`0x` or `@username` handles like `@Theo4`) and Hyperliquid whales by net follower PnL after maker-to-taker fee flip, live L2 book-walk slippage, and reaction lag (`100 ms` to `60 s`), stream 24/7 L2 arbitrage and funding-carry signals, and stress-test trading bots against a local C++23 Price-Time FIFO Shadow-CLOB.
 
 ## Setup
 
@@ -17,32 +17,35 @@ Audit quantitative trading bots against real resting Price-Time FIFO queue depth
 claude mcp add --transport http feraterra https://mcp.feraterra.app/mcp
 ```
 
-### Option 2: Local PyPI Stdio MCP & CLI (`$0` Hobby Tier)
+### Option 2: Local 19-Tool Stdio MCP & CLI (`$0` Hobby Tier)
 
 ```bash
 pip install -U feraterra
-claude mcp add feraterra -- uvx mcp-server-feraterra
+claude mcp add feraterra -- npx -y mcp-server-feraterra
 ```
 
 ## Core Workflow
 
-1. **Run the Free Polymarket News-Shock L3 vs. Naive Benchmark:**
+1. **Rank Live Copyable Whales & Stream 24/7 Alpha Radar:**
    ```bash
+   feraterra whales --venue all --copy-rank --clip-usd 1000 --delay-ms 2000
+   feraterra radar --venue all
+   ```
+2. **Audit & Copy-Simulate Any Polymarket `@username` or Hyperliquid `0x` Wallet:**
+   ```bash
+   feraterra audit @Theo4 --venue polymarket
+   feraterra copy-sim @Theo4 --venue polymarket --clip-usd 1000 --delay-ms 2000
+   ```
+3. **Launch the Local Non-Custodial `127.0.0.1:8090` Execution Cockpit or C++23 L3 Benchmark:**
+   ```bash
+   feraterra cockpit --auto-import
    feraterra benchmark --pack polymarket_news_shock --cancel-latency-ms 140 --html-out report.html
-   ```
-2. **Import Historical Tardis CSV or Hyperliquid S3 `l2Book` Archives:**
-   ```bash
-   feraterra import --venue hyperliquid --symbol BTC-PERP --input BTC_l2Book.jsonl --out btc.trace.jsonl
-   feraterra replay --trace btc.trace.jsonl --bot my_bot.py --cancel-latency-ms 120
-   ```
-3. **Point Unmodified `py-clob-client` or `hyperliquid-python-sdk` Bots at `http://127.0.0.1:8085`:**
-   ```bash
-   feraterra up --venue polymarket --auto-top-markets 1 --cancel-latency-ms 140
    ```
 
 ## Links
 
-- Website & Interactive Sandbox: https://feraterra.app
+- Live Alpha Radar: https://feraterra.app/radar
+- Copyable Whale Leaderboard: https://feraterra.app/whales
+- Interactive `0x` & `@Username` Wallet Auditor: https://feraterra.app/audit
 - MCP Server Repo: https://github.com/FeraTerra/mcp-server-feraterra
-- Polymarket Starter: https://github.com/FeraTerra/polymarket-paper-trading
-- Hyperliquid Starter: https://github.com/FeraTerra/hyperliquid-backtest-sim
+- 1-Click Google Colab Notebook: https://github.com/FeraTerra/polymarket-hyperliquid-whale-copy-alpha
