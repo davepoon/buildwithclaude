@@ -8720,6 +8720,26 @@
         "repo": "oasis-b/living-world-kit-lite",
         "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
       }
+    },
+    {
+      "name": "soccer-data",
+      "description": "Soccer analysis skills on StrikerAPI: game previews, player and team research, and the community's standard metrics, with every number pulled live from the StrikerAPI MCP server.",
+      "version": "2.6.0",
+      "author": {
+        "name": "SportsDataHQ",
+        "url": "https://sportsdatahq.com"
+      },
+      "homepage": "https://strikerapi.com/skills",
+      "repository": "https://github.com/sports-data-hq/sportsdatahq-skills",
+      "license": "MIT",
+      "keywords": ["soccer", "football", "premier-league", "xg", "fpl", "mls", "sports-data", "strikerapi"],
+      "category": "research",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/sports-data-hq/sportsdatahq-skills.git",
+        "path": "plugins/soccer-data",
+        "sha": "9884f9dc315ecf5675e4fd7ed4b315ba268e59fd"
+      }
     }
   ]
 }
