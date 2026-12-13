@@ -1,0 +1,12 @@
+{
+  "name": "clawguard",
+  "displayName": "ClawGuard",
+  "version": "0.6.1",
+  "description": "Zero-dependency security scanner that audits AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills against 24 rules mapped to 2026 incidents.",
+  "author": { "name": "ApatheticMioz", "url": "https://github.com/ApatheticMioz" },
+  "homepage": "https://apatheticmioz.github.io/clawguard/",
+  "repository": "https://github.com/ApatheticMioz/clawguard",
+  "license": "MIT",
+  "keywords": ["security", "audit", "mcp", "skills", "ci", "static-analysis"]
+}
+
