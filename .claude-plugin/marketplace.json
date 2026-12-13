@@ -8615,6 +8615,32 @@
         "repo": "FlicLabs/mcpmails-mcp",
         "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
       }
+    },
+    {
+      "name": "dependency-upgrade",
+      "description": "Turns a long npm, pip or cargo outdated list into a safe, ordered upgrade plan, with a verification step after each upgrade so breakage is caught while it is still small.",
+      "version": "1.0.0",
+      "author": {
+        "name": "NortiQ Tools",
+        "url": "https://github.com/nortiqtools"
+      },
+      "homepage": "https://github.com/nortiqtools/claude-skills",
+      "repository": "https://github.com/nortiqtools/claude-skills",
+      "license": "MIT",
+      "keywords": [
+        "dependencies",
+        "upgrade",
+        "npm",
+        "pip",
+        "cargo",
+        "maintenance"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "nortiqtools/claude-skills",
+        "sha": "7e9a00cffab1d8b294e25856796ecbdf931ce50e"
+      }
     }
   ]
 }
