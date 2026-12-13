@@ -8641,6 +8641,31 @@
         "repo": "nortiqtools/claude-skills",
         "sha": "7e9a00cffab1d8b294e25856796ecbdf931ce50e"
       }
+    },
+    {
+      "name": "aops",
+      "description": "Use /aops:distribute to route coding tasks across configured CLI accounts or request independent review. If one login hits its quota, the next eligible worker can pick up a saved note and changed paths on a keyed write task. Optional hooks carry progress between Codex and Claude Code profiles. Requires Python 3.10+ and signed-in CLIs for routing. Eligible providers can receive task briefs, code, diffs and checkpoint details.",
+      "version": "0.3.2",
+      "author": {
+        "name": "Kapil Chauhan",
+        "url": "https://github.com/kapilnchauhan77"
+      },
+      "homepage": "https://kapilnchauhan77.github.io/aops/",
+      "repository": "https://github.com/kapilnchauhan77/aops",
+      "license": "MIT",
+      "keywords": [
+        "checkpoints",
+        "account-switching",
+        "codex",
+        "code-review",
+        "orchestration"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "kapilnchauhan77/aops",
+        "sha": "16ea6b2473107f3023cc999a511ccaf1d0451380"
+      }
     }
   ]
 }
