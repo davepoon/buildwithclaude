@@ -8,7 +8,7 @@
     "prebuild": "node ../scripts/copy-story-assets.js",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test:unit": "node --experimental-strip-types --test lib/indexer/search-pagination.test.ts lib/indexer/marketplace-skills.test.ts lib/indexer/mcp-server-names.test.ts lib/search/search-hydration.test.ts lib/search/search-types.test.ts lib/stories-server.test.ts lib/home-picks.test.ts lib/github/client.test.ts lib/indexer/missing-marketplaces.test.ts lib/plugin-sort.test.ts",
     "generate-registry": "node ../scripts/generate-registry.js",
     "index:skills": "node scripts/run-skills-index.js",
