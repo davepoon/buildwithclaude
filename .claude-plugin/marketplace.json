@@ -8720,6 +8720,33 @@
         "repo": "oasis-b/living-world-kit-lite",
         "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
       }
+    },
+    {
+      "name": "mylastwill",
+      "description": "Free 501(c)(3) nonprofit remote Streamable HTTP MCP server (https://mylastwill.org/mcp, zero-auth, 15 tools) and Agent Skill for U.S. will and codicil drafting, 50-state signing/probate/intestacy statutes, IRS 501(c)(3) charity EIN lookup, shadow-estate beneficiary conflict audits, and estate tax / pre-tax IRA charitable tax-alpha modeling.",
+      "version": "1.0.0",
+      "author": {
+        "name": "MyLastWill",
+        "url": "https://mylastwill.org"
+      },
+      "homepage": "https://mylastwill.org/agents/",
+      "repository": "https://github.com/FlicLabs/mylastwill-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "estate-planning",
+        "wills",
+        "nonprofit",
+        "charity",
+        "probate",
+        "tax"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "FlicLabs/mylastwill-mcp",
+        "sha": "bd45bd70a7dda9193c7ab1bbfee764ca74018ac7"
+      }
     }
   ]
 }
