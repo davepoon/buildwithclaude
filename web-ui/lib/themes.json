@@ -1640,5 +1640,19 @@
       "/plugin marketplace add bhurn02/raphael-core",
       "/plugin install raphael-core@raphael-core"
     ]
+  },
+  {
+    "slug": "ambient-themes",
+    "name": "Ambient Themes",
+    "author": "SebasJavela14",
+    "repo": "SebasJavela14/claude-code-themes",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Four dark looks with moving scenes, switched with /look: a calm orbit over a planet's night side drawn by a GPU shader, a Japanese garden in soft rain made only of text characters, a 16-bit pixel beach at dawn, and a woodblock style night of line art mountains. The middle stays quiet so the chat is easy to read.",
+    "preview": "https://raw.githubusercontent.com/SebasJavela14/claude-code-themes/main/previews/universe.png",
+    "install": [
+      "/plugin marketplace add SebasJavela14/claude-code-themes",
+      "/plugin install ambient-themes@ambient-themes"
+    ]
   }
 ]
