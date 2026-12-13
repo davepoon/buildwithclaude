@@ -8747,6 +8747,35 @@
         "repo": "FlicLabs/mylastwill-mcp",
         "sha": "bd45bd70a7dda9193c7ab1bbfee764ca74018ac7"
       }
+    },
+    {
+      "name": "a7s-analytics",
+      "description": "A7s Analytics (A7s.ai) plugin bundling 4 MIT Agent Skills (a7s-analytics, telemetry-code-audit, ai-crawler-readiness, seo-telemetry-triage) with 3 zero-dependency offline Node.js static auditors (detect tracking bugs, PII leaks, CSP/proxy issues, robots.txt/llms.txt AI crawler readiness, and legacy analytics inventories with no account or network calls) plus an optional hosted Streamable HTTP MCP server (https://a7s.ai/mcp, OAuth 2.1 or API key) for web & AI crawler traffic, Search Console/GEO, edge errors, and revenue analytics. Offline skills work completely locally for free; optional hosted MCP requires an A7s.ai account (Free plan: 5 sites, 100K human pageviews/month, 100 MCP/API queries/month; native payment connectors require Indie $9/mo or Pro $19+/mo).",
+      "version": "1.1.2",
+      "author": {
+        "name": "A7s Analytics (A7s.ai)",
+        "url": "https://a7s.ai"
+      },
+      "homepage": "https://a7s.ai",
+      "repository": "https://github.com/A7s-AI/a7s",
+      "license": "MIT",
+      "keywords": [
+        "analytics",
+        "web-analytics",
+        "telemetry-audit",
+        "ai-crawlers",
+        "robots-txt",
+        "llms-txt",
+        "seo",
+        "geo",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "A7s-AI/a7s",
+        "sha": "69563398f1d385e93a681af3fe76acb89f7492b8"
+      }
     }
   ]
 }
