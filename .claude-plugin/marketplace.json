@@ -8805,6 +8805,35 @@
         "path": "plugins/soccer-data",
         "sha": "9884f9dc315ecf5675e4fd7ed4b315ba268e59fd"
       }
+    },
+    {
+      "name": "tinyfish",
+      "description": "Web search, page fetching and browser automation through TinyFish's hosted MCP server (https://agent.tinyfish.ai/mcp, Streamable HTTP, OAuth sign-in on first use, no API key to paste). Three skills use it: search (web results with past-N-minutes or date-window filters and news or research-paper scoping), fetch (clean markdown, HTML or JSON from up to 10 URLs in parallel, including JavaScript-rendered pages) and agent (a hosted browser agent that navigates sites, fills forms and extracts structured data from a natural-language goal, or a raw remote browser session over CDP for Playwright, Puppeteer or Selenium). Two setup skills use your terminal: doctor runs `npx -y @tiny-fish/cli@0.59.0 doctor` (pinned version), and feedback files a GitHub issue on tinyfish-io/tinyfish-cookbook with gh after you approve the text. Needs a TinyFish account. No hooks, commands or agents.",
+      "version": "1.2.5",
+      "author": {
+        "name": "TinyFish",
+        "url": "https://tinyfish.ai"
+      },
+      "homepage": "https://docs.tinyfish.ai",
+      "repository": "https://github.com/tinyfish-io/tinyfish-cookbook",
+      "license": "MIT",
+      "keywords": [
+        "web-automation",
+        "web-agent",
+        "browser-automation",
+        "web-scraping",
+        "data-extraction",
+        "search",
+        "fetch",
+        "mcp"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/tinyfish-io/tinyfish-cookbook.git",
+        "path": "plugins/tinyfish",
+        "sha": "a0aa75a5a913f4b1d05cc1e4f89151218373bd5c"
+      }
     }
   ]
 }
