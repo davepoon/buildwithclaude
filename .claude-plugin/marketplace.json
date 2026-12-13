@@ -8615,6 +8615,33 @@
         "repo": "FlicLabs/mcpmails-mcp",
         "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
       }
+    },
+    {
+      "name": "kunavo",
+      "description": "Look up model prices, run text and media tasks, and check costs per API key through a local MCP connector. Requires a Kunavo account and key, plus prepaid balance for generation. The connector needs Node.js 20.3 or later.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Kunavo",
+        "url": "https://kunavo.com"
+      },
+      "homepage": "https://kunavo.com",
+      "repository": "https://github.com/cooldk/kunavo-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "ai-gateway",
+        "mcp",
+        "model-pricing",
+        "usage",
+        "image-generation",
+        "video-generation",
+        "music-generation"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "github",
+        "repo": "cooldk/kunavo-claude-plugin",
+        "sha": "22c25e39bf3d8c3ce5195b2dbc70d99947ecc476"
+      }
     }
   ]
 }
