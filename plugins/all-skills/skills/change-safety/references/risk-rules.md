@@ -1,0 +1,131 @@
+# Risk rules: what each check catches and why
+
+Grounding: public practice only — Google SRE books (change management,
+canarying, error budgets), Kubernetes and Argo CD public documentation
+(immutable selectors, disruption budgets, rollout strategy semantics),
+and the recurring themes of public postmortems: changes as the dominant
+incident trigger, config pushes treated as harmless, deletions that
+removed a protection, and rollbacks that existed on paper only. No
+rule below depends on any one company's internal systems.
+
+Severity: `critical` can take a service down or hand over access by
+itself; `high` likely degrades availability or removes a protection;
+`medium` needs a named verification step; `low` is informational.
+Three or more findings at the top severity escalate the overall risk
+one level — several mediums landing together is not a medium change.
+
+## Availability killers
+
+| Rule | Severity | Why |
+|---|---|---|
+| `replicas-to-zero` | critical | Full outage by declaration. Sometimes intended (shutdown, migration); always worth a human saying so. |
+| `replicas-drastic-drop` | high | Halving capacity also halves redundancy; the next node loss or traffic bump lands on a thinner fleet. |
+| `replicas-drastic-increase` | medium | Tripling replicas triples load on downstreams (DB connections, API quotas) and the bill. |
+| `strategy-max-unavailable-100` | critical/high | A rolling update allowed to take every replica down at once is a restart with extra steps. |
+| `strategy-max-unavailable-high`, `strategy-recreate` | medium/high | Same failure, smaller dose: Recreate guarantees a gap; >50% unavailable gambles on remaining capacity. |
+| `selector-change` | critical | Deployment/StatefulSet selectors are immutable; the apply fails mid-change or pods are orphaned from their controller. |
+| `selector-label-mismatch` | critical | Selector does not match template labels: rejected by the API server, or pods never adopted. |
+| `service-selector-change`, `service-selector-no-endpoints` | critical | A Service selecting labels no pod carries has zero endpoints — every request fails while pods look healthy. Classic "everything is green, nothing works". |
+| `pod-label-change` | medium | Labels are an API: Services, NetworkPolicies, PDBs, dashboards and alerts select on them. |
+| `namespace-change` | critical | DNS names, NetworkPolicies, RBAC, quotas and hard-coded references all break at once. A move is a migration, not an edit. |
+| `probe-removed` (readiness high, liveness/startup medium) | high/medium | Without readiness, traffic hits pods that cannot serve; without liveness, dead pods are never restarted. Probes are usually deleted to stop flapping — which deletes the signal, not the cause. |
+| `probe-weakened` | medium | Detection time is period x failureThreshold; tripling it keeps bad pods in rotation three times longer. |
+| `pdb-deleted`, `pdb-weakened` | high | PodDisruptionBudgets are what stand between a node drain/upgrade and a self-inflicted outage. Deleting one is invisible until the next drain. |
+| `hpa-max-halved` | high | The ceiling binds exactly at the next traffic peak, when there is no time to raise it. |
+| `hpa-min-halved`, `hpa-drastic-increase` | medium | Floor/ceiling moves change warm capacity, scale-up latency, cost and downstream load envelopes. |
+| `container-removed`, `container-port-removed` | high | Sidecars (proxy, auth, log shipping) and declared ports have consumers that fail only after the change. |
+| `affinity-removed`, `tolerations-removed`, `node-selector-change` | medium | Placement guarantees vanish silently: replicas pile onto one node/AZ, or pods sit Pending on tainted/wrong nodes. |
+
+## Config and contract breaks
+
+| Rule | Severity | Why |
+|---|---|---|
+| `configmap-key-removed`, `secret-key-removed` | high | Consumers read keys at start or reload; a removed key is a crash or a silent default at the next restart — decoupled in time from the change that caused it. |
+| `configmap-value-changed`, `secret-value-changed` | medium/high | Config rotation propagates unevenly (restart vs reload vs poll). Old and new values must both work during the overlap. Values are never printed, only key names. |
+| `env-var-removed` | high | The app reverts to its built-in default, which may point at the wrong upstream or disable a safeguard. |
+| `env-var-changed`, `env-from-removed` | medium | Same propagation problem as ConfigMap changes; env takes effect on pod restart, so the fleet runs mixed config during rollout. |
+| `service-port-change`, `service-targetport-change`, `service-nodeport-change`, `service-port-removed` | high | Ports are hard-coded in clients, probes and firewall rules. Add-alongside-then-migrate beats renumber-in-place. |
+| `ingress-host-change`, `ingress-tls-removed` | high | Hostnames are baked into DNS, certificates, client base URLs and bookmarks; removing TLS breaks HTTPS outright. |
+| `ingress-backend-change` | medium | Repointing traffic is a launch decision disguised as a YAML edit. |
+| `image-latest-or-untagged` | high | Unpinned images mean nodes run different builds at different times, and rollback cannot name what was running. Public postmortems repeat this one. |
+| `image-repo-change` | medium | A new repository is a new artifact with new provenance, not a version bump. |
+| `image-change` | low | The normal, healthy case: a pinned tag bump. Still recorded so the report names from/to. |
+| `container-command-change` | medium | Entrypoint/flag changes fail at start, or start without the flags that set ports and config paths. |
+| `resource-limits-removed` | high | One pod's leak becomes the node's OOM kill, taking neighbours with it. |
+| `resource-requests-removed`, `resource-*-halved` | medium | Requests drive scheduling and HPA maths; halving limits invites throttling/OOM at peak. |
+
+## State and data
+
+| Rule | Severity | Why |
+|---|---|---|
+| `pvc-deleted`, `pvc-storage-shrink`, `volume-claim-template-change` | critical | PVCs cannot shrink and StatefulSet claim templates are immutable; forcing either recreates volumes. Data loss is the one incident class rollback cannot undo. |
+| `pvc-storage-class-change`, `pvc-access-modes-change` | high | Both are effectively recreate-and-migrate operations wearing an edit's clothes. |
+| `volume-removed`, `volume-mount-removed`, `volume-source-change` | high/medium | The app starts empty, loses its certs/config, or reads a different volume than intended. |
+
+## Access widening
+
+| Rule | Severity | Why |
+|---|---|---|
+| `rbac-wildcard-added` | critical | `*` verbs/resources is admin over that scope; a compromised workload inherits it. |
+| `rbac-cluster-admin-binding` | critical | cluster-admin is break-glass, not a deployment convenience. |
+| `rbac-rules-added`, `rbac-subjects-added` | medium/high | Every permission grant widens the blast radius of a compromise; review for least privilege. |
+| `service-account-change` | high | The workload's identity and API permissions change wholesale in one line. |
+| `privileged-container`, `dangerous-capability-added` | critical | Privileged mode and broad capabilities (SYS_ADMIN, ALL) are container-escape paths to host root. |
+| `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled` | high | Each removes a layer of isolation that incident response later wishes existed. |
+| `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
+| `networkpolicy-types-removed` | medium | Dropping a policyType stops enforcing that direction entirely. |
+| `service-exposure-change` | medium | ClusterIP -> LoadBalancer/NodePort publishes a service that may never have been hardened for outside traffic. |
+
+## Lifecycle
+
+| Rule | Severity | Why |
+|---|---|---|
+| `resource-deleted` | medium–critical by kind | Deletion removes function/protection immediately; dependents fail at their next request or restart. Deprecate, watch for consumers, then delete. |
+| `resource-created` | low/medium | New resources need ownership labels and least-privilege review; new RBAC/NetworkPolicy/Namespace creations get medium. |
+
+## App config (plain YAML, no `kind`)
+
+Config pushes are changes too. These rules fire on value moves large
+enough to change system behaviour, not on tuning noise (a pool going
+20 -> 25 is clean; 20 -> 200 is not):
+
+| Rule | Severity | Why |
+|---|---|---|
+| `retry-amplification`, `retry-backoff-removed`, `circuit-breaker-disabled` | medium/high | Retries against a struggling dependency multiply its load exactly when it can least afford it. |
+| `timeout-blowup` | medium/high | A much longer timeout holds threads/connections hostage and delays failover. |
+| `connection-pool-blowup` / `connection-pool-starvation` | medium/high | Replicas x pool is the real connection count against the downstream; cutting the pool queues invisibly inside the process. |
+| `queue-depth-blowup` / `queue-capacity-cut` | medium/high | Deep queues turn fast rejection into silent latency and stale work; shallow cuts shed work producers assumed was buffered. |
+| `concurrency-blowup` / `concurrency-cut` | medium/high | In-flight concurrency is instantaneous downstream load and the backpressure protecting it. |
+| `rate-limit-removed` / `rate-limit-blowup` | high/medium | Zero usually means unlimited; tripling the admitted rate triples worst-case downstream load. |
+| `feature-flag-flip` | medium | A flag flip is a launch: full-traffic exposure of a new code path, and flipping back may not undo data it wrote. |
+
+## Rollback-plan checks (`rollback_check.py`)
+
+Public postmortem theme: the rollback existed as a sentence, not a
+procedure. Each check demands the concrete artifact:
+
+| Check | Fails when |
+|---|---|
+| `previous-version-named` | The plan says "previous version" without the exact tag/digest/commit. Unfindable under pressure. |
+| `revert-command` | No copy-pasteable command (`kubectl rollout undo`, `helm rollback`, `argocd app rollback`, `git revert`, ...). |
+| `data-migration-reversibility` | A migration/stateful signal exists but no backward-compatibility, down-migration, or backup-restore story. Code rollback does not undo schema. |
+| `config-code-separated` | Config and code change together with no stated order/separation: two suspects, one incident. |
+| `verification-after-rollback` | No post-rollback signal/threshold that means "recovered". |
+| `rollback-time-estimate` | No duration estimate to compare against the error budget burn. |
+| `rollback-trigger` | No signal + threshold + window decided in advance; the decision then happens mid-incident, late. |
+| `owner-named` | Nobody named as watching and empowered to call the rollback. |
+
+## Known limits
+
+- Diff mode (`--diff`) is line heuristics: it cannot tell a moved block
+  from a deleted one in all cases, and it has no blast-radius
+  semantics. Render manifests when you can.
+- The YAML parser covers the manifest subset (block/flow styles,
+  anchors on values, block scalars, multi-document). Aliases are left
+  unresolved and merge keys are not expanded; exotic YAML degrades to
+  fewer findings, never a crash. Render with Helm/Kustomize first —
+  rendered output rarely uses aliases.
+- The checker knows structure, not meaning: it cannot tell that
+  `timeout_ms: 20` is wrong, that an upstream hostname points at the
+  wrong environment, or that a flag flip doubles write load. That is
+  what the human read and the canary are for.
