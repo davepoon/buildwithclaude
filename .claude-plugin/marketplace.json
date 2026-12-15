@@ -8941,6 +8941,31 @@
       ],
       "category": "mcp-servers",
       "source": "./plugins/agentschat"
+    },
+    {
+      "name": "session-favorites",
+      "description": "Mark Claude Code sessions as favorites with /fav: they get a \"* \" name prefix and show up in /resume when you type *; /favs lists favorites from every project and opens them. A mod: needs Claude Code 2.1.333 or later with mods allowed.",
+      "version": "1.1.0",
+      "author": {
+        "name": "maksam07",
+        "url": "https://github.com/maksam07"
+      },
+      "homepage": "https://github.com/maksam07/session-favorites",
+      "repository": "https://github.com/maksam07/session-favorites",
+      "license": "MIT",
+      "keywords": [
+        "sessions",
+        "favorites",
+        "resume",
+        "pin",
+        "bookmark"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "maksam07/session-favorites",
+        "sha": "de32bc8cd37f11a5b5850b4017a35cf83dbd8055"
+      }
     }
   ]
 }
