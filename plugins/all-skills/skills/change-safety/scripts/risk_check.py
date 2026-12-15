@@ -2246,6 +2246,24 @@ def _check_pdb(F, before, after, label):
             "Keep the PDB at least as strong as your availability target.",
         )
 
+    b_policy = get(before, "spec", "unhealthyPodEvictionPolicy")
+    a_policy = get(after, "spec", "unhealthyPodEvictionPolicy")
+    # Unset defaults to IfHealthyBudget.
+    if a_policy == "AlwaysAllow" and b_policy != "AlwaysAllow":
+        F.add(
+            "pdb-unhealthy-eviction-always-allow",
+            "medium",
+            label,
+            "%s spec.unhealthyPodEvictionPolicy: %s -> AlwaysAllow"
+            % (label, b_policy or "unset (defaults to IfHealthyBudget)"),
+            "Voluntary disruptions can evict unhealthy pods even when "
+            "the budget is exhausted, quietly weakening the protection "
+            "the PDB exists for.",
+            "Keep IfHealthyBudget unless evicting unhealthy pods past "
+            "the budget is the conscious choice, e.g. to unblock a "
+            "drain during an incident.",
+        )
+
 
 def _check_hpa(F, before, after, label):
     if before.get("kind") != "HorizontalPodAutoscaler":
@@ -2285,6 +2303,93 @@ def _check_hpa(F, before, after, label):
                 "load can spike far past today's envelope.",
                 "Confirm downstream capacity and budget at the new bound.",
             )
+
+    b_window = _int_or_none(
+        get(before, "spec", "behavior", "scaleDown", "stabilizationWindowSeconds")
+    )
+    a_window = _int_or_none(
+        get(after, "spec", "behavior", "scaleDown", "stabilizationWindowSeconds")
+    )
+    # Unset defaults to 300s; removing the field restores that default.
+    b_effective = 300 if b_window is None else b_window
+    if a_window is not None and a_window < 60 and a_window < b_effective:
+        F.add(
+            "hpa-scale-down-stabilization-cut",
+            "medium",
+            label,
+            "%s spec.behavior.scaleDown.stabilizationWindowSeconds: %s -> %d"
+            % (
+                label,
+                b_window if b_window is not None else "unset (defaults to 300)",
+                a_window,
+            ),
+            "The autoscaler reacts to a brief dip by scaling down, then "
+            "scrambles to scale back up under load: flapping replicas "
+            "and churn exactly when traffic returns.",
+            "Keep the stabilization window at 60s or more (300s is the "
+            "default) unless the workload is known to tolerate flapping.",
+        )
+    b_select = get(before, "spec", "behavior", "scaleUp", "selectPolicy")
+    a_select = get(after, "spec", "behavior", "scaleUp", "selectPolicy")
+    # Unset defaults to Max.
+    if a_select == "Disabled" and b_select != "Disabled":
+        F.add(
+            "hpa-scale-up-disabled",
+            "medium",
+            label,
+            "%s spec.behavior.scaleUp.selectPolicy: %s -> Disabled"
+            % (label, b_select or "unset (defaults to Max)"),
+            "Scale-up is switched off entirely: the next traffic spike "
+            "queues or sheds load at the current replica count no "
+            "matter what the metrics say.",
+            "Keep scale-up enabled (Max or Min) unless freezing "
+            "replicas is the conscious choice and someone owns "
+            "re-enabling it.",
+        )
+    b_policies = get(before, "spec", "behavior", "scaleUp", "policies")
+    a_policies = get(after, "spec", "behavior", "scaleUp", "policies")
+    if isinstance(b_policies, list) and isinstance(a_policies, list):
+        for a_pol in a_policies:
+            if not isinstance(a_pol, dict):
+                continue
+            a_value = _int_or_none(a_pol.get("value"))
+            if a_value is None or a_value < 0:
+                continue
+            for b_pol in b_policies:
+                if not isinstance(b_pol, dict):
+                    continue
+                # Match on type and period: a Pods/15s cap and a
+                # Percent/60s cap are different limits, not a cut.
+                if b_pol.get("type") != a_pol.get("type") or b_pol.get(
+                    "periodSeconds"
+                ) != a_pol.get("periodSeconds"):
+                    continue
+                b_value = _int_or_none(b_pol.get("value"))
+                if b_value is None or b_value <= 0:
+                    continue
+                if a_value * 4 <= b_value:
+                    F.add(
+                        "hpa-scale-up-policy-cut",
+                        "medium",
+                        label,
+                        "%s spec.behavior.scaleUp.policies[%s/%ss].value: "
+                        "%d -> %d"
+                        % (
+                            label,
+                            a_pol.get("type"),
+                            a_pol.get("periodSeconds"),
+                            b_value,
+                            a_value,
+                        ),
+                        "Scale-up is capped at a quarter or less of its "
+                        "previous rate, so a traffic spike outruns the "
+                        "autoscaler and queues or sheds load while "
+                        "replicas trickle in.",
+                        "Keep the scale-up policy value within 4x of its "
+                        "previous rate, or confirm peak ramp fits the "
+                        "new cap.",
+                    )
+                break
 
 
 def _check_pvc(F, before, after, label):
@@ -2351,6 +2456,118 @@ def _check_pvc(F, before, after, label):
             "volumeClaimTemplates are immutable on a StatefulSet; this "
             "needs a recreate-and-migrate, with data at stake.",
             "Plan a StatefulSet recreation with an explicit data migration.",
+        )
+
+
+def _check_storage_class(F, before, after, label):
+    if before.get("kind") != "StorageClass":
+        return
+    b_policy = before.get("reclaimPolicy")
+    a_policy = after.get("reclaimPolicy")
+    # Unset defaults to Delete, so removing Retain is the same flip.
+    if b_policy == "Retain" and a_policy != "Retain":
+        F.add(
+            "storageclass-reclaim-policy-delete",
+            "high",
+            label,
+            "%s reclaimPolicy: Retain -> %s"
+            % (label, a_policy or "unset (defaults to Delete)"),
+            "The next PVC deletion now destroys the underlying volume "
+            "and its data instead of retaining it for recovery: a "
+            "one-word change with irreversible consequences.",
+            "Keep Retain unless destroying the volume with the claim "
+            "is the conscious choice and backups cover the data.",
+        )
+    # Unset defaults to false: expansion is opt-in.
+    if before.get("allowVolumeExpansion") is True and (
+        after.get("allowVolumeExpansion") is not True
+    ):
+        F.add(
+            "storageclass-volume-expansion-disabled",
+            "medium",
+            label,
+            "%s allowVolumeExpansion: true -> %s"
+            % (
+                label,
+                "false"
+                if after.get("allowVolumeExpansion") is False
+                else "unset (defaults to false)",
+            ),
+            "Volumes on this class can no longer be expanded in "
+            "place, removing the recovery lever for a filling disk "
+            "before it is needed.",
+            "Keep allowVolumeExpansion enabled unless the provisioner "
+            "cannot resize and the limitation is documented.",
+        )
+
+
+def _check_deletion_protection(F, before, after, label):
+    b_finalizers = get(before, "metadata", "finalizers") or []
+    a_finalizers = get(after, "metadata", "finalizers") or []
+    removed_finalizers = sorted(
+        {f for f in b_finalizers if isinstance(f, str)}
+        - {f for f in a_finalizers if isinstance(f, str)}
+    )
+    if removed_finalizers:
+        F.add(
+            "finalizer-removed",
+            "medium",
+            label,
+            "%s metadata.finalizers removed: %s"
+            % (label, ", ".join(removed_finalizers)),
+            "Whatever external cleanup the finalizer guaranteed "
+            "(cloud load balancer, volume, DNS record) can now be "
+            "skipped when the object is deleted, leaking the "
+            "external resource.",
+            "Keep the finalizer until the external resource is gone "
+            "or its cleanup is owned elsewhere.",
+        )
+
+    b_refs = [
+        r
+        for r in (get(before, "metadata", "ownerReferences") or [])
+        if isinstance(r, dict)
+    ]
+    a_refs = [
+        r
+        for r in (get(after, "metadata", "ownerReferences") or [])
+        if isinstance(r, dict)
+    ]
+    if not b_refs:
+        return
+    a_by_uid = {r["uid"]: r for r in a_refs if r.get("uid")}
+    a_by_kind_name = {(r.get("kind"), r.get("name")): r for r in a_refs}
+    problems = []
+    for b_ref in b_refs:
+        match = None
+        if b_ref.get("uid") and b_ref["uid"] in a_by_uid:
+            match = a_by_uid[b_ref["uid"]]
+        elif (b_ref.get("kind"), b_ref.get("name")) in a_by_kind_name:
+            match = a_by_kind_name[(b_ref.get("kind"), b_ref.get("name"))]
+        ref_label = "%s/%s" % (b_ref.get("kind"), b_ref.get("name"))
+        if match is None:
+            problems.append("%s removed" % ref_label)
+        elif b_ref.get("blockOwnerDeletion") is True and (
+            match.get("blockOwnerDeletion") is not True
+        ):
+            problems.append(
+                "%s blockOwnerDeletion: true -> %s"
+                % (
+                    ref_label,
+                    "false" if match.get("blockOwnerDeletion") is False else "unset",
+                )
+            )
+    if problems:
+        F.add(
+            "owner-reference-removed",
+            "medium",
+            label,
+            "%s metadata.ownerReferences: %s" % (label, "; ".join(problems)),
+            "Garbage collection no longer cascades from the owner, "
+            "so deleting the owner orphans this object, and tooling "
+            "that reconciles by owner stops seeing it.",
+            "Keep the ownerReference (and blockOwnerDeletion) unless "
+            "orphaning this object is the conscious choice.",
         )
 
 
@@ -3361,6 +3578,8 @@ def compare_pair(F, before, after):
     _check_pdb(F, before, after, label)
     _check_hpa(F, before, after, label)
     _check_pvc(F, before, after, label)
+    _check_storage_class(F, before, after, label)
+    _check_deletion_protection(F, before, after, label)
     _check_rbac(F, before, after, label)
     _check_networkpolicy(F, before, after, label)
     _check_cronjob(F, before, after, label)
