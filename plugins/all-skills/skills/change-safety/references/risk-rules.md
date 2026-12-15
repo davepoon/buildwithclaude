@@ -50,6 +50,7 @@ one level — several mediums landing together is not a medium change.
 | `image-latest-or-untagged` | high | Unpinned images mean nodes run different builds at different times, and rollback cannot name what was running. Public postmortems repeat this one. |
 | `image-repo-change` | medium | A new repository is a new artifact with new provenance, not a version bump. |
 | `image-change` | low | The normal, healthy case: a pinned tag bump. Still recorded so the report names from/to. |
+| `image-pull-secret-removed` | medium | An `imagePullSecrets` entry removed from the pod spec: running pods keep working, but new pods can no longer pull from the private registry — the failure surfaces later, under pressure, as ImagePullBackOff on the next rollout or scale-up. Adding an entry stays clean. |
 | `image-pull-policy-weakened` | medium | `imagePullPolicy` weakened (Always -> IfNotPresent/Never, IfNotPresent -> Never; unset counts as the Kubernetes default for the tag): nodes keep running a stale cached image while the rollout reports success. Strengthening, and weakening to IfNotPresent on a digest-pinned image, stay clean. |
 | `container-command-change` | medium | Entrypoint/flag changes fail at start, or start without the flags that set ports and config paths. |
 | `resource-limits-removed` | high | One pod's leak becomes the node's OOM kill, taking neighbours with it. |
@@ -73,6 +74,7 @@ one level — several mediums landing together is not a medium change.
 | `service-account-change` | high | `serviceAccountName` changed, added, or removed (removal falls back to the default account): the workload's identity and API permissions change wholesale in one line. |
 | `privileged-container`, `dangerous-capability-added` | critical | Privileged mode and broad capabilities (SYS_ADMIN, ALL) are container-escape paths to host root. |
 | `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled`, `host-pid-enabled`, `host-ipc-enabled` | high | Each removes a layer of isolation (`hostNetwork`, `hostPID`, `hostIPC` expose node network, processes, or IPC) that incident response later wishes existed. |
+| `readonly-root-filesystem-weakened` | medium | `securityContext.readOnlyRootFilesystem: true -> false` or removed (unset defaults to false): the root filesystem becomes writable, so a compromised process can drop binaries, rewrite config, and persist for the life of the pod. Strengthening stays clean. |
 | `share-process-namespace-enabled` | medium | `shareProcessNamespace: true` merges container PID namespaces so a compromised sidecar can inspect and signal the main container's processes. |
 | `seccomp-unconfined`, `apparmor-unconfined` | high | `seccompProfile`/`appArmorProfile` set to `Unconfined` (pod or container level, including explicitly adding it): the syscall filter / LSM confinement is switched off in one word. |
 | `seccomp-profile-removed`, `apparmor-profile-removed` | medium | Profile deleted where it was set: confinement falls back to the node/kubelet default, which may be Unconfined. Removal stays clean when the other level (pod vs container) still confines. |

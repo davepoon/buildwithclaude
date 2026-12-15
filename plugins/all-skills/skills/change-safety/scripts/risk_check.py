@@ -1105,6 +1105,28 @@ def _check_security_context(F, b, a, label, name, pod_sc=None):
             "Broad Linux capabilities are a container-escape path.",
             "Add only the narrow capability the process needs.",
         )
+    # readOnlyRootFilesystem defaults to false, so removing an
+    # explicit true weakens exactly like setting false.
+    if bsc.get("readOnlyRootFilesystem") is True and (
+        asc.get("readOnlyRootFilesystem") is not True
+    ):
+        F.add(
+            "readonly-root-filesystem-weakened",
+            "medium",
+            label,
+            "%s container %r securityContext.readOnlyRootFilesystem: "
+            "true -> %s"
+            % (
+                label,
+                name,
+                "false" if asc.get("readOnlyRootFilesystem") is False else "removed",
+            ),
+            "The root filesystem becomes writable: a compromised "
+            "process can drop binaries, rewrite config, and persist "
+            "for the life of the pod.",
+            "Keep readOnlyRootFilesystem: true and mount a writable "
+            "emptyDir/tmpfs only on the paths that need writes.",
+        )
     _check_confinement(
         F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
     )
@@ -1266,6 +1288,37 @@ def _check_pod_spec(F, before, after, label):
             "the Service and its endpoints entirely.",
             "Confirm each alias target is intended and owned by you; "
             "prefer a Service/Endpoints object over a pod-local override.",
+        )
+
+    # imagePullSecrets: removing an entry does not break running
+    # pods; it breaks the next rollout, drain, or scale-up, when new
+    # pods can no longer pull from the private registry. Adding an
+    # entry is the fix and stays clean.
+    def _pull_secrets(ps):
+        return {
+            entry["name"]
+            for entry in ps.get("imagePullSecrets") or []
+            if isinstance(entry, dict) and entry.get("name")
+        }
+
+    b_secrets, a_secrets = _pull_secrets(bps), _pull_secrets(aps)
+    if b_secrets - a_secrets:
+        F.add(
+            "image-pull-secret-removed",
+            "medium",
+            label,
+            "%s imagePullSecrets: %s -> %s (removed: %s)"
+            % (
+                label,
+                sorted(b_secrets),
+                sorted(a_secrets),
+                sorted(b_secrets - a_secrets),
+            ),
+            "New pods can no longer pull from the private registry: "
+            "the failure surfaces later, under pressure, as "
+            "ImagePullBackOff on the next rollout or scale-up.",
+            "Keep the pull secret, or confirm the registry is public "
+            "or the credential moved to the service account / node.",
         )
     b_ns = get(bps, "dnsConfig", "nameservers") or []
     a_ns = get(aps, "dnsConfig", "nameservers") or []
