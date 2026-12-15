@@ -8890,6 +8890,33 @@
         "repo": "cooldk/kunavo-claude-plugin",
         "sha": "22c25e39bf3d8c3ce5195b2dbc70d99947ecc476"
       }
+    },
+    {
+      "name": "computer-use-mini",
+      "description": "Single ~8 MB zero-unsafe Rust Streamable HTTP MCP server (21 tools, <5k schema tokens) giving Claude Code signed-in Chrome automation with live 2FA human takeover, shell/PTY, ripgrep/atomic filesystem, and desktop GUI automation (via optional cua-driver) on Windows, Linux, and macOS.",
+      "version": "0.10.27",
+      "author": {
+        "name": "Joel Mayer",
+        "url": "https://github.com/joenayer"
+      },
+      "homepage": "https://github.com/joenayer/computer-use-mini",
+      "repository": "https://github.com/joenayer/computer-use-mini",
+      "license": "MIT OR Apache-2.0",
+      "keywords": [
+        "mcp",
+        "computer-use",
+        "chrome",
+        "browser-automation",
+        "desktop-automation",
+        "rust",
+        "streamable-http"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "joenayer/computer-use-mini",
+        "sha": "a984901865912d84a2165da175b3878d0d47a3ac"
+      }
     }
   ]
 }
