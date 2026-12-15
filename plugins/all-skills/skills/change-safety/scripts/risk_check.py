@@ -1822,13 +1822,19 @@ def _check_ingress(F, before, after, label):
                     (
                         r.get("host"),
                         p.get("path"),
+                        p.get("pathType"),
                         svc.get("name"),
                         get(svc, "port", "number") or get(svc, "port", "name"),
                     )
                 )
         return out
 
-    if backends(before) != backends(after) and bh == ah:
+    # Pure additions are safe: a new path alongside existing routes does
+    # not repoint anything. Fire only when an existing route disappears
+    # or its backend/pathType changes (eval CS54 caught the old
+    # any-difference comparison flagging added paths).
+    removed_routes = [b for b in backends(before) if b not in backends(after)]
+    if removed_routes and bh == ah:
         F.add(
             "ingress-backend-change",
             "medium",
