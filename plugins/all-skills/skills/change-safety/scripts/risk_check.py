@@ -631,7 +631,8 @@ def _check_containers(F, before, after, label):
         _check_resources(F, b, a, label, name)
         _check_probes(F, b, a, label, name)
         _check_env(F, b, a, label, name)
-        _check_security_context(F, b, a, label, name)
+        _check_security_context(F, b, a, label, name,
+                                pod_spec(after).get("securityContext"))
         if (b.get("command"), b.get("args")) != (a.get("command"), a.get("args")) \
                 and b.get("command") is not None:
             F.add("container-command-change", "medium", label,
@@ -771,7 +772,52 @@ def _check_env(F, b, a, label, name):
               "Confirm every key it provided is unused or provided elsewhere.")
 
 
-def _check_security_context(F, b, a, label, name):
+_CONFINEMENT_PROFILES = (
+    ("seccompProfile", "seccomp", "syscall filter"),
+    ("appArmorProfile", "apparmor", "AppArmor confinement"),
+)
+
+
+def _profile_type(security_context, field):
+    profile = (security_context or {}).get(field)
+    return profile.get("type") if isinstance(profile, dict) else None
+
+
+def _check_confinement(F, bsc, asc, label, where, fallback_sc=None):
+    """seccomp/AppArmor profiles, pod or container level.
+
+    Container wins over pod, so removing a container profile while the
+    pod profile still confines (and vice versa: pod profile removed
+    while every container sets its own) is not a weakening. The caller
+    passes that still-confining context as fallback_sc.
+    """
+    for field, slug, desc in _CONFINEMENT_PROFILES:
+        bt = _profile_type(bsc, field)
+        at = _profile_type(asc, field)
+        if at == "Unconfined" and bt != "Unconfined":
+            F.add("%s-unconfined" % slug, "high", label,
+                  "%s %s %s.type: %s -> Unconfined"
+                  % (label, where, field, bt or "(unset)"),
+                  "The %s is switched off in one word: a compromised "
+                  "container gets the full syscall/LSM surface the "
+                  "profile was denying it." % desc,
+                  "Keep RuntimeDefault (or a Localhost profile); if a "
+                  "syscall is being blocked, extend the profile instead "
+                  "of dropping it.")
+        elif bt and bt != "Unconfined" and at is None:
+            ft = _profile_type(fallback_sc, field)
+            if ft and ft != "Unconfined":
+                continue  # the other level still confines
+            F.add("%s-profile-removed" % slug, "medium", label,
+                  "%s %s %s: %s -> removed" % (label, where, field, bt),
+                  "Confinement now falls back to the node/kubelet "
+                  "default, which may be Unconfined; nothing in the "
+                  "manifest guarantees the %s any more." % desc,
+                  "Keep the profile explicit in the manifest so the "
+                  "guarantee travels with the workload.")
+
+
+def _check_security_context(F, b, a, label, name, pod_sc=None):
     bsc = b.get("securityContext") or {}
     asc = a.get("securityContext") or {}
     if asc.get("privileged") is True and bsc.get("privileged") is not True:
@@ -798,12 +844,28 @@ def _check_security_context(F, b, a, label, name):
               "%s container %r capabilities.add += %s" % (label, name, sorted(dangerous)),
               "Broad Linux capabilities are a container-escape path.",
               "Add only the narrow capability the process needs.")
+    _check_confinement(F, bsc, asc, label,
+                       "container %r securityContext" % name,
+                       fallback_sc=pod_sc)
 
 
 def _check_pod_spec(F, before, after, label):
     bps, aps = pod_spec(before), pod_spec(after)
     if not bps and not aps:
         return
+    # Pod-level profiles: removal is fine if every container in the
+    # after state sets its own confining profile for that field.
+    after_containers = containers(after)
+    container_fallback = {}
+    for field, _slug, _desc in _CONFINEMENT_PROFILES:
+        if after_containers and all(
+                _profile_type(c.get("securityContext"), field)
+                not in (None, "Unconfined") for c in after_containers):
+            container_fallback[field] = {"type": "RuntimeDefault"}
+    _check_confinement(F, bps.get("securityContext"),
+                       aps.get("securityContext"), label,
+                       "pod securityContext",
+                       fallback_sc=container_fallback)
     if bps.get("tolerations") and not aps.get("tolerations"):
         F.add("tolerations-removed", "medium", label,
               "%s tolerations removed" % label,
@@ -824,7 +886,8 @@ def _check_pod_spec(F, before, after, label):
               "Pods move to a different node pool (or nowhere, if no node matches).",
               "Confirm nodes carry the new labels and have capacity.")
     if bps.get("serviceAccountName") != aps.get("serviceAccountName") \
-            and bps.get("serviceAccountName"):
+            and (bps.get("serviceAccountName")
+                 or aps.get("serviceAccountName")):
         F.add("service-account-change", "high", label,
               "%s serviceAccountName: %s -> %s"
               % (label, bps.get("serviceAccountName"), aps.get("serviceAccountName")),
@@ -1134,6 +1197,347 @@ def _check_networkpolicy(F, before, after, label):
               "Keep both directions enforced unless deliberately opening one.")
 
 
+_CRON_ALIASES = {
+    "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *",
+    "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0",
+    "@daily": "0 0 * * *", "@midnight": "0 0 * * *",
+    "@hourly": "0 * * * *",
+}
+_CRON_RANGES = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 6))
+
+
+def _cron_field_count(field, lo, hi):
+    """How many values in [lo, hi] a cron field matches, or None."""
+    total = 0
+    for part in field.split(","):
+        step = 1
+        if "/" in part:
+            part, _, step_s = part.partition("/")
+            try:
+                step = int(step_s)
+            except ValueError:
+                return None
+            if step <= 0:
+                return None
+        if part == "*":
+            start, end = lo, hi
+        elif "-" in part:
+            a, _, b = part.partition("-")
+            try:
+                start, end = int(a), int(b)
+            except ValueError:
+                return None
+        else:
+            try:
+                start = end = int(part)
+            except ValueError:
+                return None
+        if start == 7 and hi == 6:  # cron allows 7 for Sunday
+            start = end = 0
+        if not (lo <= start <= end <= hi):
+            return None
+        total += (end - start) // step + 1
+    return min(total, hi - lo + 1)
+
+
+def _cron_runs_per_day(schedule):
+    """Estimated runs/day for a 5-field cron schedule, or None.
+
+    Approximation for ratio comparisons only: day-of-month/day-of-week
+    use cron's OR semantics when both are restricted, and months are
+    averaged over the year.
+    """
+    if not isinstance(schedule, str):
+        return None
+    schedule = _CRON_ALIASES.get(schedule.strip().lower(), schedule.strip())
+    fields = schedule.split()
+    if len(fields) != 5:
+        return None
+    counts = [_cron_field_count(f, lo, hi)
+              for f, (lo, hi) in zip(fields, _CRON_RANGES)]
+    if any(c is None or c == 0 for c in counts):
+        return None
+    minute, hour, dom, month, dow = counts
+    dom_restricted = fields[2] != "*"
+    dow_restricted = fields[4] != "*"
+    if dom_restricted and dow_restricted:
+        p_day = 1 - (1 - dom / 31.0) * (1 - dow / 7.0)
+    elif dom_restricted:
+        p_day = dom / 31.0
+    elif dow_restricted:
+        p_day = dow / 7.0
+    else:
+        p_day = 1.0
+    return minute * hour * p_day * (month / 12.0)
+
+
+def _check_cronjob(F, before, after, label):
+    if before.get("kind") != "CronJob":
+        return
+    b_suspend = get(before, "spec", "suspend", default=False)
+    a_suspend = get(after, "spec", "suspend", default=False)
+    if a_suspend is True and b_suspend is not True:
+        F.add("cronjob-suspended", "high", label,
+              "%s spec.suspend: %s -> true" % (label, b_suspend),
+              "A suspended CronJob silently stops running; for a billing, "
+              "cleanup, or report job nobody notices until the missing "
+              "output is noticed.",
+              "Confirm the pause is intended and time-boxed, and alert on "
+              "the job's expected output while it is suspended.")
+    b_sched = get(before, "spec", "schedule")
+    a_sched = get(after, "spec", "schedule")
+    if b_sched != a_sched and a_sched is not None:
+        b_rate = _cron_runs_per_day(b_sched)
+        a_rate = _cron_runs_per_day(a_sched)
+        ev = "%s spec.schedule: %r -> %r" % (label, b_sched, a_sched)
+        if b_rate and a_rate and a_rate >= 4 * b_rate:
+            F.add("cronjob-schedule-frequency", "high", label, ev,
+                  "Schedule runs about %.0fx as often (est. %.2g -> %.2g "
+                  "runs/day) against whatever the job touches: downstream "
+                  "load, cost, and duplicate-work risk scale with it."
+                  % (a_rate / b_rate, b_rate, a_rate),
+                  "Confirm the downstream can absorb the new run rate, or "
+                  "step the frequency up in stages.")
+        else:
+            detail = ""
+            if b_rate and a_rate:
+                detail = " (est. %.2g -> %.2g runs/day)" % (b_rate, a_rate)
+            F.add("cronjob-schedule-changed", "medium", label, ev,
+                  "Schedule change moves when (and how often) the job runs"
+                  + detail + "; a slower cadence can starve whatever "
+                  "consumes its output, and a shifted one can collide "
+                  "with other batch windows.",
+                  "Check consumers' freshness expectations and neighbouring "
+                  "batch windows at the new schedule.")
+    # Absent concurrencyPolicy defaults to Allow.
+    b_conc = get(before, "spec", "concurrencyPolicy", default="Allow")
+    a_conc = get(after, "spec", "concurrencyPolicy", default="Allow")
+    if a_conc == "Allow" and b_conc in ("Forbid", "Replace"):
+        F.add("cronjob-concurrency-allow", "medium", label,
+              "%s spec.concurrencyPolicy: %s -> Allow" % (label, b_conc),
+              "Overlapping runs of a job written assuming it never overlaps "
+              "itself: double-processing, lock contention, or partial "
+              "writes interleaving.",
+              "Confirm the job is idempotent and safe to run concurrently, "
+              "or keep Forbid/Replace.")
+
+
+_FLOATING_REVISIONS = {"HEAD", "main", "master", "develop", "trunk",
+                       "latest", "default"}
+
+
+def _is_pinned_revision(rev):
+    """True for a semver-like tag or a git SHA (short or full)."""
+    if not isinstance(rev, str) or not rev:
+        return False
+    if rev in _FLOATING_REVISIONS:
+        return False
+    if re.fullmatch(r"[0-9a-f]{7,40}", rev):
+        return True
+    return bool(re.fullmatch(r"v?\d+\.\d+(\.\d+)?([-.+][0-9A-Za-z.-]+)?", rev))
+
+
+def _argo_sources(res):
+    out = []
+    src = get(res, "spec", "source")
+    if isinstance(src, dict):
+        out.append(src)
+    for src in get(res, "spec", "sources", default=[]) or []:
+        if isinstance(src, dict):
+            out.append(src)
+    return out
+
+
+def _check_argocd_application(F, before, after, label):
+    if before.get("kind") != "Application":
+        return
+    api = before.get("apiVersion") or after.get("apiVersion") or ""
+    if api and not str(api).startswith("argoproj.io/"):
+        return
+    b_auto = get(before, "spec", "syncPolicy", "automated")
+    a_auto = get(after, "spec", "syncPolicy", "automated")
+    b_auto = b_auto if isinstance(b_auto, dict) else None
+    a_auto = a_auto if isinstance(a_auto, dict) else None
+    if a_auto is not None and b_auto is None:
+        F.add("argocd-automated-sync-enabled", "medium", label,
+              "%s spec.syncPolicy.automated added" % label,
+              "A human-approved deploy becomes an automatic one: whatever "
+              "lands on the tracked revision syncs without a person "
+              "looking at it first.",
+              "Confirm the tracked revision is protected and the team "
+              "wants unattended syncs for this app.")
+    if (a_auto or {}).get("prune") is True and \
+            (b_auto or {}).get("prune") is not True:
+        F.add("argocd-prune-enabled", "critical", label,
+              "%s spec.syncPolicy.automated.prune -> true" % label,
+              "The next sync deletes resources Argo CD thinks are "
+              "orphaned; after a path or chart change that can be a "
+              "whole namespace's worth of 'orphans'.",
+              "Diff the app first and confirm the prune set is exactly "
+              "what you intend to delete; enable prune separately from "
+              "other changes.")
+    if (a_auto or {}).get("selfHeal") is True and \
+            (b_auto or {}).get("selfHeal") is not True:
+        F.add("argocd-selfheal-enabled", "medium", label,
+              "%s spec.syncPolicy.automated.selfHeal -> true" % label,
+              "Manual fixes made during an incident get reverted by the "
+              "controller while you are making them.",
+              "Make sure the on-call runbook says to disable auto-sync "
+              "before hand-editing this app's resources.")
+    for field in ("server", "namespace", "name"):
+        b_dest = get(before, "spec", "destination", field)
+        a_dest = get(after, "spec", "destination", field)
+        if b_dest is not None and a_dest is not None and b_dest != a_dest:
+            F.add("argocd-destination-change", "critical", label,
+                  "%s spec.destination.%s: %s -> %s"
+                  % (label, field, b_dest, a_dest),
+                  "Pointing an app at a different cluster or namespace is "
+                  "a migration wearing an edit's clothes: the old copy "
+                  "keeps running (or gets pruned) and the new one starts "
+                  "from whatever state it finds.",
+                  "Treat as a migration: plan data, traffic, and cleanup "
+                  "of the old destination explicitly.")
+    b_sources, a_sources = _argo_sources(before), _argo_sources(after)
+    for b_src, a_src in zip(b_sources, a_sources):
+        b_rev, a_rev = b_src.get("targetRevision"), a_src.get("targetRevision")
+        if b_rev != a_rev and _is_pinned_revision(b_rev) and \
+                not _is_pinned_revision(a_rev):
+            F.add("argocd-target-revision-unpinned", "high", label,
+                  "%s targetRevision: %s -> %s" % (label, b_rev, a_rev),
+                  "Deploys stop being a named, reviewed version and become "
+                  "'whatever landed most recently' on a moving ref; "
+                  "rollback can no longer name what was running.",
+                  "Pin to a tag or SHA and bump it deliberately, or "
+                  "document why this app tracks a branch.")
+        for field in ("repoURL", "path"):
+            b_val, a_val = b_src.get(field), a_src.get(field)
+            if b_val is not None and a_val is not None and b_val != a_val:
+                F.add("argocd-source-change", "high", label,
+                      "%s source.%s: %s -> %s" % (label, field, b_val, a_val),
+                      "A new source repo/path means a different set of "
+                      "manifests; combined with prune, everything from the "
+                      "old source becomes a deletion candidate.",
+                      "Diff the rendered manifests from old and new source "
+                      "before syncing.")
+
+
+def _job_spec(res):
+    """(spec dict, field path prefix) for a Job or a CronJob's jobTemplate."""
+    if res.get("kind") == "Job":
+        return res.get("spec") or {}, "spec"
+    if res.get("kind") == "CronJob":
+        return (get(res, "spec", "jobTemplate", "spec", default={}) or {},
+                "spec.jobTemplate.spec")
+    return None, None
+
+
+def _int_field(spec, field, default=None):
+    v = spec.get(field, default)
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def _check_job(F, before, after, label):
+    bspec, path = _job_spec(before)
+    aspec, _ = _job_spec(after)
+    if bspec is None or aspec is None:
+        return
+    # parallelism defaults to 1 when unset.
+    b_par = _int_field(bspec, "parallelism", 1)
+    a_par = _int_field(aspec, "parallelism", 1)
+    if b_par and a_par and b_par >= 1 and a_par >= 4 * b_par:
+        F.add("job-parallelism-blowup", "medium", label,
+              "%s %s.parallelism: %d -> %d" % (label, path, b_par, a_par),
+              "The job suddenly runs %dx as many pods at once against "
+              "the same downstream: connection, rate-limit, and cost "
+              "ceilings sized for the old fan-out are the first thing "
+              "it hits." % (a_par // b_par),
+              "Confirm downstream headroom at the new fan-out, or step "
+              "parallelism up and watch downstream saturation.")
+    b_comp = _int_field(bspec, "completions")
+    a_comp = _int_field(aspec, "completions")
+    if b_comp and a_comp and b_comp >= 1 and a_comp >= 4 * b_comp:
+        F.add("job-completions-blowup", "medium", label,
+              "%s %s.completions: %d -> %d" % (label, path, b_comp, a_comp),
+              "Total work for the job grows %dx in one change; a "
+              "backfill scoped for the old count now reprocesses far "
+              "more than anyone reviewed." % (a_comp // b_comp),
+              "Confirm the larger scope is intended and the downstream "
+              "can absorb the full run, not just the first pods.")
+    # backoffLimit defaults to 6 when unset, so removing an explicit
+    # small limit silently raises it.
+    b_back = _int_field(bspec, "backoffLimit", 6)
+    a_back = _int_field(aspec, "backoffLimit", 6)
+    if b_back is not None and a_back is not None and b_back >= 0 and \
+            a_back >= max(3 * b_back, b_back + 3) and a_back > b_back:
+        removed = "backoffLimit" in bspec and "backoffLimit" not in aspec
+        F.add("job-backoff-limit-blowup", "medium", label,
+              "%s %s.backoffLimit: %d -> %d%s"
+              % (label, path, b_back, a_back,
+                 " (field removed; defaults to 6)" if removed else ""),
+              "A failing job now retries far longer before giving up, "
+              "holding resources and re-hammering whatever it talks to "
+              "for the whole retry window.",
+              "Keep the retry budget deliberate: confirm the failure "
+              "mode is transient enough to justify the extra attempts.")
+    b_dead = _int_field(bspec, "activeDeadlineSeconds")
+    a_dead = _int_field(aspec, "activeDeadlineSeconds")
+    if b_dead is not None and "activeDeadlineSeconds" not in aspec:
+        F.add("job-active-deadline-removed", "medium", label,
+              "%s %s.activeDeadlineSeconds: %d -> removed"
+              % (label, path, b_dead),
+              "The kill switch for a hung job is gone: a stuck run now "
+              "hangs until a human notices, holding its slot (and, "
+              "under Forbid, blocking every later run).",
+              "Keep a deadline, or name what else bounds a hung run "
+              "and who gets paged when it trips.")
+    elif b_dead and a_dead and b_dead >= 1 and a_dead >= 4 * b_dead:
+        F.add("job-active-deadline-blowup", "medium", label,
+              "%s %s.activeDeadlineSeconds: %d -> %d"
+              % (label, path, b_dead, a_dead),
+              "A hung or runaway job is allowed to run %dx longer "
+              "before the deadline kills it." % (a_dead // b_dead),
+              "Confirm the longer bound is for genuinely longer work, "
+              "not to stop deadline kills from surfacing a hang.")
+
+
+def _check_service_account(F, before, after, label):
+    # ServiceAccount resource: automount defaults to true when unset, so
+    # false -> true and false -> removed both re-enable token mounting.
+    if before.get("kind") == "ServiceAccount":
+        b_auto = before.get("automountServiceAccountToken")
+        a_auto = after.get("automountServiceAccountToken")
+        if b_auto is False and a_auto is not False:
+            F.add("automount-token-enabled", "medium", label,
+                  "%s automountServiceAccountToken: false -> %s"
+                  % (label, "true" if a_auto is True
+                     else "removed (defaults to true)"),
+                  "Every pod using this account now carries a mounted "
+                  "API token; a compromised container inherits whatever "
+                  "the account can do, whether the workload needs the "
+                  "API or not.",
+                  "Keep automount off unless the workload calls the "
+                  "Kubernetes API; if it does, scope the account's RBAC "
+                  "to exactly those calls.")
+        return
+    # Pod spec wins over the ServiceAccount setting. Removing an
+    # explicit false falls back to the account's setting (true unless
+    # the account disables it), which this pair cannot see.
+    bps, aps = pod_spec(before), pod_spec(after)
+    if not bps and not aps:
+        return
+    b_auto = bps.get("automountServiceAccountToken")
+    a_auto = aps.get("automountServiceAccountToken")
+    if b_auto is False and a_auto is not False:
+        F.add("automount-token-enabled", "medium", label,
+              "%s automountServiceAccountToken: false -> %s"
+              % (label, "true" if a_auto is True
+                 else "removed (inherits ServiceAccount setting)"),
+              "Pods now carry a mounted API token unless the "
+              "ServiceAccount disables it; a compromised container "
+              "inherits the account's permissions.",
+              "Keep automountServiceAccountToken: false unless the "
+              "workload calls the Kubernetes API.")
+
 def _flatten(obj, prefix="", out=None):
     out = {} if out is None else out
     if isinstance(obj, dict):
@@ -1142,6 +1546,34 @@ def _flatten(obj, prefix="", out=None):
     else:
         out[prefix] = obj
     return out
+
+
+def _check_resource_quota(F, before, after, label):
+    if before.get("kind") != "ResourceQuota":
+        return
+    bhard = get(before, "spec", "hard", default={}) or {}
+    ahard = get(after, "spec", "hard", default={}) or {}
+    if not isinstance(bhard, dict) or not isinstance(ahard, dict):
+        return
+    for key in sorted(set(bhard) - set(ahard)):
+        F.add("resourcequota-hard-removed", "high", label,
+              "%s spec.hard.%s: %s -> removed" % (label, key, bhard[key]),
+              "The namespace is now unbounded for %s: one runaway "
+              "workload can consume the cluster before anything stops "
+              "it, and neighbours pay for it." % key,
+              "Keep a hard bound on %s; raise it deliberately instead "
+              "of deleting it." % key)
+    for key in sorted(set(bhard) & set(ahard)):
+        bv, av = _quantity(bhard[key]), _quantity(ahard[key])
+        if bv and av and bv > 0 and av >= 4 * bv:
+            F.add("resourcequota-hard-blowup", "medium", label,
+                  "%s spec.hard.%s: %s -> %s (%.1fx)"
+                  % (label, key, bhard[key], ahard[key], av / bv),
+                  "The namespace ceiling for %s jumps at least 4x in "
+                  "one change: cost and downstream load envelopes sized "
+                  "for the old bound no longer hold." % key,
+                  "Confirm cluster capacity and budget at the new "
+                  "ceiling, or raise it in steps.")
 
 
 def _check_app_config(F, before, after, label):
@@ -1356,6 +1788,11 @@ def compare_pair(F, before, after):
     _check_pvc(F, before, after, label)
     _check_rbac(F, before, after, label)
     _check_networkpolicy(F, before, after, label)
+    _check_cronjob(F, before, after, label)
+    _check_job(F, before, after, label)
+    _check_service_account(F, before, after, label)
+    _check_resource_quota(F, before, after, label)
+    _check_argocd_application(F, before, after, label)
     _check_app_config(F, before, after, label)
 
 
@@ -1367,7 +1804,8 @@ DELETE_SEVERITY = {
     "PodDisruptionBudget": "high", "NetworkPolicy": "high",
     "HorizontalPodAutoscaler": "medium", "Role": "medium",
     "ClusterRole": "medium", "RoleBinding": "medium",
-    "ClusterRoleBinding": "medium",
+    "ClusterRoleBinding": "medium", "CronJob": "high",
+    "Application": "high",
 }
 DELETE_RULE = {
     "PodDisruptionBudget": "pdb-deleted",
@@ -1526,6 +1964,30 @@ _DIFF_RULES = [
      "binary still reading it, and rollback cannot restore the data."),
     (r"(?i)\bTRUNCATE\s+TABLE\b", "*", "destructive-ddl", "critical",
      "TRUNCATE destroys all rows; there is no rollback."),
+    (r"(?i)\bADD\s+(?:COLUMN\s+)?(?!(?:CONSTRAINT|CHECK|PRIMARY|FOREIGN|UNIQUE|INDEX)\b)(?!.*\bDEFAULT\b)(?!.*\bIS\s+NOT\s+NULL\b).*\bNOT\s+NULL\b", "*",
+     "sql-add-column-not-null", "high",
+     "Adding a NOT NULL column without a DEFAULT fails on non-empty tables "
+     "or forces a blocking table rewrite; add nullable, backfill, then constrain."),
+    (r"(?i)\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)", "*",
+     "sql-non-concurrent-index", "high",
+     "CREATE INDEX without CONCURRENTLY takes a write lock on live tables "
+     "for the duration of the build; use CREATE [UNIQUE] INDEX CONCURRENTLY."),
+    (r"(?i)\bRENAME\s+(?:COLUMN|TABLE|TO)\b", "*",
+     "sql-rename-schema-object", "high",
+     "Renaming a column or table breaks deployed binaries still reading the "
+     "old name, and code rollback does not undo schema renames."),
+    (r"(?i)\bDELETE\s+FROM\s+\S+(?!.*\bWHERE\b)", "*",
+     "sql-unscoped-dml", "critical",
+     "Unscoped DELETE without a WHERE clause deletes every row in the table; "
+     "confirm intent and backup before running."),
+    (r"(?i)\bUPDATE\s+\S+\s+SET\b(?!.*\bWHERE\b)", "*",
+     "sql-unscoped-dml", "critical",
+     "Unscoped UPDATE without a WHERE clause modifies every row in the table; "
+     "confirm intent and backup before running."),
+    (r"(?i)\bALTER\b.*\bSET\s+NOT\s+NULL\b", "*",
+     "sql-set-not-null", "high",
+     "ALTER TABLE ... SET NOT NULL scans and locks the table unless preceded "
+     "by a backfill and validated NOT NULL CHECK constraint."),
     (r"will be destroyed", "*", "resource-destroy", "critical",
      "Plan destroys a resource; if it holds data, confirm a final "
      "snapshot/backup exists and deletion protection was removed on purpose."),
@@ -1535,6 +1997,49 @@ _DIFF_RULES = [
     (r"skip_final_snapshot\s*=\s*true", "*", "resource-destroy", "critical",
      "skip_final_snapshot=true: destroying this database leaves no snapshot."),
 ]
+
+_SQL_PLAN_RULES = {
+    "destructive-ddl",
+    "sql-add-column-not-null",
+    "sql-non-concurrent-index",
+    "sql-rename-schema-object",
+    "sql-unscoped-dml",
+    "sql-set-not-null",
+}
+
+_SET_NOT_NULL_SAFE_RE = re.compile(
+    r"(?i)\b(backfill(?:ed|ing)?|validate\s+constraint|not\s+valid)\b"
+)
+
+
+def _is_comment_line(line):
+    """Return True if a diff/plan line is a SQL or shell comment."""
+    s = line.lstrip()
+    if s.startswith(("---", "+++")):
+        return False
+    if s.startswith("--"):
+        return True
+    if s.startswith(("+", "-")):
+        s = s[1:].lstrip()
+    return s.startswith(("--", "#", "/*", "*"))
+
+
+def _statement_contains(all_lines, start_idx, pattern):
+    """Check whether a SQL statement starting at start_idx matches pattern before ';'."""
+    for idx in range(start_idx, len(all_lines)):
+        raw = all_lines[idx]
+        if _is_comment_line(raw):
+            continue
+        cleaned = raw[1:] if raw.startswith(("+", "-")) and not raw.startswith(("+++", "---")) else raw
+        if re.search(pattern, cleaned):
+            return True
+        if ";" in cleaned or (idx > start_idx and not cleaned.strip()):
+            return False
+    return False
+
+
+def _statement_has_where(all_lines, start_idx):
+    return _statement_contains(all_lines, start_idx, r"(?i)\bWHERE\b")
 
 
 def analyse_diff(text):
@@ -1553,13 +2058,49 @@ def analyse_diff(text):
             removed.append(line[1:])
     added_text = "\n".join(added)
     all_lines = text.splitlines()
+    # In a real unified diff, plan-text SQL rules only judge added lines:
+    # removing (or context-showing) a dangerous statement is not the danger.
+    is_diff = bool(files) or any(l.startswith("@@") for l in all_lines)
+    has_set_not_null_prep = bool(_SET_NOT_NULL_SAFE_RE.search(text))
     for pattern, side, rule, sev, msg in _DIFF_RULES:
+        if rule == "sql-set-not-null" and has_set_not_null_prep:
+            continue
         lines = added if side == "+" else removed if side == "-" else all_lines
-        for body in lines:
+        for idx, body in enumerate(lines):
+            if rule in _SQL_PLAN_RULES:
+                if _is_comment_line(body):
+                    continue
+                if is_diff and not (body.startswith("+")
+                                    and not body.startswith("+++")):
+                    continue
             if re.search(pattern, body):
+                if rule == "sql-unscoped-dml" and _statement_has_where(lines, idx):
+                    continue
+                if rule == "sql-add-column-not-null" and _statement_contains(
+                        lines, idx, r"(?i)\bDEFAULT\b"):
+                    continue
+                if rule == "sql-rename-schema-object" and re.search(
+                        r"(?i)\bALTER\s+INDEX\b", body):
+                    continue
                 if side == "-" and body.strip() and body.strip() in added_text:
                     continue
                 F.add(rule, sev, "(diff)", "%s %s" % (side, body.strip()), msg,
+                      "Re-run with --before/--after manifests for a semantic check.")
+                break
+    if not any(f["rule"] == "sql-unscoped-dml" for f in F.items):
+        for idx, body in enumerate(all_lines):
+            if _is_comment_line(body):
+                continue
+            if is_diff and not (body.startswith("+")
+                                and not body.startswith("+++")):
+                continue
+            if re.match(r"(?i)\s*\+?\s*UPDATE\s+\S+\s*$", body) \
+                    and _statement_contains(all_lines, idx, r"(?i)\bSET\b") \
+                    and not _statement_has_where(all_lines, idx):
+                F.add("sql-unscoped-dml", "critical", "(diff)",
+                      "* " + body.strip(),
+                      "Unscoped UPDATE without a WHERE clause modifies every "
+                      "row in the table; confirm intent and backup before running.",
                       "Re-run with --before/--after manifests for a semantic check.")
                 break
     blast = {

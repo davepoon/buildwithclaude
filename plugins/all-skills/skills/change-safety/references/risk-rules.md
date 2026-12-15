@@ -69,9 +69,13 @@ one level — several mediums landing together is not a medium change.
 | `rbac-wildcard-added` | critical | `*` verbs/resources is admin over that scope; a compromised workload inherits it. |
 | `rbac-cluster-admin-binding` | critical | cluster-admin is break-glass, not a deployment convenience. |
 | `rbac-rules-added`, `rbac-subjects-added` | medium/high | Every permission grant widens the blast radius of a compromise; review for least privilege. |
-| `service-account-change` | high | The workload's identity and API permissions change wholesale in one line. |
+| `service-account-change` | high | `serviceAccountName` changed, added, or removed (removal falls back to the default account): the workload's identity and API permissions change wholesale in one line. |
 | `privileged-container`, `dangerous-capability-added` | critical | Privileged mode and broad capabilities (SYS_ADMIN, ALL) are container-escape paths to host root. |
 | `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled` | high | Each removes a layer of isolation that incident response later wishes existed. |
+| `seccomp-unconfined`, `apparmor-unconfined` | high | `seccompProfile`/`appArmorProfile` set to `Unconfined` (pod or container level, including explicitly adding it): the syscall filter / LSM confinement is switched off in one word. |
+| `seccomp-profile-removed`, `apparmor-profile-removed` | medium | Profile deleted where it was set: confinement falls back to the node/kubelet default, which may be Unconfined. Removal stays clean when the other level (pod vs container) still confines. |
+| `resourcequota-hard-removed` | high | A `spec.hard` entry deleted: the namespace is unbounded for that resource and one runaway workload can consume the cluster. |
+| `resourcequota-hard-blowup` | medium | A `spec.hard` limit raised 4x or more (quantities and plain counts alike): the namespace ceiling jumps past the capacity/budget envelope sized for the old bound. Small raises stay clean. |
 | `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
 | `networkpolicy-types-removed` | medium | Dropping a policyType stops enforcing that direction entirely. |
 | `service-exposure-change` | medium | ClusterIP -> LoadBalancer/NodePort publishes a service that may never have been hardened for outside traffic. |
@@ -82,6 +86,25 @@ one level — several mediums landing together is not a medium change.
 |---|---|---|
 | `resource-deleted` | medium–critical by kind | Deletion removes function/protection immediately; dependents fail at their next request or restart. Deprecate, watch for consumers, then delete. |
 | `resource-created` | low/medium | New resources need ownership labels and least-privilege review; new RBAC/NetworkPolicy/Namespace creations get medium. |
+
+## Scheduled jobs and GitOps
+
+| Rule | Severity | Why |
+|---|---|---|
+| `cronjob-suspended` | high | A suspended CronJob silently stops running; for a billing, cleanup, or report job nobody notices until the missing output is noticed. |
+| `cronjob-schedule-frequency` | high | Estimated run rate up 4x or more (e.g. hourly -> every minute is 60x): downstream load, cost, and duplicate-work risk scale with it. Frequency is estimated from the cron expression, aliases included. |
+| `cronjob-schedule-changed` | medium | Any other schedule move: a slower cadence can starve consumers of the job's output, a shifted one can collide with other batch windows. |
+| `cronjob-concurrency-allow` | medium | `Forbid`/`Replace` -> `Allow` (including removing the field, which defaults to Allow) lets runs overlap a job written assuming it never overlaps itself. |
+| `argocd-prune-enabled` | critical | The next sync deletes resources Argo CD thinks are orphaned; after a path or chart change that can be a whole namespace's worth of "orphans". |
+| `argocd-destination-change` | critical | Pointing an Application at a different cluster/namespace is a migration wearing an edit's clothes. |
+| `argocd-target-revision-unpinned` | high | Pinned tag/SHA -> branch or `HEAD`: deploys become "whatever landed most recently" and rollback cannot name what was running. A pinned-tag bump stays clean. |
+| `argocd-source-change` | high | New `repoURL`/`path` means a different manifest set; combined with prune, the old source's resources become deletion candidates. |
+| `argocd-automated-sync-enabled`, `argocd-selfheal-enabled` | medium | Human-approved deploys become automatic; selfHeal reverts manual incident fixes while you are making them. |
+| `job-parallelism-blowup` | medium | `parallelism` up 4x or more (unset counts as 1; CronJob `jobTemplate` included): fan-out against the same downstream jumps in one change. |
+| `job-completions-blowup` | medium | `completions` up 4x or more: total work grows far past the reviewed scope. |
+| `job-backoff-limit-blowup` | medium | `backoffLimit` up 3x or more, counting removal of an explicit small limit (unset defaults to 6): a failing job retries far longer, re-hammering its downstream. |
+| `job-active-deadline-removed` / `job-active-deadline-blowup` | medium | Deadline removed (a hung job hangs until a human notices) or raised 4x or more. |
+| `automount-token-enabled` | medium | `automountServiceAccountToken: false` turned true or removed, on the ServiceAccount (removal defaults to true) or the pod spec (removal inherits the account setting): every pod carries an API token a compromised container inherits. |
 
 ## App config (plain YAML, no `kind`)
 
@@ -98,6 +121,26 @@ enough to change system behaviour, not on tuning noise (a pool going
 | `concurrency-blowup` / `concurrency-cut` | medium/high | In-flight concurrency is instantaneous downstream load and the backpressure protecting it. |
 | `rate-limit-removed` / `rate-limit-blowup` | high/medium | Zero usually means unlimited; tripling the admitted rate triples worst-case downstream load. |
 | `feature-flag-flip` | medium | A flag flip is a launch: full-traffic exposure of a new code path, and flipping back may not undo data it wrote. |
+| `cache-ttl-cut` / `cache-ttl-blowup` / `cache-disabled` | medium/high | Cutting TTL (or disabling the cache) sends absorbed traffic to the origin and can synchronise expiries into a stampede; a much longer TTL serves stale data rollback cannot purge. Token/session TTLs are not cache TTLs and are not flagged. |
+| `batch-size-blowup` / `batch-size-cut` | medium/high | A much larger batch multiplies memory, downstream payload, and poison-record blast radius; a much smaller one multiplies flush overhead and can cap throughput below arrival rate. |
+| `flag-rollout-blowup` | medium/high | Jumping a rollout cohort (e.g. 5% -> 100%) skips every intermediate signal; the new path meets full traffic, data variety, and load simultaneously. |
+
+## Plan-text rules (SQL migrations and Terraform plans, `--diff`)
+
+When `--diff` receives a SQL migration plan or Terraform plan text, these
+line-level rules flag irreversible or lock-inducing operations (comment lines
+starting with `--`, `#`, or `/*` are skipped; in a unified diff only
+added lines are judged, so removing a dangerous statement stays clean):
+
+| Rule | Severity | Why |
+|---|---|---|
+| `destructive-ddl` | critical | `DROP COLUMN`, `DROP TABLE`, and `TRUNCATE TABLE` are irreversible for running binaries and cannot be undone by code rollback. |
+| `sql-unscoped-dml` | critical | `DELETE FROM <table>` or `UPDATE <table> SET ...` without a `WHERE` clause affects every row in the table. Single-line and multi-line statements with `WHERE` stay clean. |
+| `sql-add-column-not-null` | high | `ADD COLUMN ... NOT NULL` without a `DEFAULT` fails on non-empty tables or rewrites the table under lock; add nullable, backfill, then constrain. Statements with `DEFAULT` stay clean. |
+| `sql-non-concurrent-index` | high | `CREATE [UNIQUE] INDEX` without `CONCURRENTLY` holds a write lock on live Postgres tables for the duration of the build. `CREATE [UNIQUE] INDEX CONCURRENTLY` stays clean. |
+| `sql-rename-schema-object` | high | `RENAME COLUMN`, `RENAME TABLE`, or `RENAME TO` breaks deployed binaries still reading the old name, and code rollback does not undo schema renames. |
+| `sql-set-not-null` | high | `ALTER TABLE ... SET NOT NULL` takes an exclusive lock and full table scan unless preceded by a backfill or validated `NOT VALID` `CHECK` constraint. |
+| `resource-destroy` | critical | Terraform plan lines showing resources to destroy or `skip_final_snapshot = true` risk unrecoverable data loss. |
 
 ## Rollback-plan checks (`rollback_check.py`)
 
