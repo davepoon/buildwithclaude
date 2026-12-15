@@ -775,6 +775,41 @@ def _check_containers(F, before, after, label):
                 "A declared container port disappears; Services/probes may target it.",
                 "Check Service targetPort and probe ports against the new list.",
             )
+        # hostPort binds the container port directly on the node:
+        # it bypasses the Service, collides with anything else on
+        # that node port, and widens the node's attack surface.
+        # Removing a hostPort restores normal Service routing.
+        b_host_ports = {
+            (p.get("containerPort"), p.get("protocol") or "TCP"): p.get("hostPort")
+            for p in b.get("ports") or []
+            if isinstance(p, dict)
+        }
+        for p in a.get("ports") or []:
+            if not isinstance(p, dict) or not p.get("hostPort"):
+                continue
+            key = (p.get("containerPort"), p.get("protocol") or "TCP")
+            b_host = b_host_ports.get(key)
+            if b_host != p["hostPort"]:
+                F.add(
+                    "host-port-binding",
+                    "medium",
+                    label,
+                    "%s container %r ports[containerPort=%s].hostPort: "
+                    "%s -> %s"
+                    % (
+                        label,
+                        name,
+                        p.get("containerPort"),
+                        b_host or "(unset)",
+                        p["hostPort"],
+                    ),
+                    "The workload becomes reachable on the node IP at "
+                    "that port, bypassing the Service, and scheduling "
+                    "can fail on nodes where the port is taken.",
+                    "Expose the port through a Service instead, or "
+                    "confirm the node port is free and intended to be "
+                    "reachable on every node the pod lands on.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
@@ -1154,6 +1189,49 @@ def _check_pod_spec(F, before, after, label):
         "pod securityContext",
         fallback_sc=container_fallback,
     )
+
+    # runAsNonRoot: the container value overrides the pod value, so
+    # judge the effective setting per container. Removing the pod
+    # guarantee stays clean if every container still sets it, and
+    # removing a container's stays clean while the pod still sets
+    # it; an explicit container false overrides a pod true.
+    def _effective_non_root(container_sc, pod_sc):
+        value = (container_sc or {}).get("runAsNonRoot")
+        if value is None:
+            value = (pod_sc or {}).get("runAsNonRoot")
+        return value
+
+    b_containers = {c.get("name"): c for c in containers(before)}
+    weakened = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None:
+            continue
+        b_eff = _effective_non_root(
+            b_container.get("securityContext"), bps.get("securityContext")
+        )
+        a_eff = _effective_non_root(
+            c.get("securityContext"), aps.get("securityContext")
+        )
+        if b_eff is True and a_eff is not True:
+            weakened.append(
+                "%r: true -> %s"
+                % (c.get("name"), "false" if a_eff is False else "removed")
+            )
+    if weakened:
+        F.add(
+            "run-as-non-root-weakened",
+            "medium",
+            label,
+            "%s securityContext.runAsNonRoot weakened for "
+            "container(s) %s" % (label, ", ".join(weakened)),
+            "The admission-time check that refuses to start a "
+            "root-running image disappears: the next image change "
+            "can silently run as UID 0.",
+            "Keep runAsNonRoot: true at the pod or container "
+            "level, and fix the image to run as a non-root UID "
+            "instead of dropping the guard.",
+        )
     if bps.get("tolerations") and not aps.get("tolerations"):
         F.add(
             "tolerations-removed",
