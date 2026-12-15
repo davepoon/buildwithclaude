@@ -8994,6 +8994,32 @@
         "repo": "xns-cloud/xns-agent-plugin",
         "sha": "903e6bcb548bf04e195740225b4bf1c7efddbf57"
       }
+    },
+    {
+      "name": "cog-second-brain",
+      "description": "Obsidian second brain run from Claude Code: 49 skills and 10 agents for braindumps, daily briefs, meeting notes, a people CRM and an opt-in closed-loop verification harness, all stored as Markdown in Git.",
+      "version": "3.21.0",
+      "author": {
+        "name": "Huy Tieu",
+        "url": "https://github.com/huytieu"
+      },
+      "homepage": "https://github.com/huytieu/COG-second-brain",
+      "repository": "https://github.com/huytieu/COG-second-brain",
+      "license": "MIT",
+      "keywords": [
+        "second-brain",
+        "obsidian",
+        "knowledge-management",
+        "people-crm",
+        "verification",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "huytieu/COG-second-brain",
+        "sha": "e4ad25dd4dafae9aa42a10e4279b16482b00ca69"
+      }
     }
   ]
 }
