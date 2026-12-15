@@ -672,6 +672,153 @@ def _check_strategy(F, before, after, label):
         )
 
 
+def _check_rollout_timing(F, before, after, label):
+    kind = before.get("kind")
+    if kind not in ("Deployment", "StatefulSet"):
+        return
+    b_min = get(before, "spec", "minReadySeconds")
+    a_min = get(after, "spec", "minReadySeconds")
+    if isinstance(b_min, int) and not isinstance(b_min, bool) and b_min > 0:
+        if a_min is None:
+            evidence = "%s spec.minReadySeconds: %d -> removed (defaults to 0)" % (
+                label,
+                b_min,
+            )
+        elif isinstance(a_min, int) and not isinstance(a_min, bool) and a_min < b_min:
+            evidence = "%s spec.minReadySeconds: %d -> %d" % (label, b_min, a_min)
+        else:
+            evidence = None
+        if evidence is not None:
+            F.add(
+                "min-ready-seconds-lowered",
+                "medium",
+                label,
+                evidence,
+                "Pods count as available sooner, so the rollout proceeds "
+                "and PodDisruptionBudgets see healthy pods before the app "
+                "has survived any traffic.",
+                "Keep minReadySeconds at or above its current value, or "
+                "confirm readiness probes alone prove the pod can serve.",
+            )
+    # progressDeadlineSeconds exists only on Deployments.
+    if kind != "Deployment":
+        return
+    b_deadline = get(before, "spec", "progressDeadlineSeconds")
+    a_deadline = get(after, "spec", "progressDeadlineSeconds")
+    if b_deadline is not None and a_deadline is None:
+        F.add(
+            "progress-deadline-removed",
+            "medium",
+            label,
+            "%s spec.progressDeadlineSeconds: %s -> removed" % (label, b_deadline),
+            "A stuck rollout stops being reported as failed "
+            "(ProgressDeadlineExceeded) and can sit broken indefinitely "
+            "without an event anyone alerts on.",
+            "Keep progressDeadlineSeconds set; raise it if rollouts "
+            "legitimately need longer, rather than removing it.",
+        )
+
+
+def _int_or_none(value):
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    return None
+
+
+def _check_statefulset_daemonset_rollout(F, before, after, label):
+    kind = before.get("kind")
+    if kind == "StatefulSet":
+        b_policy = get(before, "spec", "podManagementPolicy")
+        a_policy = get(after, "spec", "podManagementPolicy")
+        # Unset defaults to OrderedReady.
+        if a_policy == "Parallel" and b_policy != "Parallel":
+            F.add(
+                "pod-management-policy-parallel",
+                "medium",
+                label,
+                "%s spec.podManagementPolicy: %s -> Parallel"
+                % (label, b_policy or "unset (defaults to OrderedReady)"),
+                "Pods no longer start or terminate in ordinal order, which "
+                "breaks ordered-bootstrap systems (quorum formation, "
+                "primary-first startup) silently until a cold start.",
+                "Keep OrderedReady unless nothing in the system depends on "
+                "ordinal startup order, and test a cold start if you switch.",
+            )
+        b_part = _int_or_none(
+            get(before, "spec", "updateStrategy", "rollingUpdate", "partition")
+        )
+        a_part = _int_or_none(
+            get(after, "spec", "updateStrategy", "rollingUpdate", "partition")
+        )
+        if b_part is not None and a_part is not None and a_part > b_part:
+            F.add(
+                "statefulset-partition-raised",
+                "medium",
+                label,
+                "%s spec.updateStrategy.rollingUpdate.partition: %d -> %d"
+                % (label, b_part, a_part),
+                "Only pods with ordinal >= partition update; raising it "
+                "mid-rollout strands the lower ordinals (often the primary) "
+                "on the old version indefinitely, with no error.",
+                "Lower the partition to continue the rollout, or confirm "
+                "the stranded ordinals staying on the old build is intended.",
+            )
+    elif kind == "DaemonSet":
+        b_type = get(before, "spec", "updateStrategy", "type")
+        a_type = get(after, "spec", "updateStrategy", "type")
+        # Unset defaults to RollingUpdate.
+        if a_type == "OnDelete" and b_type != "OnDelete":
+            F.add(
+                "daemonset-update-ondelete",
+                "medium",
+                label,
+                "%s spec.updateStrategy.type: %s -> OnDelete"
+                % (label, b_type or "unset (defaults to RollingUpdate)"),
+                "Rollouts stop being automatic: new pods only land where "
+                "someone deletes the old pod, so a bad image or config "
+                "lingers node by node with no rollout signal.",
+                "Keep RollingUpdate unless node-by-node manual replacement "
+                "is the plan, and name who deletes pods on every node.",
+            )
+        b_mu = get(before, "spec", "updateStrategy", "rollingUpdate", "maxUnavailable")
+        a_mu = get(after, "spec", "updateStrategy", "rollingUpdate", "maxUnavailable")
+        # Unset defaults to 1. Percentages and counts are not comparable
+        # without a node count, so each form is judged on its own scale:
+        # a percentage above 25% (raised from a count/default or a lower
+        # percentage), or a count of at least 5 and at least 4x the
+        # previous count.
+        a_pct = _pct(a_mu) if isinstance(a_mu, str) else None
+        b_pct = _pct(b_mu) if isinstance(b_mu, str) else None
+        a_count = _int_or_none(a_mu)
+        b_count = _int_or_none(b_mu)
+        if b_mu is None:
+            b_count = 1
+        raised = False
+        if a_pct is not None and a_pct > 25 and (b_pct is None or a_pct > b_pct):
+            raised = True
+        elif (
+            a_count is not None
+            and b_count is not None
+            and a_count >= 5
+            and a_count >= 4 * max(b_count, 1)
+        ):
+            raised = True
+        if raised:
+            F.add(
+                "daemonset-max-unavailable-raised",
+                "medium",
+                label,
+                "%s spec.updateStrategy.rollingUpdate.maxUnavailable: %s -> %s"
+                % (label, b_mu if b_mu is not None else "unset (defaults to 1)", a_mu),
+                "A DaemonSet pod is node-level infrastructure (CNI, log "
+                "collector, CSI); a large maxUnavailable takes it down on "
+                "many nodes at once during the rollout.",
+                "Keep maxUnavailable at 1 (or a small percentage) for "
+                "node agents, or confirm the fleet tolerates that many "
+                "nodes losing the agent simultaneously.",
+            )
+
+
 def _check_selector_and_labels(F, before, after, label):
     bsel, asel = get(before, "spec", "selector"), get(after, "spec", "selector")
     if bsel is not None and asel is not None and bsel != asel:
@@ -3202,6 +3349,8 @@ def compare_pair(F, before, after):
     label = res_label(after)
     _check_replicas(F, before, after, label)
     _check_strategy(F, before, after, label)
+    _check_rollout_timing(F, before, after, label)
+    _check_statefulset_daemonset_rollout(F, before, after, label)
     _check_selector_and_labels(F, before, after, label)
     _check_containers(F, before, after, label)
     _check_pod_spec(F, before, after, label)
