@@ -819,6 +819,50 @@ def _check_statefulset_daemonset_rollout(F, before, after, label):
             )
 
 
+def _check_statefulset_identity(F, before, after, label):
+    if before.get("kind") != "StatefulSet":
+        return
+    b_svc = get(before, "spec", "serviceName")
+    a_svc = get(after, "spec", "serviceName")
+    # Setting it where unset stays clean; changing/removing the headless
+    # Service renames every pod's stable DNS identity at once.
+    if b_svc and a_svc != b_svc:
+        F.add(
+            "statefulset-service-name-change",
+            "high",
+            label,
+            "%s spec.serviceName: %s -> %s" % (label, b_svc, a_svc or "removed"),
+            "The headless Service behind the pods' stable DNS names "
+            "(<pod>.<service>.<namespace>) is swapped: the field is "
+            "immutable in practice, so the apply fails or, on recreate, "
+            "every peer-discovery address changes at once.",
+            "Keep serviceName; if the headless Service must change, "
+            "plan a migration and update every peer address first.",
+        )
+    problems = []
+    for field in ("whenDeleted", "whenScaled"):
+        b_val = get(before, "spec", "persistentVolumeClaimRetentionPolicy", field)
+        a_val = get(after, "spec", "persistentVolumeClaimRetentionPolicy", field)
+        # Unset defaults to Retain, so only an explicit Delete flips it.
+        if a_val == "Delete" and b_val != "Delete":
+            problems.append(
+                "%s: %s -> Delete" % (field, b_val or "unset (defaults to Retain)")
+            )
+    if problems:
+        F.add(
+            "pvc-retention-policy-delete",
+            "high",
+            label,
+            "%s spec.persistentVolumeClaimRetentionPolicy: %s"
+            % (label, "; ".join(problems)),
+            "PVCs that used to survive now get deleted with the "
+            "StatefulSet or on scale-down, taking the data with them "
+            "on the next routine delete or scale event.",
+            "Keep Retain unless deleting the claims with the workload "
+            "is the conscious choice and backups cover the data.",
+        )
+
+
 def _check_selector_and_labels(F, before, after, label):
     bsel, asel = get(before, "spec", "selector"), get(after, "spec", "selector")
     if bsel is not None and asel is not None and bsel != asel:
@@ -2013,6 +2057,23 @@ def _check_service(F, before, after, label):
             "across pods, breaking in-pod sessions and local caches.",
             "Keep sessionAffinity: ClientIP until the app no longer keeps "
             "per-client state in the pod.",
+        )
+
+    b_ext = get(before, "spec", "externalName")
+    a_ext = get(after, "spec", "externalName")
+    # Setting it where unset (converting to ExternalName) stays clean;
+    # repointing or removing it redirects every client at once.
+    if b_ext and a_ext != b_ext:
+        F.add(
+            "service-external-name-change",
+            "high",
+            label,
+            "%s spec.externalName: %s -> %s" % (label, b_ext, a_ext or "removed"),
+            "Every client of this Service name is silently redirected "
+            "to a different host on the next DNS lookup, with no "
+            "rollout and no pod change to roll back.",
+            "Confirm the new host serves the same contract, or point "
+            "a new Service name at it and migrate clients explicitly.",
         )
 
 
@@ -3568,6 +3629,7 @@ def compare_pair(F, before, after):
     _check_strategy(F, before, after, label)
     _check_rollout_timing(F, before, after, label)
     _check_statefulset_daemonset_rollout(F, before, after, label)
+    _check_statefulset_identity(F, before, after, label)
     _check_selector_and_labels(F, before, after, label)
     _check_containers(F, before, after, label)
     _check_pod_spec(F, before, after, label)

@@ -57,6 +57,7 @@ one level — several mediums landing together is not a medium change.
 | `env-var-removed` | high | The app reverts to its built-in default, which may point at the wrong upstream or disable a safeguard. |
 | `env-var-changed`, `env-from-removed` | medium | Same propagation problem as ConfigMap changes; env takes effect on pod restart, so the fleet runs mixed config during rollout. |
 | `service-port-change`, `service-targetport-change`, `service-nodeport-change`, `service-port-removed` | high | Ports are hard-coded in clients, probes and firewall rules. Add-alongside-then-migrate beats renumber-in-place. |
+| `service-external-name-change` | high | `spec.externalName` changed or removed where it was set on a Service: every client of that Service name is silently redirected to a different host on the next DNS lookup, with no rollout to roll back. Setting it where unset stays clean. |
 | `ingress-host-change`, `ingress-tls-removed` | high | Hostnames are baked into DNS, certificates, client base URLs and bookmarks; removing TLS breaks HTTPS outright. |
 | `ingress-backend-change` | medium | Repointing traffic is a launch decision disguised as a YAML edit. |
 | `ingress-class-change` | medium | `spec.ingressClassName` changed or removed: a different controller (or the cluster default) takes over the Ingress, with different annotation semantics. Setting a class where none was set stays clean. |
@@ -78,6 +79,8 @@ one level — several mediums landing together is not a medium change.
 | `pvc-storage-class-change`, `pvc-access-modes-change` | high | Both are effectively recreate-and-migrate operations wearing an edit's clothes. |
 | `volume-removed`, `volume-mount-removed`, `volume-source-change` | high/medium | The app starts empty, loses its certs/config, or reads a different volume than intended. |
 | `storageclass-reclaim-policy-delete` | high | StorageClass `reclaimPolicy` `Retain` -> `Delete` (removal counts, unset defaults to `Delete`): the next PVC deletion destroys the underlying volume and its data instead of retaining it for recovery. Moving to `Retain` stays clean. |
+| `statefulset-service-name-change` | high | StatefulSet `spec.serviceName` changed or removed where it was set: the headless Service behind the pods' stable DNS names is swapped, so the apply fails (immutable in practice) or every peer-discovery address changes at once on recreate. Setting it where unset stays clean. |
+| `pvc-retention-policy-delete` | high | StatefulSet `persistentVolumeClaimRetentionPolicy.whenDeleted`/`whenScaled` -> `Delete` from `Retain`/unset (unset defaults to `Retain`): PVCs that used to survive now get deleted with the StatefulSet or on scale-down, taking the data with them. Returning to `Retain` stays clean. |
 | `storageclass-volume-expansion-disabled` | medium | StorageClass `allowVolumeExpansion: true -> false` or removed (unset defaults to false): volumes on the class can no longer be expanded in place, removing the recovery lever for a filling disk. Enabling expansion and unrelated parameter changes stay clean. |
 
 ## Access widening
