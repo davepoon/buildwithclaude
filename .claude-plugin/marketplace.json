@@ -9020,6 +9020,31 @@
         "repo": "huytieu/COG-second-brain",
         "sha": "e4ad25dd4dafae9aa42a10e4279b16482b00ca69"
       }
+    },
+    {
+      "name": "modjolt",
+      "description": "Keeps a change Claude Code makes to your own copy of an open-source app as a reusable, version-pinned mod, proven by checks that fail without the change and pass with it. Pre-release.",
+      "version": "0.4.0-rc.5",
+      "author": {
+        "name": "ModJolt",
+        "url": "https://github.com/modjolt"
+      },
+      "homepage": "https://github.com/modjolt/modjolt",
+      "repository": "https://github.com/modjolt/modjolt",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mods",
+        "customization",
+        "open-source",
+        "verification",
+        "skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "modjolt/modjolt",
+        "sha": "4ba8209b6c44845edde198134e7422c6d873fe92"
+      }
     }
   ]
 }
