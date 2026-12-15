@@ -178,6 +178,24 @@ added lines are judged, so removing a dangerous statement stays clean):
 | `sql-set-not-null` | high | `ALTER TABLE ... SET NOT NULL` takes an exclusive lock and full table scan unless preceded by a backfill or validated `NOT VALID` `CHECK` constraint. |
 | `resource-destroy` | critical | Terraform plan lines showing resources to destroy or `skip_final_snapshot = true` risk unrecoverable data loss. |
 
+## GitHub Actions workflow rules (`--diff`)
+
+A workflow edit can hand a write token or cloud credentials to untrusted
+code while reviewing like a harmless YAML tweak, so diff mode checks
+workflow diffs too (the composite Action gets this for free on PR diffs).
+Single-line patterns judge added lines; combination patterns judge the
+after-state but fire only when the diff introduced a component, so an
+unrelated edit to a workflow that already had the shape stays clean.
+
+| Rule | Severity | Why |
+|---|---|---|
+| `gha-permissions-write-all` | critical | `permissions: write-all` gives every step, including third-party actions, a write token for the whole repo. |
+| `gha-permission-write` | high | A write scope is granted (`contents`, `packages`, `id-token`, ...). `id-token: write` can mint cloud credentials; verify the job needs it. Read scopes stay clean. |
+| `gha-pwn-request` | critical | `pull_request_target` (secrets + write token) combined with checking out `github.event.pull_request.head.*`: untrusted fork code runs privileged. |
+| `gha-script-injection` | high | Untrusted event text (issue/PR title or body, comment, branch name) interpolated into a `run:` script. Passing it via `env:` stays clean. |
+| `gha-self-hosted-public-trigger` | high | `runs-on: self-hosted` on a workflow public/fork events can trigger: untrusted code on your machine/network. |
+| `gha-action-unpinned` | medium | `uses:` pinned by mutable tag/branch instead of a full commit SHA; the tag can move to different code. SHA pins and local actions stay clean. |
+
 ## Rollback-plan checks (`rollback_check.py`)
 
 Public postmortem theme: the rollback existed as a sentence, not a
