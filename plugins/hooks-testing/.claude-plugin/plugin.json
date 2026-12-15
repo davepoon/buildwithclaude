@@ -13,6 +13,7 @@
     "automation",
     "testing",
     "run-tests-after-changes",
-    "test-runner"
+    "test-runner",
+    "subagent-report-verify"
   ]
 }
