@@ -9020,6 +9020,34 @@
         "repo": "huytieu/COG-second-brain",
         "sha": "e4ad25dd4dafae9aa42a10e4279b16482b00ca69"
       }
+    },
+    {
+      "name": "senpi-agent",
+      "description": "Senpi is a non-custodial AI trading agent for Hyperliquid. Twelve skills and its hosted MCP server (https://mcp.senpi.ai/mcp, Streamable HTTP, OAuth sign-in) cover market signals, smart-money positioning, wallet analysis and Senpi HyperSim, a simulated exchange that forward-tests strategy versions on live markets with virtual money. Five write tools change only your own simulations and strategy packages; none trades real money or moves funds. New accounts get free credits. No hooks, commands or agents.",
+      "version": "0.7.4",
+      "author": {
+        "name": "Senpi",
+        "url": "https://senpi.ai"
+      },
+      "homepage": "https://senpi.ai/connections",
+      "repository": "https://github.com/Senpi-ai/senpi-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "hyperliquid",
+        "crypto",
+        "trading",
+        "paper-trading",
+        "simulation",
+        "smart-money",
+        "market-data",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "github",
+        "repo": "Senpi-ai/senpi-plugin",
+        "sha": "f731efb2780d788bc9a275ca0709039b73b58454"
+      }
     }
   ]
 }
