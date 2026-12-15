@@ -1,5 +1,6 @@
 ---
 name: change-safety
+category: development-code
 description: Audit a production change before it lands — run deterministic risk checks on Kubernetes manifests/config diffs, classify risk, estimate blast radius, and verify the rollback plan is concrete. Use before any prod deploy, manifest apply, Helm/Argo CD sync, config push, scaling change, or RBAC/network-policy edit, and when reviewing a PR that touches manifests. Triggers include "deploy this", "apply this manifest", "push this config", "is this change safe", "review this diff for prod".
 ---
 
