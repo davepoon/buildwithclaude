@@ -8966,6 +8966,34 @@
         "repo": "maksam07/session-favorites",
         "sha": "de32bc8cd37f11a5b5850b4017a35cf83dbd8055"
       }
+    },
+    {
+      "name": "xns-cloud-storage",
+      "description": "S3-compatible cloud object storage from xns.tech for your agent. Three skills: set-up-xns-storage takes an empty machine to a first bucket (the XNS Relayer gateway runs in Docker; you create the account and claim the Relayer in your own browser), use-xns-storage uploads, downloads, syncs and shares files with the xns command line, the AWS CLI, rclone, boto3 and restic using the keys in ~/.xns/credentials, and manage-xns-relayer handles settings, restarts, configuration backups and updates. Includes the XNS Relayer MCP server, pinned to @xns-cloud/relayer-mcp@0.17.0 (needs Node.js 24 and Docker). No hooks, commands or agents.",
+      "version": "0.1.0",
+      "author": {
+        "name": "SCP Corp",
+        "url": "https://xns.tech"
+      },
+      "homepage": "https://xns.tech/ai-agent-storage",
+      "repository": "https://github.com/xns-cloud/xns-agent-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "xns",
+        "s3",
+        "s3-compatible",
+        "object-storage",
+        "cloud-storage",
+        "backup",
+        "rag",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "xns-cloud/xns-agent-plugin",
+        "sha": "903e6bcb548bf04e195740225b4bf1c7efddbf57"
+      }
     }
   ]
 }
