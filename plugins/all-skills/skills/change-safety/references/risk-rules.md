@@ -50,6 +50,7 @@ one level — several mediums landing together is not a medium change.
 | `image-latest-or-untagged` | high | Unpinned images mean nodes run different builds at different times, and rollback cannot name what was running. Public postmortems repeat this one. |
 | `image-repo-change` | medium | A new repository is a new artifact with new provenance, not a version bump. |
 | `image-change` | low | The normal, healthy case: a pinned tag bump. Still recorded so the report names from/to. |
+| `image-pull-policy-weakened` | medium | `imagePullPolicy` weakened (Always -> IfNotPresent/Never, IfNotPresent -> Never; unset counts as the Kubernetes default for the tag): nodes keep running a stale cached image while the rollout reports success. Strengthening, and weakening to IfNotPresent on a digest-pinned image, stay clean. |
 | `container-command-change` | medium | Entrypoint/flag changes fail at start, or start without the flags that set ports and config paths. |
 | `resource-limits-removed` | high | One pod's leak becomes the node's OOM kill, taking neighbours with it. |
 | `resource-requests-removed`, `resource-*-halved` | medium | Requests drive scheduling and HPA maths; halving limits invites throttling/OOM at peak. |
@@ -71,11 +72,27 @@ one level — several mediums landing together is not a medium change.
 | `rbac-rules-added`, `rbac-subjects-added` | medium/high | Every permission grant widens the blast radius of a compromise; review for least privilege. |
 | `service-account-change` | high | `serviceAccountName` changed, added, or removed (removal falls back to the default account): the workload's identity and API permissions change wholesale in one line. |
 | `privileged-container`, `dangerous-capability-added` | critical | Privileged mode and broad capabilities (SYS_ADMIN, ALL) are container-escape paths to host root. |
-| `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled` | high | Each removes a layer of isolation that incident response later wishes existed. |
+| `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled`, `host-pid-enabled`, `host-ipc-enabled` | high | Each removes a layer of isolation (`hostNetwork`, `hostPID`, `hostIPC` expose node network, processes, or IPC) that incident response later wishes existed. |
+| `share-process-namespace-enabled` | medium | `shareProcessNamespace: true` merges container PID namespaces so a compromised sidecar can inspect and signal the main container's processes. |
 | `seccomp-unconfined`, `apparmor-unconfined` | high | `seccompProfile`/`appArmorProfile` set to `Unconfined` (pod or container level, including explicitly adding it): the syscall filter / LSM confinement is switched off in one word. |
 | `seccomp-profile-removed`, `apparmor-profile-removed` | medium | Profile deleted where it was set: confinement falls back to the node/kubelet default, which may be Unconfined. Removal stays clean when the other level (pod vs container) still confines. |
 | `resourcequota-hard-removed` | high | A `spec.hard` entry deleted: the namespace is unbounded for that resource and one runaway workload can consume the cluster. |
 | `resourcequota-hard-blowup` | medium | A `spec.hard` limit raised 4x or more (quantities and plain counts alike): the namespace ceiling jumps past the capacity/budget envelope sized for the old bound. Small raises stay clean. |
+| `limitrange-entry-removed` | high | A `spec.limits[]` entry (Container/Pod/PersistentVolumeClaim) deleted: new objects get no default requests/limits and no ceiling. |
+| `limitrange-max-removed` | high | A `max` ceiling deleted from an entry: one object can now claim far more of a node than the namespace was sized for. |
+| `limitrange-max-blowup` | medium | A `max` ceiling raised 4x or more: node capacity and quota envelopes sized for the old ceiling no longer hold. Small raises (2 -> 3) stay clean. |
+| `limitrange-default-removed` | medium | `default`/`defaultRequest` entries deleted: containers that omit resources silently lose their defaults, changing scheduling and eviction math. |
+| `dns-policy-change` | medium | `dnsPolicy` leaving the ClusterFirst family (to Default/None; unset counts as ClusterFirst): in-cluster service-name resolution changes silently. Removing an explicit ClusterFirst is a no-op and stays clean. |
+| `host-aliases-change` | medium | A `hostAliases` entry added or changed: pod-local hostname resolution is overridden, so traffic to a service name can land on an arbitrary IP, bypassing the Service. Removing an entry restores normal resolution and stays clean. |
+| `dns-nameservers-change` | medium | `dnsConfig.nameservers` changed (including set from unset): every lookup the pod makes goes to a different resolver; cluster service names may stop resolving and queries leak to the new operator. |
+| `runtime-class-change` | medium | `runtimeClassName` removed or swapped: the sandbox/isolation class changes under the workload. Adding one stays clean. |
+| `priority-class-removed` | medium | `priorityClassName` deleted: pods fall back to priority 0 and lose preemption/eviction fights. |
+| `priority-class-lowered` | medium | `system-node-critical`/`system-cluster-critical` swapped for a lower class. Custom-class comparisons need cluster knowledge and are not judged. |
+| `topology-spread-removed` | medium | A `topologySpreadConstraints` entry (matched by `topologyKey`) deleted: replicas can pile onto one zone/node again. |
+| `topology-spread-schedule-anyway` | medium | `whenUnsatisfiable: DoNotSchedule -> ScheduleAnyway` (removal counts, it is the default): the hard spread guarantee becomes best-effort. |
+| `topology-spread-max-skew-raised` | medium | `maxSkew` raised 3x or more (1 -> 10): most replicas can land in one domain while the constraint still passes. Small raises (1 -> 2) stay clean. |
+| `termination-grace-period-cut` | medium | `terminationGracePeriodSeconds` cut to a quarter or less (60 -> 5; unset counts as the 30s default): in-flight requests get SIGKILLed mid-drain. Small trims (60 -> 45) stay clean. |
+| `prestop-hook-removed` | medium | A container's `lifecycle.preStop` hook deleted: the drain/deregistration step before SIGTERM silently disappears. |
 | `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
 | `networkpolicy-types-removed` | medium | Dropping a policyType stops enforcing that direction entirely. |
 | `service-exposure-change` | medium | ClusterIP -> LoadBalancer/NodePort publishes a service that may never have been hardened for outside traffic. |

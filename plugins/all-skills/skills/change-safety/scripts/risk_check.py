@@ -10,6 +10,7 @@ Usage:
 Exit codes: 0 = analysed (and below --fail-on if given),
             2 = risk at/above --fail-on, 1 = input error.
 """
+
 import argparse
 import json
 import os
@@ -31,6 +32,7 @@ SEV_RANK = {s: i for i, s in enumerate(SEVERITIES)}
 # kept as a literal key. That is a deliberate trade: never crash on a
 # manifest, degrade on exotic YAML.
 # ---------------------------------------------------------------------------
+
 
 class YamlError(ValueError):
     pass
@@ -55,19 +57,19 @@ def _split_docs(text):
     docs, cur = [], []
     for raw in text.splitlines():
         if re.match(r"^---(\s|$)", raw):
-            if any(l.strip() for l in cur):
+            if any(line.strip() for line in cur):
                 docs.append("\n".join(cur))
             cur = []
             rest = raw[3:].strip()
             if rest:
                 cur.append(rest)
         elif re.match(r"^\.\.\.(\s|$)", raw):
-            if any(l.strip() for l in cur):
+            if any(line.strip() for line in cur):
                 docs.append("\n".join(cur))
             cur = []
         else:
             cur.append(raw)
-    if any(l.strip() for l in cur):
+    if any(line.strip() for line in cur):
         docs.append("\n".join(cur))
     return docs
 
@@ -92,7 +94,9 @@ def _prepare(text):
     return lines
 
 
-_MAP_RE = re.compile(r"""^(?P<key>"[^"]+"|'[^']+'|[^:\s][^:]*?):(?:\s+(?P<val>.*)|\s*)$""")
+_MAP_RE = re.compile(
+    r"""^(?P<key>"[^"]+"|'[^']+'|[^:\s][^:]*?):(?:\s+(?P<val>.*)|\s*)$"""
+)
 
 
 def _is_mapping(content):
@@ -185,7 +189,7 @@ def _parse_flow(s, i=0, in_seq=False):
             if s[j] == ch and (ch == "'" or s[j - 1] != "\\"):
                 break
             j += 1
-        return _unquote(s[i:j + 1]), min(j + 1, len(s))
+        return _unquote(s[i : j + 1]), min(j + 1, len(s))
     j = i
     stops = ",]}" if in_seq else ",]}:"
     while j < len(s) and s[j] not in stops:
@@ -239,13 +243,15 @@ class _Parser:
             key = _unquote(m.group("key").strip())
             rest = (m.group("val") or "").strip()
             self.i += 1
-            if rest in ("|", ">", "|-", ">-", "|+", ">+", "|2", ">2") or \
-                    re.fullmatch(r"[|>][+-]?\d*", rest):
+            if rest in ("|", ">", "|-", ">-", "|+", ">+", "|2", ">2") or re.fullmatch(
+                r"[|>][+-]?\d*", rest
+            ):
                 out[key] = self._block_scalar(indent, folded=rest.startswith(">"))
             elif rest:
                 # Flow value may span lines if brackets are unbalanced.
-                while rest.count("[") > rest.count("]") or \
-                        rest.count("{") > rest.count("}"):
+                while rest.count("[") > rest.count("]") or rest.count("{") > rest.count(
+                    "}"
+                ):
                     nxt = self.peek()
                     if nxt is None:
                         break
@@ -256,8 +262,11 @@ class _Parser:
                 nxt = self.peek()
                 if nxt is not None and nxt.indent > indent:
                     out[key] = self._node(nxt.indent)
-                elif nxt is not None and nxt.indent == indent and \
-                        (nxt.content == "-" or nxt.content.startswith("- ")):
+                elif (
+                    nxt is not None
+                    and nxt.indent == indent
+                    and (nxt.content == "-" or nxt.content.startswith("- "))
+                ):
                     out[key] = self._list(indent)
                 else:
                     out[key] = None
@@ -276,8 +285,11 @@ class _Parser:
         out = []
         while True:
             line = self.peek()
-            if line is None or line.indent != indent or not (
-                    line.content == "-" or line.content.startswith("- ")):
+            if (
+                line is None
+                or line.indent != indent
+                or not (line.content == "-" or line.content.startswith("- "))
+            ):
                 return out
             after_dash = line.content[1:]
             rest = after_dash.lstrip(" ")
@@ -317,14 +329,36 @@ def parse_yaml(text):
 # ---------------------------------------------------------------------------
 
 STATEFUL_KINDS = {"StatefulSet", "PersistentVolumeClaim", "PersistentVolume"}
-WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "ReplicaSet",
-                  "Job", "CronJob", "Pod", "ReplicationController"}
-CLUSTER_SCOPED = {"Namespace", "Node", "PersistentVolume", "ClusterRole",
-                  "ClusterRoleBinding", "CustomResourceDefinition",
-                  "APIService", "StorageClass", "MutatingWebhookConfiguration",
-                  "ValidatingWebhookConfiguration"}
-_VOLATILE_META = {"managedFields", "resourceVersion", "uid",
-                  "creationTimestamp", "generation", "selfLink"}
+WORKLOAD_KINDS = {
+    "Deployment",
+    "StatefulSet",
+    "DaemonSet",
+    "ReplicaSet",
+    "Job",
+    "CronJob",
+    "Pod",
+    "ReplicationController",
+}
+CLUSTER_SCOPED = {
+    "Namespace",
+    "Node",
+    "PersistentVolume",
+    "ClusterRole",
+    "ClusterRoleBinding",
+    "CustomResourceDefinition",
+    "APIService",
+    "StorageClass",
+    "MutatingWebhookConfiguration",
+    "ValidatingWebhookConfiguration",
+}
+_VOLATILE_META = {
+    "managedFields",
+    "resourceVersion",
+    "uid",
+    "creationTimestamp",
+    "generation",
+    "selfLink",
+}
 
 
 def load_resources(path):
@@ -350,16 +384,17 @@ def load_resources(path):
             docs = parse_yaml_documents(text)
         for doc in docs:
             if isinstance(doc, dict) and doc.get("kind") == "List":
-                resources.extend(i for i in doc.get("items") or []
-                                 if isinstance(i, dict))
+                resources.extend(
+                    i for i in doc.get("items") or [] if isinstance(i, dict)
+                )
             elif isinstance(doc, dict) and doc.get("kind"):
                 resources.append(doc)
             elif isinstance(doc, dict):
                 # App config (no kind): wrap so retry/timeout rules apply.
                 name = doc.get("service") or doc.get("name") or "app-config"
-                resources.append({"kind": "AppConfig",
-                                  "metadata": {"name": str(name)},
-                                  "data": doc})
+                resources.append(
+                    {"kind": "AppConfig", "metadata": {"name": str(name)}, "data": doc}
+                )
             elif doc is not None:
                 raise YamlError("%s: document is not a mapping" % f)
     return resources
@@ -406,8 +441,10 @@ def pod_spec(res):
     if kind == "Pod":
         return res.get("spec") or {}
     if kind == "CronJob":
-        return get(res, "spec", "jobTemplate", "spec", "template", "spec",
-                   default={}) or {}
+        return (
+            get(res, "spec", "jobTemplate", "spec", "template", "spec", default={})
+            or {}
+        )
     return get(res, "spec", "template", "spec", default={}) or {}
 
 
@@ -428,8 +465,12 @@ def containers(res):
 
 
 def replicas_of(res):
-    if res.get("kind") in ("Deployment", "StatefulSet", "ReplicaSet",
-                           "ReplicationController"):
+    if res.get("kind") in (
+        "Deployment",
+        "StatefulSet",
+        "ReplicaSet",
+        "ReplicationController",
+    ):
         v = get(res, "spec", "replicas", default=1)
         return v if isinstance(v, int) else 1
     return 0
@@ -451,11 +492,16 @@ class Findings:
         self.items = []
 
     def add(self, rule, severity, resource, evidence, message, remediation):
-        self.items.append({
-            "rule": rule, "severity": severity, "resource": resource,
-            "evidence": evidence, "message": message,
-            "remediation": remediation,
-        })
+        self.items.append(
+            {
+                "rule": rule,
+                "severity": severity,
+                "resource": resource,
+                "evidence": evidence,
+                "message": message,
+                "remediation": remediation,
+            }
+        )
 
     def risk_level(self):
         if not self.items:
@@ -465,8 +511,13 @@ class Findings:
         # several mediums landing together is not a medium change.
         # Count distinct (rule, resource) so e.g. limits.cpu + limits.memory
         # removed counts once, not twice.
-        count_top = len({(f["rule"], f["resource"]) for f in self.items
-                         if SEV_RANK[f["severity"]] == top})
+        count_top = len(
+            {
+                (f["rule"], f["resource"])
+                for f in self.items
+                if SEV_RANK[f["severity"]] == top
+            }
+        )
         if count_top >= 3 and top < SEV_RANK["critical"]:
             top += 1
         return SEVERITIES[top]
@@ -497,8 +548,17 @@ def _quantity(v):
     if not isinstance(v, str):
         return None
     s = v.strip()
-    mult = {"m": 1e-3, "k": 1e3, "M": 1e6, "G": 1e9, "T": 1e12,
-            "Ki": 1024, "Mi": 1024 ** 2, "Gi": 1024 ** 3, "Ti": 1024 ** 4}
+    mult = {
+        "m": 1e-3,
+        "k": 1e3,
+        "M": 1e6,
+        "G": 1e9,
+        "T": 1e12,
+        "Ki": 1024,
+        "Mi": 1024**2,
+        "Gi": 1024**3,
+        "Ti": 1024**4,
+    }
     for suf in sorted(mult, key=len, reverse=True):
         if s.endswith(suf):
             try:
@@ -529,26 +589,46 @@ def image_tag(image):
 # Pairwise rules: one resource, before -> after
 # ---------------------------------------------------------------------------
 
+
 def _check_replicas(F, before, after, label):
-    if before.get("kind") not in ("Deployment", "StatefulSet", "ReplicaSet",
-                                  "ReplicationController"):
+    if before.get("kind") not in (
+        "Deployment",
+        "StatefulSet",
+        "ReplicaSet",
+        "ReplicationController",
+    ):
         return
     b, a = replicas_of(before), replicas_of(after)
     if b == a:
         return
     ev = "%s spec.replicas: %d -> %d" % (label, b, a)
     if a == 0 and b > 0:
-        F.add("replicas-to-zero", "critical", label, ev,
-              "Scaling to zero takes the workload fully offline.",
-              "Confirm this is an intentional shutdown; otherwise restore replicas.")
+        F.add(
+            "replicas-to-zero",
+            "critical",
+            label,
+            ev,
+            "Scaling to zero takes the workload fully offline.",
+            "Confirm this is an intentional shutdown; otherwise restore replicas.",
+        )
     elif b >= 4 and a <= b // 2:
-        F.add("replicas-drastic-drop", "high", label, ev,
-              "Replica count at least halved; capacity and redundancy drop with it.",
-              "Stage the scale-down and watch saturation/error rate at each step.")
+        F.add(
+            "replicas-drastic-drop",
+            "high",
+            label,
+            ev,
+            "Replica count at least halved; capacity and redundancy drop with it.",
+            "Stage the scale-down and watch saturation/error rate at each step.",
+        )
     elif b > 0 and a >= b * 3 and a - b >= 5:
-        F.add("replicas-drastic-increase", "medium", label, ev,
-              "Replica count at least tripled; check downstream capacity and cost.",
-              "Confirm downstream (DB, APIs) headroom before scaling up.")
+        F.add(
+            "replicas-drastic-increase",
+            "medium",
+            label,
+            ev,
+            "Replica count at least tripled; check downstream capacity and cost.",
+            "Confirm downstream (DB, APIs) headroom before scaling up.",
+        )
 
 
 def _check_strategy(F, before, after, label):
@@ -557,99 +637,156 @@ def _check_strategy(F, before, after, label):
     if bs == as_:
         return
     if as_.get("type") == "Recreate" and bs.get("type") != "Recreate":
-        F.add("strategy-recreate", "high", label,
-              "%s spec.strategy.type: %s -> Recreate" % (label, bs.get("type")),
-              "Recreate kills all old pods before starting new ones: a built-in outage window.",
-              "Use RollingUpdate unless the workload truly cannot run two versions at once.")
+        F.add(
+            "strategy-recreate",
+            "high",
+            label,
+            "%s spec.strategy.type: %s -> Recreate" % (label, bs.get("type")),
+            "Recreate kills all old pods before starting new ones: a built-in outage window.",
+            "Use RollingUpdate unless the workload truly cannot run two versions at once.",
+        )
     bmu = _pct(get(bs, "rollingUpdate", "maxUnavailable"))
     amu = _pct(get(as_, "rollingUpdate", "maxUnavailable"))
     raw = get(as_, "rollingUpdate", "maxUnavailable")
     if amu is not None and amu >= 100 and (bmu is None or bmu < 100):
         sev = "critical" if replicas_of(after) > 1 else "high"
-        F.add("strategy-max-unavailable-100", sev, label,
-              "%s spec.strategy.rollingUpdate.maxUnavailable: %s -> %s"
-              % (label, get(bs, "rollingUpdate", "maxUnavailable"), raw),
-              "maxUnavailable 100% lets the rollout take every replica down at once.",
-              "Set maxUnavailable to at most 25% (or 1) for anything serving traffic.")
+        F.add(
+            "strategy-max-unavailable-100",
+            sev,
+            label,
+            "%s spec.strategy.rollingUpdate.maxUnavailable: %s -> %s"
+            % (label, get(bs, "rollingUpdate", "maxUnavailable"), raw),
+            "maxUnavailable 100% lets the rollout take every replica down at once.",
+            "Set maxUnavailable to at most 25% (or 1) for anything serving traffic.",
+        )
     elif amu is not None and amu > 50 and (bmu is None or amu > bmu):
-        F.add("strategy-max-unavailable-high", "medium", label,
-              "%s spec.strategy.rollingUpdate.maxUnavailable -> %s" % (label, raw),
-              "Over half the replicas may be unavailable during the rollout.",
-              "Lower maxUnavailable or confirm the remaining capacity carries peak load.")
+        F.add(
+            "strategy-max-unavailable-high",
+            "medium",
+            label,
+            "%s spec.strategy.rollingUpdate.maxUnavailable -> %s" % (label, raw),
+            "Over half the replicas may be unavailable during the rollout.",
+            "Lower maxUnavailable or confirm the remaining capacity carries peak load.",
+        )
 
 
 def _check_selector_and_labels(F, before, after, label):
     bsel, asel = get(before, "spec", "selector"), get(after, "spec", "selector")
     if bsel is not None and asel is not None and bsel != asel:
         if before.get("kind") == "Service":
-            F.add("service-selector-change", "critical", label,
-                  "%s spec.selector: %s -> %s" % (label, _fmt(bsel), _fmt(asel)),
-                  "Service selector changed: if no pods carry the new labels, "
-                  "the Service has zero endpoints and traffic blackholes.",
-                  "Verify pods with the new labels exist and are Ready before switching.")
+            F.add(
+                "service-selector-change",
+                "critical",
+                label,
+                "%s spec.selector: %s -> %s" % (label, _fmt(bsel), _fmt(asel)),
+                "Service selector changed: if no pods carry the new labels, "
+                "the Service has zero endpoints and traffic blackholes.",
+                "Verify pods with the new labels exist and are Ready before switching.",
+            )
         else:
-            F.add("selector-change", "critical", label,
-                  "%s spec.selector: %s -> %s" % (label, _fmt(bsel), _fmt(asel)),
-                  "Workload selector is immutable in Kubernetes; applying this "
-                  "either fails or orphans the existing pods from their controller.",
-                  "Create a new workload and migrate traffic, or keep the selector.")
+            F.add(
+                "selector-change",
+                "critical",
+                label,
+                "%s spec.selector: %s -> %s" % (label, _fmt(bsel), _fmt(asel)),
+                "Workload selector is immutable in Kubernetes; applying this "
+                "either fails or orphans the existing pods from their controller.",
+                "Create a new workload and migrate traffic, or keep the selector.",
+            )
     # After-state self-consistency: selector must match template labels.
     match = get(after, "spec", "selector", "matchLabels")
     if isinstance(match, dict) and match:
         labels = pod_labels(after)
         missing = {k: v for k, v in match.items() if labels.get(k) != v}
         if missing:
-            F.add("selector-label-mismatch", "critical", label,
-                  "%s spec.selector.matchLabels %s not present in template labels %s"
-                  % (label, _fmt(missing), _fmt(labels)),
-                  "Selector does not match the pod template labels; the API "
-                  "server rejects this, or pods are never adopted.",
-                  "Make template labels a superset of selector matchLabels.")
+            F.add(
+                "selector-label-mismatch",
+                "critical",
+                label,
+                "%s spec.selector.matchLabels %s not present in template labels %s"
+                % (label, _fmt(missing), _fmt(labels)),
+                "Selector does not match the pod template labels; the API "
+                "server rejects this, or pods are never adopted.",
+                "Make template labels a superset of selector matchLabels.",
+            )
     bl, al = pod_labels(before), pod_labels(after)
     if bl and al and bl != al:
         removed = sorted(set(bl) - set(al))
         changed = sorted(k for k in set(bl) & set(al) if bl[k] != al[k])
         if removed or changed:
-            F.add("pod-label-change", "medium", label,
-                  "%s template labels removed=%s changed=%s" % (label, removed, changed),
-                  "Pod label changes can break Services, NetworkPolicies, "
-                  "PDBs and dashboards that select on the old labels.",
-                  "Grep Services/NetworkPolicies/PDBs/dashboards for the old labels.")
+            F.add(
+                "pod-label-change",
+                "medium",
+                label,
+                "%s template labels removed=%s changed=%s" % (label, removed, changed),
+                "Pod label changes can break Services, NetworkPolicies, "
+                "PDBs and dashboards that select on the old labels.",
+                "Grep Services/NetworkPolicies/PDBs/dashboards for the old labels.",
+            )
 
 
 def _check_containers(F, before, after, label):
     bmap = {c.get("name"): c for c in containers(before)}
     amap = {c.get("name"): c for c in containers(after)}
     for name in sorted(set(bmap) - set(amap)):
-        F.add("container-removed", "high", label,
-              "%s container %r removed" % (label, name),
-              "A container (often a sidecar: proxy, log shipper, auth) disappears.",
-              "Confirm nothing depends on this container before removing it.")
+        F.add(
+            "container-removed",
+            "high",
+            label,
+            "%s container %r removed" % (label, name),
+            "A container (often a sidecar: proxy, log shipper, auth) disappears.",
+            "Confirm nothing depends on this container before removing it.",
+        )
     for name in sorted(set(bmap) & set(amap)):
         b, a = bmap[name], amap[name]
         _check_image(F, b, a, label, name)
         _check_resources(F, b, a, label, name)
         _check_probes(F, b, a, label, name)
         _check_env(F, b, a, label, name)
-        _check_security_context(F, b, a, label, name,
-                                pod_spec(after).get("securityContext"))
-        if (b.get("command"), b.get("args")) != (a.get("command"), a.get("args")) \
-                and b.get("command") is not None:
-            F.add("container-command-change", "medium", label,
-                  "%s container %r command/args changed" % (label, name),
-                  "Entrypoint change: the new command may not start, or may "
-                  "start without the old flags (ports, config paths).",
-                  "Run the exact command locally/in staging before shipping.")
-        bports = {p.get("containerPort") for p in b.get("ports") or []
-                  if isinstance(p, dict)}
-        aports = {p.get("containerPort") for p in a.get("ports") or []
-                  if isinstance(p, dict)}
+        _check_security_context(
+            F, b, a, label, name, pod_spec(after).get("securityContext")
+        )
+        if (b.get("command"), b.get("args")) != (
+            a.get("command"),
+            a.get("args"),
+        ) and b.get("command") is not None:
+            F.add(
+                "container-command-change",
+                "medium",
+                label,
+                "%s container %r command/args changed" % (label, name),
+                "Entrypoint change: the new command may not start, or may "
+                "start without the old flags (ports, config paths).",
+                "Run the exact command locally/in staging before shipping.",
+            )
+        bports = {
+            p.get("containerPort") for p in b.get("ports") or [] if isinstance(p, dict)
+        }
+        aports = {
+            p.get("containerPort") for p in a.get("ports") or [] if isinstance(p, dict)
+        }
         if bports - aports:
-            F.add("container-port-removed", "high", label,
-                  "%s container %r ports removed: %s"
-                  % (label, name, sorted(x for x in bports - aports if x)),
-                  "A declared container port disappears; Services/probes may target it.",
-                  "Check Service targetPort and probe ports against the new list.")
+            F.add(
+                "container-port-removed",
+                "high",
+                label,
+                "%s container %r ports removed: %s"
+                % (label, name, sorted(x for x in bports - aports if x)),
+                "A declared container port disappears; Services/probes may target it.",
+                "Check Service targetPort and probe ports against the new list.",
+            )
+        if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
+            F.add(
+                "prestop-hook-removed",
+                "medium",
+                label,
+                "%s container %r lifecycle.preStop hook removed" % (label, name),
+                "The drain/deregistration step that ran before SIGTERM "
+                "disappears: endpoints may keep routing to a pod that is "
+                "already shutting down.",
+                "Keep the preStop hook, or confirm the app drains itself "
+                "on SIGTERM within the grace period.",
+            )
 
 
 def _check_image(F, b, a, label, name):
@@ -660,23 +797,69 @@ def _check_image(F, b, a, label, name):
     arepo, atag, adigest = image_tag(ai)
     if bi != ai:
         if brepo and arepo and brepo != arepo:
-            F.add("image-repo-change", "medium", label,
-                  "%s container %r image: %s -> %s" % (label, name, bi, ai),
-                  "Image repository changed, not just the tag: different "
-                  "artifact, possibly different provenance.",
-                  "Confirm the new repository is the intended, trusted source.")
+            F.add(
+                "image-repo-change",
+                "medium",
+                label,
+                "%s container %r image: %s -> %s" % (label, name, bi, ai),
+                "Image repository changed, not just the tag: different "
+                "artifact, possibly different provenance.",
+                "Confirm the new repository is the intended, trusted source.",
+            )
         else:
-            F.add("image-change", "low", label,
-                  "%s container %r image: %s -> %s" % (label, name, bi, ai),
-                  "Image version change.",
-                  "Confirm the tag exists and is the build you tested.")
+            F.add(
+                "image-change",
+                "low",
+                label,
+                "%s container %r image: %s -> %s" % (label, name, bi, ai),
+                "Image version change.",
+                "Confirm the tag exists and is the build you tested.",
+            )
     if adigest is None and (atag is None or atag == "latest"):
-        F.add("image-latest-or-untagged", "high", label,
-              "%s container %r image %r has %s"
-              % (label, name, ai, "tag 'latest'" if atag == "latest" else "no tag"),
-              "Untagged/latest images are unpinned: nodes pull different "
-              "builds at different times and rollback cannot name what ran.",
-              "Pin an immutable version tag or digest.")
+        F.add(
+            "image-latest-or-untagged",
+            "high",
+            label,
+            "%s container %r image %r has %s"
+            % (label, name, ai, "tag 'latest'" if atag == "latest" else "no tag"),
+            "Untagged/latest images are unpinned: nodes pull different "
+            "builds at different times and rollback cannot name what ran.",
+            "Pin an immutable version tag or digest.",
+        )
+
+    # imagePullPolicy defaults: Always for latest/untagged, otherwise
+    # IfNotPresent. Only weakening fires; strengthening is the fix.
+    # Weakening to IfNotPresent on a digest-pinned image is safe (the
+    # cached image is byte-identical), but Never can strand pods on
+    # nodes that never pulled it.
+    def _pull_policy(c, image):
+        policy = c.get("imagePullPolicy")
+        if policy in ("Always", "IfNotPresent", "Never"):
+            return policy
+        _, tag, digest = image_tag(image) if image else (None, None, None)
+        if digest is None and tag in (None, "latest"):
+            return "Always"
+        return "IfNotPresent"
+
+    b_policy = _pull_policy(b, bi)
+    a_policy = _pull_policy(a, ai)
+    rank = {"Never": 0, "IfNotPresent": 1, "Always": 2}
+    if rank[a_policy] < rank[b_policy] and not (
+        adigest is not None and a_policy == "IfNotPresent"
+    ):
+        F.add(
+            "image-pull-policy-weakened",
+            "medium",
+            label,
+            "%s container %r imagePullPolicy: %s -> %s"
+            % (label, name, b_policy, a_policy),
+            "Nodes with a cached image stop picking up re-pushed builds "
+            "of the same tag, so a rollout can report success while "
+            "running old code; with Never, pods also fail outright on "
+            "nodes that never pulled the image.",
+            "Keep Always for mutable tags, or pin the image by digest "
+            "so the cached copy is provably the intended build.",
+        )
 
 
 def _check_resources(F, b, a, label, name):
@@ -684,92 +867,144 @@ def _check_resources(F, b, a, label, name):
         bsec = get(b, "resources", section, default={}) or {}
         asec = get(a, "resources", section, default={}) or {}
         for key in sorted(set(bsec) - set(asec)):
-            F.add("resource-%s-removed" % section, sev, label,
-                  "%s container %r resources.%s.%s: %s -> (removed)"
-                  % (label, name, section, key, bsec[key]),
-                  "Removing %s.%s lets one pod starve its neighbours "
-                  "(noisy-neighbour / OOM-kill risk moves to the node)."
-                  % (section, key) if section == "limits" else
-                  "Removing requests breaks scheduling and HPA maths.",
-                  "Keep %s set; tune the value instead of deleting it." % section)
+            F.add(
+                "resource-%s-removed" % section,
+                sev,
+                label,
+                "%s container %r resources.%s.%s: %s -> (removed)"
+                % (label, name, section, key, bsec[key]),
+                "Removing %s.%s lets one pod starve its neighbours "
+                "(noisy-neighbour / OOM-kill risk moves to the node)." % (section, key)
+                if section == "limits"
+                else "Removing requests breaks scheduling and HPA maths.",
+                "Keep %s set; tune the value instead of deleting it." % section,
+            )
         for key in sorted(set(bsec) & set(asec)):
             bv, av = _quantity(bsec[key]), _quantity(asec[key])
             if bv and av and av < bv * 0.5:
-                F.add("resource-%s-halved" % section, "medium", label,
-                      "%s container %r resources.%s.%s: %s -> %s"
-                      % (label, name, section, key, bsec[key], asec[key]),
-                      "%s.%s cut by more than half; throttling/OOM risk."
-                      % (section, key),
-                      "Check p95/p99 usage before cutting headroom.")
+                F.add(
+                    "resource-%s-halved" % section,
+                    "medium",
+                    label,
+                    "%s container %r resources.%s.%s: %s -> %s"
+                    % (label, name, section, key, bsec[key], asec[key]),
+                    "%s.%s cut by more than half; throttling/OOM risk."
+                    % (section, key),
+                    "Check p95/p99 usage before cutting headroom.",
+                )
 
 
 def _check_probes(F, b, a, label, name):
-    for probe, sev in (("readinessProbe", "high"), ("livenessProbe", "medium"),
-                       ("startupProbe", "medium")):
+    for probe, sev in (
+        ("readinessProbe", "high"),
+        ("livenessProbe", "medium"),
+        ("startupProbe", "medium"),
+    ):
         if b.get(probe) and not a.get(probe):
-            F.add("probe-removed", sev, label,
-                  "%s container %r %s removed" % (label, name, probe),
-                  "Without a %s probe, Kubernetes cannot tell healthy "
-                  "from running: traffic hits unready pods, or dead pods "
-                  "are never restarted." % probe.replace("Probe", ""),
-                  "Keep the probe; fix its path/threshold if it misfires.")
+            F.add(
+                "probe-removed",
+                sev,
+                label,
+                "%s container %r %s removed" % (label, name, probe),
+                "Without a %s probe, Kubernetes cannot tell healthy "
+                "from running: traffic hits unready pods, or dead pods "
+                "are never restarted." % probe.replace("Probe", ""),
+                "Keep the probe; fix its path/threshold if it misfires.",
+            )
         elif b.get(probe) and a.get(probe) and b[probe] != a[probe]:
-            bt = b[probe].get("failureThreshold", 3) if isinstance(b[probe], dict) else 3
-            at = a[probe].get("failureThreshold", 3) if isinstance(a[probe], dict) else 3
-            if isinstance(bt, int) and isinstance(at, int) and at >= bt * 3 and at - bt >= 5:
-                F.add("probe-weakened", "medium", label,
-                      "%s container %r %s.failureThreshold: %d -> %d"
-                      % (label, name, probe, bt, at),
-                      "Failure detection gets much slower; bad pods stay in rotation longer.",
-                      "Keep detection time (period x threshold) within your error budget.")
+            bt = (
+                b[probe].get("failureThreshold", 3) if isinstance(b[probe], dict) else 3
+            )
+            at = (
+                a[probe].get("failureThreshold", 3) if isinstance(a[probe], dict) else 3
+            )
+            if (
+                isinstance(bt, int)
+                and isinstance(at, int)
+                and at >= bt * 3
+                and at - bt >= 5
+            ):
+                F.add(
+                    "probe-weakened",
+                    "medium",
+                    label,
+                    "%s container %r %s.failureThreshold: %d -> %d"
+                    % (label, name, probe, bt, at),
+                    "Failure detection gets much slower; bad pods stay in rotation longer.",
+                    "Keep detection time (period x threshold) within your error budget.",
+                )
 
 
 def _check_env(F, b, a, label, name):
     benv = {e.get("name"): e for e in b.get("env") or [] if isinstance(e, dict)}
     aenv = {e.get("name"): e for e in a.get("env") or [] if isinstance(e, dict)}
     for key in sorted(set(benv) - set(aenv)):
-        F.add("env-var-removed", "high", label,
-              "%s container %r env %s removed" % (label, name, key),
-              "Removing an env var silently reverts the app to its built-in "
-              "default, which may point at the wrong place or disable a safeguard.",
-              "Confirm the code no longer reads %s, or keep it set." % key)
-    changed = [k for k in sorted(set(benv) & set(aenv))
-               if benv[k].get("value") != aenv[k].get("value")
-               or benv[k].get("valueFrom") != aenv[k].get("valueFrom")]
+        F.add(
+            "env-var-removed",
+            "high",
+            label,
+            "%s container %r env %s removed" % (label, name, key),
+            "Removing an env var silently reverts the app to its built-in "
+            "default, which may point at the wrong place or disable a safeguard.",
+            "Confirm the code no longer reads %s, or keep it set." % key,
+        )
+    changed = [
+        k
+        for k in sorted(set(benv) & set(aenv))
+        if benv[k].get("value") != aenv[k].get("value")
+        or benv[k].get("valueFrom") != aenv[k].get("valueFrom")
+    ]
     secret_re = re.compile(
         r"(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY|CREDENTIAL)",
-        re.IGNORECASE)
+        re.IGNORECASE,
+    )
     for key in sorted(aenv):
         entry = aenv[key]
         value = entry.get("value")
-        if not secret_re.search(key or "") or not isinstance(value, str) \
-                or not value or entry.get("valueFrom"):
+        if (
+            not secret_re.search(key or "")
+            or not isinstance(value, str)
+            or not value
+            or entry.get("valueFrom")
+        ):
             continue
         prev = benv.get(key) or {}
         if prev.get("value") == value and not prev.get("valueFrom"):
             continue  # pre-existing literal, not introduced by this change
         # Name only: never emit the value.
-        F.add("plaintext-secret-env", "critical", label,
-              "%s container %r env %s set to a literal value in the manifest"
-              % (label, name, key),
-              "A secret in plaintext in a manifest lands in git history, "
-              "CI logs, and every clone; rotating it later does not un-leak it.",
-              "Use valueFrom.secretKeyRef (or an external secrets store) "
-              "and rotate the exposed value.")
+        F.add(
+            "plaintext-secret-env",
+            "critical",
+            label,
+            "%s container %r env %s set to a literal value in the manifest"
+            % (label, name, key),
+            "A secret in plaintext in a manifest lands in git history, "
+            "CI logs, and every clone; rotating it later does not un-leak it.",
+            "Use valueFrom.secretKeyRef (or an external secrets store) "
+            "and rotate the exposed value.",
+        )
     if changed:
         # Names only: values may be secrets.
-        F.add("env-var-changed", "medium", label,
-              "%s container %r env values changed: %s" % (label, name, changed),
-              "Env value change is a config change: it takes effect on pod "
-              "restart and is easy to fat-finger.",
-              "Read each new value in full; canary like a deploy.")
+        F.add(
+            "env-var-changed",
+            "medium",
+            label,
+            "%s container %r env values changed: %s" % (label, name, changed),
+            "Env value change is a config change: it takes effect on pod "
+            "restart and is easy to fat-finger.",
+            "Read each new value in full; canary like a deploy.",
+        )
     bfrom = {_fmt(e) for e in b.get("envFrom") or []}
     afrom = {_fmt(e) for e in a.get("envFrom") or []}
     if bfrom - afrom:
-        F.add("env-from-removed", "medium", label,
-              "%s container %r envFrom source removed" % (label, name),
-              "A whole ConfigMap/Secret stops being injected as env vars.",
-              "Confirm every key it provided is unused or provided elsewhere.")
+        F.add(
+            "env-from-removed",
+            "medium",
+            label,
+            "%s container %r envFrom source removed" % (label, name),
+            "A whole ConfigMap/Secret stops being injected as env vars.",
+            "Confirm every key it provided is unused or provided elsewhere.",
+        )
 
 
 _CONFINEMENT_PROFILES = (
@@ -795,58 +1030,84 @@ def _check_confinement(F, bsc, asc, label, where, fallback_sc=None):
         bt = _profile_type(bsc, field)
         at = _profile_type(asc, field)
         if at == "Unconfined" and bt != "Unconfined":
-            F.add("%s-unconfined" % slug, "high", label,
-                  "%s %s %s.type: %s -> Unconfined"
-                  % (label, where, field, bt or "(unset)"),
-                  "The %s is switched off in one word: a compromised "
-                  "container gets the full syscall/LSM surface the "
-                  "profile was denying it." % desc,
-                  "Keep RuntimeDefault (or a Localhost profile); if a "
-                  "syscall is being blocked, extend the profile instead "
-                  "of dropping it.")
+            F.add(
+                "%s-unconfined" % slug,
+                "high",
+                label,
+                "%s %s %s.type: %s -> Unconfined"
+                % (label, where, field, bt or "(unset)"),
+                "The %s is switched off in one word: a compromised "
+                "container gets the full syscall/LSM surface the "
+                "profile was denying it." % desc,
+                "Keep RuntimeDefault (or a Localhost profile); if a "
+                "syscall is being blocked, extend the profile instead "
+                "of dropping it.",
+            )
         elif bt and bt != "Unconfined" and at is None:
             ft = _profile_type(fallback_sc, field)
             if ft and ft != "Unconfined":
                 continue  # the other level still confines
-            F.add("%s-profile-removed" % slug, "medium", label,
-                  "%s %s %s: %s -> removed" % (label, where, field, bt),
-                  "Confinement now falls back to the node/kubelet "
-                  "default, which may be Unconfined; nothing in the "
-                  "manifest guarantees the %s any more." % desc,
-                  "Keep the profile explicit in the manifest so the "
-                  "guarantee travels with the workload.")
+            F.add(
+                "%s-profile-removed" % slug,
+                "medium",
+                label,
+                "%s %s %s: %s -> removed" % (label, where, field, bt),
+                "Confinement now falls back to the node/kubelet "
+                "default, which may be Unconfined; nothing in the "
+                "manifest guarantees the %s any more." % desc,
+                "Keep the profile explicit in the manifest so the "
+                "guarantee travels with the workload.",
+            )
 
 
 def _check_security_context(F, b, a, label, name, pod_sc=None):
     bsc = b.get("securityContext") or {}
     asc = a.get("securityContext") or {}
     if asc.get("privileged") is True and bsc.get("privileged") is not True:
-        F.add("privileged-container", "critical", label,
-              "%s container %r securityContext.privileged -> true" % (label, name),
-              "Privileged containers effectively have host root.",
-              "Drop privileged; grant only the specific capability needed.")
-    if asc.get("allowPrivilegeEscalation") is True and \
-            bsc.get("allowPrivilegeEscalation") is not True:
-        F.add("privilege-escalation-allowed", "high", label,
-              "%s container %r allowPrivilegeEscalation -> true" % (label, name),
-              "Allows setuid binaries to gain privileges inside the container.",
-              "Keep allowPrivilegeEscalation: false.")
+        F.add(
+            "privileged-container",
+            "critical",
+            label,
+            "%s container %r securityContext.privileged -> true" % (label, name),
+            "Privileged containers effectively have host root.",
+            "Drop privileged; grant only the specific capability needed.",
+        )
+    if (
+        asc.get("allowPrivilegeEscalation") is True
+        and bsc.get("allowPrivilegeEscalation") is not True
+    ):
+        F.add(
+            "privilege-escalation-allowed",
+            "high",
+            label,
+            "%s container %r allowPrivilegeEscalation -> true" % (label, name),
+            "Allows setuid binaries to gain privileges inside the container.",
+            "Keep allowPrivilegeEscalation: false.",
+        )
     if asc.get("runAsUser") == 0 and bsc.get("runAsUser") != 0:
-        F.add("run-as-root", "high", label,
-              "%s container %r runAsUser -> 0" % (label, name),
-              "Container now runs as root.",
-              "Run as a non-root UID.")
+        F.add(
+            "run-as-root",
+            "high",
+            label,
+            "%s container %r runAsUser -> 0" % (label, name),
+            "Container now runs as root.",
+            "Run as a non-root UID.",
+        )
     bcaps = set(get(bsc, "capabilities", "add", default=[]) or [])
     acaps = set(get(asc, "capabilities", "add", default=[]) or [])
     dangerous = (acaps - bcaps) & {"ALL", "SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE"}
     if dangerous:
-        F.add("dangerous-capability-added", "critical", label,
-              "%s container %r capabilities.add += %s" % (label, name, sorted(dangerous)),
-              "Broad Linux capabilities are a container-escape path.",
-              "Add only the narrow capability the process needs.")
-    _check_confinement(F, bsc, asc, label,
-                       "container %r securityContext" % name,
-                       fallback_sc=pod_sc)
+        F.add(
+            "dangerous-capability-added",
+            "critical",
+            label,
+            "%s container %r capabilities.add += %s" % (label, name, sorted(dangerous)),
+            "Broad Linux capabilities are a container-escape path.",
+            "Add only the narrow capability the process needs.",
+        )
+    _check_confinement(
+        F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
+    )
 
 
 def _check_pod_spec(F, before, after, label):
@@ -859,111 +1120,416 @@ def _check_pod_spec(F, before, after, label):
     container_fallback = {}
     for field, _slug, _desc in _CONFINEMENT_PROFILES:
         if after_containers and all(
-                _profile_type(c.get("securityContext"), field)
-                not in (None, "Unconfined") for c in after_containers):
+            _profile_type(c.get("securityContext"), field) not in (None, "Unconfined")
+            for c in after_containers
+        ):
             container_fallback[field] = {"type": "RuntimeDefault"}
-    _check_confinement(F, bps.get("securityContext"),
-                       aps.get("securityContext"), label,
-                       "pod securityContext",
-                       fallback_sc=container_fallback)
+    _check_confinement(
+        F,
+        bps.get("securityContext"),
+        aps.get("securityContext"),
+        label,
+        "pod securityContext",
+        fallback_sc=container_fallback,
+    )
     if bps.get("tolerations") and not aps.get("tolerations"):
-        F.add("tolerations-removed", "medium", label,
-              "%s tolerations removed" % label,
-              "Pods may no longer schedule onto tainted nodes; rollout can stall Pending.",
-              "Confirm the taints are gone or keep the tolerations.")
+        F.add(
+            "tolerations-removed",
+            "medium",
+            label,
+            "%s tolerations removed" % label,
+            "Pods may no longer schedule onto tainted nodes; rollout can stall Pending.",
+            "Confirm the taints are gone or keep the tolerations.",
+        )
     baff, aaff = bps.get("affinity") or {}, aps.get("affinity") or {}
     for key in ("podAntiAffinity", "nodeAffinity"):
         if baff.get(key) and not aaff.get(key):
-            F.add("affinity-removed", "medium", label,
-                  "%s affinity.%s removed" % (label, key),
-                  "Placement guarantees disappear: replicas can pile onto "
-                  "one node/AZ, so one failure takes them all.",
-                  "Keep anti-affinity for anything that must survive a node loss.")
+            F.add(
+                "affinity-removed",
+                "medium",
+                label,
+                "%s affinity.%s removed" % (label, key),
+                "Placement guarantees disappear: replicas can pile onto "
+                "one node/AZ, so one failure takes them all.",
+                "Keep anti-affinity for anything that must survive a node loss.",
+            )
     if bps.get("nodeSelector") != aps.get("nodeSelector") and bps.get("nodeSelector"):
-        F.add("node-selector-change", "medium", label,
-              "%s nodeSelector: %s -> %s"
-              % (label, _fmt(bps.get("nodeSelector")), _fmt(aps.get("nodeSelector"))),
-              "Pods move to a different node pool (or nowhere, if no node matches).",
-              "Confirm nodes carry the new labels and have capacity.")
-    if bps.get("serviceAccountName") != aps.get("serviceAccountName") \
-            and (bps.get("serviceAccountName")
-                 or aps.get("serviceAccountName")):
-        F.add("service-account-change", "high", label,
-              "%s serviceAccountName: %s -> %s"
-              % (label, bps.get("serviceAccountName"), aps.get("serviceAccountName")),
-              "The workload's identity and API permissions change wholesale.",
-              "Diff the two accounts' RBAC before switching.")
+        F.add(
+            "node-selector-change",
+            "medium",
+            label,
+            "%s nodeSelector: %s -> %s"
+            % (label, _fmt(bps.get("nodeSelector")), _fmt(aps.get("nodeSelector"))),
+            "Pods move to a different node pool (or nowhere, if no node matches).",
+            "Confirm nodes carry the new labels and have capacity.",
+        )
+    if bps.get("serviceAccountName") != aps.get("serviceAccountName") and (
+        bps.get("serviceAccountName") or aps.get("serviceAccountName")
+    ):
+        F.add(
+            "service-account-change",
+            "high",
+            label,
+            "%s serviceAccountName: %s -> %s"
+            % (label, bps.get("serviceAccountName"), aps.get("serviceAccountName")),
+            "The workload's identity and API permissions change wholesale.",
+            "Diff the two accounts' RBAC before switching.",
+        )
     if bps.get("hostNetwork") is not True and aps.get("hostNetwork") is True:
-        F.add("host-network-enabled", "high", label,
-              "%s hostNetwork -> true" % label,
-              "Pod shares the host network namespace: port collisions and "
-              "node-level exposure.",
-              "Avoid hostNetwork unless the workload is node infrastructure.")
+        F.add(
+            "host-network-enabled",
+            "high",
+            label,
+            "%s hostNetwork -> true" % label,
+            "Pod shares the host network namespace: port collisions and "
+            "node-level exposure.",
+            "Avoid hostNetwork unless the workload is node infrastructure.",
+        )
+    if bps.get("hostPID") is not True and aps.get("hostPID") is True:
+        F.add(
+            "host-pid-enabled",
+            "high",
+            label,
+            "%s hostPID -> true" % label,
+            "Pod shares the host PID namespace: containers see and can "
+            "signal every process on the node.",
+            "Avoid hostPID unless running a node-level diagnostic agent.",
+        )
+    if bps.get("hostIPC") is not True and aps.get("hostIPC") is True:
+        F.add(
+            "host-ipc-enabled",
+            "high",
+            label,
+            "%s hostIPC -> true" % label,
+            "Pod shares the host IPC namespace: containers can access host "
+            "shared memory and semaphores.",
+            "Avoid hostIPC unless the workload explicitly requires host shared memory.",
+        )
+    if (
+        bps.get("shareProcessNamespace") is not True
+        and aps.get("shareProcessNamespace") is True
+    ):
+        F.add(
+            "share-process-namespace-enabled",
+            "medium",
+            label,
+            "%s shareProcessNamespace -> true" % label,
+            "Containers in the pod share a PID namespace, letting a sidecar "
+            "see and signal processes (and /proc/<pid>/environ) in the main "
+            "container.",
+            "Enable shareProcessNamespace only when containers must signal "
+            "each other, and run sidecars unprivileged.",
+        )
+    # dnsPolicy: unset means ClusterFirst. Only flag leaving the
+    # ClusterFirst family; removing an explicit ClusterFirst is a no-op.
+    b_dns = bps.get("dnsPolicy") or "ClusterFirst"
+    a_dns = aps.get("dnsPolicy") or "ClusterFirst"
+    if b_dns in ("ClusterFirst", "ClusterFirstWithHostNet") and a_dns != b_dns:
+        F.add(
+            "dns-policy-change",
+            "medium",
+            label,
+            "%s dnsPolicy: %s -> %s" % (label, b_dns, a_dns),
+            "Service discovery changes silently: ClusterFirst resolves "
+            "cluster service names first, Default/None can break every "
+            "in-cluster lookup the app makes.",
+            "Keep ClusterFirst (ClusterFirstWithHostNet with hostNetwork) "
+            "unless the replacement resolver is tested against service names.",
+        )
+
+    # hostAliases entries added or changed override DNS for the pod:
+    # a service name can be pointed at an arbitrary IP without touching
+    # the Service. Removing an entry restores normal resolution.
+    def _aliases(ps):
+        out = set()
+        for entry in ps.get("hostAliases") or []:
+            if isinstance(entry, dict) and entry.get("ip"):
+                names = tuple(sorted(entry.get("hostnames") or []))
+                out.add((entry["ip"], names))
+        return out
+
+    new_aliases = sorted(_aliases(aps) - _aliases(bps))
+    if new_aliases:
+        F.add(
+            "host-aliases-change",
+            "medium",
+            label,
+            "%s hostAliases added/changed: %s"
+            % (
+                label,
+                ", ".join(
+                    "%s=%s" % (",".join(names) or "?", ip) for ip, names in new_aliases
+                ),
+            ),
+            "Hostname resolution inside the pod is overridden: traffic "
+            "to a service name can land on an arbitrary IP, bypassing "
+            "the Service and its endpoints entirely.",
+            "Confirm each alias target is intended and owned by you; "
+            "prefer a Service/Endpoints object over a pod-local override.",
+        )
+    b_ns = get(bps, "dnsConfig", "nameservers") or []
+    a_ns = get(aps, "dnsConfig", "nameservers") or []
+    if list(b_ns) != list(a_ns):
+        F.add(
+            "dns-nameservers-change",
+            "medium",
+            label,
+            "%s dnsConfig.nameservers: %s -> %s"
+            % (label, _fmt(list(b_ns)), _fmt(list(a_ns))),
+            "Every lookup the pod makes goes to a different resolver: "
+            "cluster service names may stop resolving, and queries leak "
+            "to whoever runs the new nameserver.",
+            "Confirm the new resolver answers cluster service names, "
+            "or keep the cluster DNS and scope overrides to hostAliases.",
+        )
+    b_runtime = bps.get("runtimeClassName")
+    a_runtime = aps.get("runtimeClassName")
+    if b_runtime and a_runtime != b_runtime:
+        F.add(
+            "runtime-class-change",
+            "medium",
+            label,
+            "%s runtimeClassName: %s -> %s"
+            % (label, b_runtime, a_runtime or "removed"),
+            "The sandbox/isolation class changes under the workload: "
+            "removing a gVisor/Kata-style class drops its isolation, and "
+            "swapping classes changes syscall and performance behaviour.",
+            "Confirm the new runtime class gives the isolation and "
+            "compatibility the workload was placed on the old one for.",
+        )
+    b_prio = bps.get("priorityClassName")
+    a_prio = aps.get("priorityClassName")
+    if b_prio and not a_prio:
+        F.add(
+            "priority-class-removed",
+            "medium",
+            label,
+            "%s priorityClassName: %s -> removed" % (label, b_prio),
+            "Pods fall back to default priority (0): under node pressure "
+            "they are preempted/evicted before workloads that kept a class.",
+            "Keep the priority class, or confirm this workload should "
+            "lose scheduling fights to everything with a class.",
+        )
+    elif (
+        b_prio in ("system-node-critical", "system-cluster-critical")
+        and a_prio != b_prio
+    ):
+        F.add(
+            "priority-class-lowered",
+            "medium",
+            label,
+            "%s priorityClassName: %s -> %s" % (label, b_prio, a_prio),
+            "A system-critical priority class is swapped for a lower one: "
+            "preemption and eviction behaviour change under node pressure.",
+            "Keep system-critical classes for node/cluster-critical "
+            "workloads, or confirm the demotion is intended.",
+        )
+
+    # topologySpreadConstraints: match entries by topologyKey, in order
+    # when a key repeats. whenUnsatisfiable defaults to ScheduleAnyway.
+    def _spread_entries(ps):
+        out = {}
+        for entry in ps.get("topologySpreadConstraints") or []:
+            if isinstance(entry, dict) and entry.get("topologyKey"):
+                out.setdefault(entry["topologyKey"], []).append(entry)
+        return out
+
+    bspread, aspread = _spread_entries(bps), _spread_entries(aps)
+    for key in sorted(bspread):
+        bentries = bspread[key]
+        aentries = aspread.get(key) or []
+        for idx, bentry in enumerate(bentries):
+            if idx >= len(aentries):
+                F.add(
+                    "topology-spread-removed",
+                    "medium",
+                    label,
+                    "%s topologySpreadConstraints[topologyKey=%s] removed"
+                    % (label, key),
+                    "The placement guarantee disappears: replicas can pile "
+                    "onto one %s again, so one failure takes them all." % key,
+                    "Keep the spread constraint for anything that must "
+                    "survive a %s loss." % key,
+                )
+                continue
+            aentry = aentries[idx]
+            b_when = bentry.get("whenUnsatisfiable") or "ScheduleAnyway"
+            a_when = aentry.get("whenUnsatisfiable") or "ScheduleAnyway"
+            if b_when == "DoNotSchedule" and a_when != "DoNotSchedule":
+                F.add(
+                    "topology-spread-schedule-anyway",
+                    "medium",
+                    label,
+                    "%s topologySpreadConstraints[topologyKey=%s] "
+                    "whenUnsatisfiable: %s -> %s" % (label, key, b_when, a_when),
+                    "The hard spread guarantee becomes best-effort: the "
+                    "scheduler may now place replicas past maxSkew when "
+                    "the constraint cannot be satisfied.",
+                    "Keep DoNotSchedule, or confirm best-effort spread is "
+                    "acceptable during a %s outage." % key,
+                )
+            b_skew, a_skew = bentry.get("maxSkew"), aentry.get("maxSkew")
+            if (
+                isinstance(b_skew, int)
+                and isinstance(a_skew, int)
+                and b_skew > 0
+                and a_skew >= 3 * b_skew
+            ):
+                F.add(
+                    "topology-spread-max-skew-raised",
+                    "medium",
+                    label,
+                    "%s topologySpreadConstraints[topologyKey=%s] maxSkew: "
+                    "%s -> %s" % (label, key, b_skew, a_skew),
+                    "The allowed imbalance across %s at least triples in "
+                    "one change: most replicas can land in one domain "
+                    "while the constraint still passes." % key,
+                    "Confirm capacity and failure tolerance at the new "
+                    "skew, or raise maxSkew in steps.",
+                )
+    # terminationGracePeriodSeconds defaults to 30. Only sharp cuts
+    # (to a quarter or less) fire; small trims are tuning.
+    b_grace = bps.get("terminationGracePeriodSeconds")
+    a_grace = aps.get("terminationGracePeriodSeconds")
+    b_grace = b_grace if isinstance(b_grace, int) else 30
+    a_grace = a_grace if isinstance(a_grace, int) else 30
+    if b_grace > 0 and a_grace * 4 <= b_grace:
+        F.add(
+            "termination-grace-period-cut",
+            "medium",
+            label,
+            "%s terminationGracePeriodSeconds: %s -> %s" % (label, b_grace, a_grace),
+            "The shutdown window is cut to a quarter or less: in-flight "
+            "requests and drain hooks get SIGKILLed mid-flight on every "
+            "rollout and scale-down.",
+            "Keep enough grace for the slowest in-flight request plus "
+            "the preStop drain, or prove the app exits faster.",
+        )
     # Volumes
     bvol = {v.get("name"): v for v in bps.get("volumes") or [] if isinstance(v, dict)}
     avol = {v.get("name"): v for v in aps.get("volumes") or [] if isinstance(v, dict)}
     for name in sorted(set(bvol) - set(avol)):
-        F.add("volume-removed", "high", label,
-              "%s volume %r removed" % (label, name),
-              "A volume disappears; mounts referencing it break, and data "
-              "on it may be lost.",
-              "Confirm the data is migrated or disposable.")
+        F.add(
+            "volume-removed",
+            "high",
+            label,
+            "%s volume %r removed" % (label, name),
+            "A volume disappears; mounts referencing it break, and data "
+            "on it may be lost.",
+            "Confirm the data is migrated or disposable.",
+        )
     for name in sorted(set(bvol) & set(avol)):
         if bvol[name] != avol[name]:
-            sev = "high" if ("persistentVolumeClaim" in bvol[name]
-                             or "persistentVolumeClaim" in avol[name]) else "medium"
-            F.add("volume-source-change", sev, label,
-                  "%s volume %r source changed: %s -> %s"
-                  % (label, name, _fmt({k: v for k, v in bvol[name].items() if k != "name"}),
-                     _fmt({k: v for k, v in avol[name].items() if k != "name"})),
-                  "Volume now points somewhere else; the app may start empty "
-                  "or read another tenant's data.",
-                  "Verify the new source holds the expected data before rollout.")
-    bmounts = {(c.get("name"), m.get("mountPath"))
-               for c in containers(before) for m in c.get("volumeMounts") or []
-               if isinstance(m, dict)}
-    amount = {(c.get("name"), m.get("mountPath"))
-              for c in containers(after) for m in c.get("volumeMounts") or []
-              if isinstance(m, dict)}
+            sev = (
+                "high"
+                if (
+                    "persistentVolumeClaim" in bvol[name]
+                    or "persistentVolumeClaim" in avol[name]
+                )
+                else "medium"
+            )
+            F.add(
+                "volume-source-change",
+                sev,
+                label,
+                "%s volume %r source changed: %s -> %s"
+                % (
+                    label,
+                    name,
+                    _fmt({k: v for k, v in bvol[name].items() if k != "name"}),
+                    _fmt({k: v for k, v in avol[name].items() if k != "name"}),
+                ),
+                "Volume now points somewhere else; the app may start empty "
+                "or read another tenant's data.",
+                "Verify the new source holds the expected data before rollout.",
+            )
+    bmounts = {
+        (c.get("name"), m.get("mountPath"))
+        for c in containers(before)
+        for m in c.get("volumeMounts") or []
+        if isinstance(m, dict)
+    }
+    amount = {
+        (c.get("name"), m.get("mountPath"))
+        for c in containers(after)
+        for m in c.get("volumeMounts") or []
+        if isinstance(m, dict)
+    }
     for cname, path in sorted(bmounts - amount):
-        F.add("volume-mount-removed", "high", label,
-              "%s container %r mountPath %s removed" % (label, cname, path),
-              "The app loses a mounted path (config, certs, or data).",
-              "Confirm the app no longer reads %s." % path)
+        F.add(
+            "volume-mount-removed",
+            "high",
+            label,
+            "%s container %r mountPath %s removed" % (label, cname, path),
+            "The app loses a mounted path (config, certs, or data).",
+            "Confirm the app no longer reads %s." % path,
+        )
 
 
 def _check_service(F, before, after, label):
     if before.get("kind") != "Service":
         return
-    bports = {p.get("name", i): p for i, p in enumerate(get(before, "spec", "ports", default=[]) or [])}
-    aports = {p.get("name", i): p for i, p in enumerate(get(after, "spec", "ports", default=[]) or [])}
+    bports = {
+        p.get("name", i): p
+        for i, p in enumerate(get(before, "spec", "ports", default=[]) or [])
+    }
+    aports = {
+        p.get("name", i): p
+        for i, p in enumerate(get(after, "spec", "ports", default=[]) or [])
+    }
     for name in sorted(set(bports) - set(aports), key=str):
-        F.add("service-port-removed", "high", label,
-              "%s spec.ports[%s] removed (port %s)" % (label, name, bports[name].get("port")),
-              "Clients using this port break immediately.",
-              "Keep the port until clients have migrated.")
+        F.add(
+            "service-port-removed",
+            "high",
+            label,
+            "%s spec.ports[%s] removed (port %s)"
+            % (label, name, bports[name].get("port")),
+            "Clients using this port break immediately.",
+            "Keep the port until clients have migrated.",
+        )
     for name in sorted(set(bports) & set(aports), key=str):
         for field in ("port", "targetPort", "nodePort"):
-            if bports[name].get(field) != aports[name].get(field) \
-                    and bports[name].get(field) is not None:
-                F.add("service-%s-change" % field.lower(), "high", label,
-                      "%s spec.ports[%s].%s: %s -> %s"
-                      % (label, name, field, bports[name].get(field), aports[name].get(field)),
-                      "Port remapping breaks clients and probes that hard-code "
-                      "the old number; a wrong targetPort blackholes traffic.",
-                      "Add the new port alongside the old, migrate, then remove.")
-    bt, at = get(before, "spec", "type", default="ClusterIP"), \
-        get(after, "spec", "type", default="ClusterIP")
+            if (
+                bports[name].get(field) != aports[name].get(field)
+                and bports[name].get(field) is not None
+            ):
+                F.add(
+                    "service-%s-change" % field.lower(),
+                    "high",
+                    label,
+                    "%s spec.ports[%s].%s: %s -> %s"
+                    % (
+                        label,
+                        name,
+                        field,
+                        bports[name].get(field),
+                        aports[name].get(field),
+                    ),
+                    "Port remapping breaks clients and probes that hard-code "
+                    "the old number; a wrong targetPort blackholes traffic.",
+                    "Add the new port alongside the old, migrate, then remove.",
+                )
+    bt, at = (
+        get(before, "spec", "type", default="ClusterIP"),
+        get(after, "spec", "type", default="ClusterIP"),
+    )
     if bt != at and at in ("LoadBalancer", "NodePort"):
-        F.add("service-exposure-change", "medium", label,
-              "%s spec.type: %s -> %s" % (label, bt, at),
-              "Service becomes reachable from outside the cluster.",
-              "Confirm this exposure is intended and firewalled.")
+        F.add(
+            "service-exposure-change",
+            "medium",
+            label,
+            "%s spec.type: %s -> %s" % (label, bt, at),
+            "Service becomes reachable from outside the cluster.",
+            "Confirm this exposure is intended and firewalled.",
+        )
 
 
 def _ingress_hosts(res):
-    return [r.get("host") for r in get(res, "spec", "rules", default=[]) or []
-            if isinstance(r, dict)]
+    return [
+        r.get("host")
+        for r in get(res, "spec", "rules", default=[]) or []
+        if isinstance(r, dict)
+    ]
 
 
 def _check_ingress(F, before, after, label):
@@ -971,29 +1537,50 @@ def _check_ingress(F, before, after, label):
         return
     bh, ah = _ingress_hosts(before), _ingress_hosts(after)
     if bh != ah:
-        F.add("ingress-host-change", "high", label,
-              "%s spec.rules hosts: %s -> %s" % (label, bh, ah),
-              "Hostname change breaks DNS, TLS certs and every client "
-              "bookmark/API base URL at once.",
-              "Add the new host alongside the old; move DNS last.")
+        F.add(
+            "ingress-host-change",
+            "high",
+            label,
+            "%s spec.rules hosts: %s -> %s" % (label, bh, ah),
+            "Hostname change breaks DNS, TLS certs and every client "
+            "bookmark/API base URL at once.",
+            "Add the new host alongside the old; move DNS last.",
+        )
     if get(before, "spec", "tls") and not get(after, "spec", "tls"):
-        F.add("ingress-tls-removed", "high", label,
-              "%s spec.tls removed" % label,
-              "TLS termination disappears: plaintext or broken HTTPS.",
-              "Keep TLS configured for every host.")
+        F.add(
+            "ingress-tls-removed",
+            "high",
+            label,
+            "%s spec.tls removed" % label,
+            "TLS termination disappears: plaintext or broken HTTPS.",
+            "Keep TLS configured for every host.",
+        )
+
     def backends(res):
         out = []
         for r in get(res, "spec", "rules", default=[]) or []:
             for p in get(r, "http", "paths", default=[]) or []:
                 svc = get(p, "backend", "service", default={}) or {}
-                out.append((r.get("host"), p.get("path"), svc.get("name"),
-                            get(svc, "port", "number") or get(svc, "port", "name")))
+                out.append(
+                    (
+                        r.get("host"),
+                        p.get("path"),
+                        svc.get("name"),
+                        get(svc, "port", "number") or get(svc, "port", "name"),
+                    )
+                )
         return out
+
     if backends(before) != backends(after) and bh == ah:
-        F.add("ingress-backend-change", "medium", label,
-              "%s backends: %s -> %s" % (label, _fmt(backends(before)), _fmt(backends(after))),
-              "Traffic is repointed to a different Service/port.",
-              "Confirm the new backend is Ready and serves the same paths.")
+        F.add(
+            "ingress-backend-change",
+            "medium",
+            label,
+            "%s backends: %s -> %s"
+            % (label, _fmt(backends(before)), _fmt(backends(after))),
+            "Traffic is repointed to a different Service/port.",
+            "Confirm the new backend is Ready and serves the same paths.",
+        )
 
 
 def _check_config_data(F, before, after, label):
@@ -1006,29 +1593,38 @@ def _check_config_data(F, before, after, label):
         if not isinstance(bdata, dict) or not isinstance(adata, dict):
             continue
         for key in sorted(set(bdata) - set(adata)):
-            F.add("%s-key-removed" % kind.lower(), "high", label,
-                  "%s %s key %r removed" % (label, field, key),
-                  "Consumers reading %r get nothing: missing config or "
-                  "credentials at next restart." % key,
-                  "Grep consumers for %r before removing it." % key)
-        changed = [k for k in sorted(set(bdata) & set(adata))
-                   if bdata[k] != adata[k]]
+            F.add(
+                "%s-key-removed" % kind.lower(),
+                "high",
+                label,
+                "%s %s key %r removed" % (label, field, key),
+                "Consumers reading %r get nothing: missing config or "
+                "credentials at next restart." % key,
+                "Grep consumers for %r before removing it." % key,
+            )
+        changed = [k for k in sorted(set(bdata) & set(adata)) if bdata[k] != adata[k]]
         if changed:
             # Keys only, never values (Secrets especially).
-            F.add("%s-value-changed" % kind.lower(),
-                  "medium" if kind == "ConfigMap" else "high", label,
-                  "%s %s values changed for keys: %s" % (label, field, changed),
-                  "Config/credential rotation: consumers pick it up on "
-                  "restart or reload, possibly at different times.",
-                  "Canary the rotation; confirm old and new values both work "
-                  "during the overlap.")
+            F.add(
+                "%s-value-changed" % kind.lower(),
+                "medium" if kind == "ConfigMap" else "high",
+                label,
+                "%s %s values changed for keys: %s" % (label, field, changed),
+                "Config/credential rotation: consumers pick it up on "
+                "restart or reload, possibly at different times.",
+                "Canary the rotation; confirm old and new values both work "
+                "during the overlap.",
+            )
 
 
 def _check_pdb(F, before, after, label):
     if before.get("kind") != "PodDisruptionBudget":
         return
     bmin, amin = get(before, "spec", "minAvailable"), get(after, "spec", "minAvailable")
-    bmax, amax = get(before, "spec", "maxUnavailable"), get(after, "spec", "maxUnavailable")
+    bmax, amax = (
+        get(before, "spec", "maxUnavailable"),
+        get(after, "spec", "maxUnavailable"),
+    )
     weakened = False
     if bmin is not None and amin is not None:
         bp, ap = _pct(bmin), _pct(amin)
@@ -1043,12 +1639,16 @@ def _check_pdb(F, before, after, label):
         elif isinstance(bmax, int) and isinstance(amax, int):
             weakened = weakened or amax > bmax
     if weakened or (bmin is not None and amin is None and amax is None):
-        F.add("pdb-weakened", "high", label,
-              "%s spec.minAvailable %s -> %s, maxUnavailable %s -> %s"
-              % (label, bmin, amin, bmax, amax),
-              "Weaker disruption budget lets node drains/upgrades take more "
-              "replicas down simultaneously.",
-              "Keep the PDB at least as strong as your availability target.")
+        F.add(
+            "pdb-weakened",
+            "high",
+            label,
+            "%s spec.minAvailable %s -> %s, maxUnavailable %s -> %s"
+            % (label, bmin, amin, bmax, amax),
+            "Weaker disruption budget lets node drains/upgrades take more "
+            "replicas down simultaneously.",
+            "Keep the PDB at least as strong as your availability target.",
+        )
 
 
 def _check_hpa(F, before, after, label):
@@ -1060,20 +1660,35 @@ def _check_hpa(F, before, after, label):
             continue
         ev = "%s spec.%s: %d -> %d" % (label, field, b, a)
         if field == "maxReplicas" and a <= b // 2:
-            F.add("hpa-max-halved", "high", label, ev,
-                  "Autoscaler ceiling at least halved: the next traffic peak "
-                  "cannot scale out and will queue or shed load.",
-                  "Check peak replica history before lowering the ceiling.")
+            F.add(
+                "hpa-max-halved",
+                "high",
+                label,
+                ev,
+                "Autoscaler ceiling at least halved: the next traffic peak "
+                "cannot scale out and will queue or shed load.",
+                "Check peak replica history before lowering the ceiling.",
+            )
         elif field == "minReplicas" and b >= 2 and a <= b // 2:
-            F.add("hpa-min-halved", "medium", label, ev,
-                  "Floor at least halved: less warm capacity, slower scale-up, "
-                  "thinner redundancy at idle.",
-                  "Confirm idle load fits the new floor with headroom.")
+            F.add(
+                "hpa-min-halved",
+                "medium",
+                label,
+                ev,
+                "Floor at least halved: less warm capacity, slower scale-up, "
+                "thinner redundancy at idle.",
+                "Confirm idle load fits the new floor with headroom.",
+            )
         elif a >= b * 3 and a - b >= 5:
-            F.add("hpa-drastic-increase", "medium", label, ev,
-                  "Autoscaler bound at least tripled: cost and downstream "
-                  "load can spike far past today's envelope.",
-                  "Confirm downstream capacity and budget at the new bound.")
+            F.add(
+                "hpa-drastic-increase",
+                "medium",
+                label,
+                ev,
+                "Autoscaler bound at least tripled: cost and downstream "
+                "load can spike far past today's envelope.",
+                "Confirm downstream capacity and budget at the new bound.",
+            )
 
 
 def _check_pvc(F, before, after, label):
@@ -1081,38 +1696,66 @@ def _check_pvc(F, before, after, label):
         bstor = _quantity(get(before, "spec", "resources", "requests", "storage"))
         astor = _quantity(get(after, "spec", "resources", "requests", "storage"))
         if bstor and astor and astor < bstor:
-            F.add("pvc-storage-shrink", "critical", label,
-                  "%s storage request: %s -> %s"
-                  % (label, get(before, "spec", "resources", "requests", "storage"),
-                     get(after, "spec", "resources", "requests", "storage")),
-                  "PVCs cannot shrink; the apply fails or, worse, the volume "
-                  "is recreated and data is lost.",
-                  "Grow only. To shrink, migrate data to a new PVC explicitly.")
-        if get(before, "spec", "storageClassName") != get(after, "spec", "storageClassName"):
-            F.add("pvc-storage-class-change", "high", label,
-                  "%s storageClassName: %s -> %s"
-                  % (label, get(before, "spec", "storageClassName"),
-                     get(after, "spec", "storageClassName")),
-                  "storageClassName is immutable; changing it means a new "
-                  "volume and a data migration, not an edit.",
-                  "Create a new PVC and migrate; do not edit in place.")
-        if (before.get("spec") or {}).get("accessModes") != \
-                (after.get("spec") or {}).get("accessModes"):
-            F.add("pvc-access-modes-change", "high", label,
-                  "%s accessModes: %s -> %s"
-                  % (label, get(before, "spec", "accessModes"),
-                     get(after, "spec", "accessModes")),
-                  "Access mode change can make the volume unmountable where "
-                  "it is needed (e.g. ReadWriteMany -> ReadWriteOnce).",
-                  "Confirm every consumer's mount mode still works.")
-    if get(before, "spec", "volumeClaimTemplates") and \
-            get(before, "spec", "volumeClaimTemplates") != \
-            get(after, "spec", "volumeClaimTemplates"):
-        F.add("volume-claim-template-change", "critical", label,
-              "%s spec.volumeClaimTemplates changed" % label,
-              "volumeClaimTemplates are immutable on a StatefulSet; this "
-              "needs a recreate-and-migrate, with data at stake.",
-              "Plan a StatefulSet recreation with an explicit data migration.")
+            F.add(
+                "pvc-storage-shrink",
+                "critical",
+                label,
+                "%s storage request: %s -> %s"
+                % (
+                    label,
+                    get(before, "spec", "resources", "requests", "storage"),
+                    get(after, "spec", "resources", "requests", "storage"),
+                ),
+                "PVCs cannot shrink; the apply fails or, worse, the volume "
+                "is recreated and data is lost.",
+                "Grow only. To shrink, migrate data to a new PVC explicitly.",
+            )
+        if get(before, "spec", "storageClassName") != get(
+            after, "spec", "storageClassName"
+        ):
+            F.add(
+                "pvc-storage-class-change",
+                "high",
+                label,
+                "%s storageClassName: %s -> %s"
+                % (
+                    label,
+                    get(before, "spec", "storageClassName"),
+                    get(after, "spec", "storageClassName"),
+                ),
+                "storageClassName is immutable; changing it means a new "
+                "volume and a data migration, not an edit.",
+                "Create a new PVC and migrate; do not edit in place.",
+            )
+        if (before.get("spec") or {}).get("accessModes") != (
+            after.get("spec") or {}
+        ).get("accessModes"):
+            F.add(
+                "pvc-access-modes-change",
+                "high",
+                label,
+                "%s accessModes: %s -> %s"
+                % (
+                    label,
+                    get(before, "spec", "accessModes"),
+                    get(after, "spec", "accessModes"),
+                ),
+                "Access mode change can make the volume unmountable where "
+                "it is needed (e.g. ReadWriteMany -> ReadWriteOnce).",
+                "Confirm every consumer's mount mode still works.",
+            )
+    if get(before, "spec", "volumeClaimTemplates") and get(
+        before, "spec", "volumeClaimTemplates"
+    ) != get(after, "spec", "volumeClaimTemplates"):
+        F.add(
+            "volume-claim-template-change",
+            "critical",
+            label,
+            "%s spec.volumeClaimTemplates changed" % label,
+            "volumeClaimTemplates are immutable on a StatefulSet; this "
+            "needs a recreate-and-migrate, with data at stake.",
+            "Plan a StatefulSet recreation with an explicit data migration.",
+        )
 
 
 def _rbac_wildcards(res):
@@ -1131,34 +1774,49 @@ def _check_rbac(F, before, after, label):
     if kind in ("Role", "ClusterRole"):
         new_wild = _rbac_wildcards(after) - _rbac_wildcards(before)
         if new_wild:
-            F.add("rbac-wildcard-added", "critical", label,
-                  "%s rules gain '*' in: %s" % (label, sorted(new_wild)),
-                  "Wildcard RBAC is effectively admin over that scope; a "
-                  "compromised workload inherits it.",
-                  "Grant the exact verbs/resources needed, nothing wider.")
+            F.add(
+                "rbac-wildcard-added",
+                "critical",
+                label,
+                "%s rules gain '*' in: %s" % (label, sorted(new_wild)),
+                "Wildcard RBAC is effectively admin over that scope; a "
+                "compromised workload inherits it.",
+                "Grant the exact verbs/resources needed, nothing wider.",
+            )
         brules = {_fmt(r) for r in before.get("rules") or []}
         arules = {_fmt(r) for r in after.get("rules") or []}
         if arules - brules and not new_wild:
-            F.add("rbac-rules-added", "medium", label,
-                  "%s gains %d rule(s)" % (label, len(arules - brules)),
-                  "New permissions widen the blast radius of a compromise.",
-                  "Review each new rule for least privilege.")
+            F.add(
+                "rbac-rules-added",
+                "medium",
+                label,
+                "%s gains %d rule(s)" % (label, len(arules - brules)),
+                "New permissions widen the blast radius of a compromise.",
+                "Review each new rule for least privilege.",
+            )
     if kind in ("RoleBinding", "ClusterRoleBinding"):
         brole = get(before, "roleRef", "name")
         arole = get(after, "roleRef", "name")
         if arole == "cluster-admin" and brole != "cluster-admin":
-            F.add("rbac-cluster-admin-binding", "critical", label,
-                  "%s roleRef: %s -> cluster-admin" % (label, brole),
-                  "Binding cluster-admin hands over the whole cluster.",
-                  "Bind a scoped Role instead; cluster-admin is break-glass only.")
+            F.add(
+                "rbac-cluster-admin-binding",
+                "critical",
+                label,
+                "%s roleRef: %s -> cluster-admin" % (label, brole),
+                "Binding cluster-admin hands over the whole cluster.",
+                "Bind a scoped Role instead; cluster-admin is break-glass only.",
+            )
         bsubj = {_fmt(s) for s in before.get("subjects") or []}
         asubj = {_fmt(s) for s in after.get("subjects") or []}
         if asubj - bsubj:
-            F.add("rbac-subjects-added",
-                  "high" if arole == "cluster-admin" else "medium", label,
-                  "%s subjects added: %s" % (label, sorted(asubj - bsubj)),
-                  "New subjects inherit this binding's permissions.",
-                  "Confirm each new subject should hold these permissions.")
+            F.add(
+                "rbac-subjects-added",
+                "high" if arole == "cluster-admin" else "medium",
+                label,
+                "%s subjects added: %s" % (label, sorted(asubj - bsubj)),
+                "New subjects inherit this binding's permissions.",
+                "Confirm each new subject should hold these permissions.",
+            )
 
 
 def _netpol_allow_all(res, direction):
@@ -1182,25 +1840,37 @@ def _check_networkpolicy(F, before, after, label):
     if before.get("kind") != "NetworkPolicy":
         return
     for direction in ("ingress", "egress"):
-        if _netpol_allow_all(after, direction) and \
-                not _netpol_allow_all(before, direction):
-            F.add("networkpolicy-allow-all", "high", label,
-                  "%s spec.%s now allows all peers" % (label, direction),
-                  "An allow-all rule quietly cancels the policy's protection.",
-                  "Scope peers to the namespaces/pods that need access.")
+        if _netpol_allow_all(after, direction) and not _netpol_allow_all(
+            before, direction
+        ):
+            F.add(
+                "networkpolicy-allow-all",
+                "high",
+                label,
+                "%s spec.%s now allows all peers" % (label, direction),
+                "An allow-all rule quietly cancels the policy's protection.",
+                "Scope peers to the namespaces/pods that need access.",
+            )
     btypes = set(get(before, "spec", "policyTypes", default=[]) or [])
     atypes = set(get(after, "spec", "policyTypes", default=[]) or [])
     if btypes - atypes:
-        F.add("networkpolicy-types-removed", "medium", label,
-              "%s policyTypes removed: %s" % (label, sorted(btypes - atypes)),
-              "Dropping a policyType stops enforcing that direction entirely.",
-              "Keep both directions enforced unless deliberately opening one.")
+        F.add(
+            "networkpolicy-types-removed",
+            "medium",
+            label,
+            "%s policyTypes removed: %s" % (label, sorted(btypes - atypes)),
+            "Dropping a policyType stops enforcing that direction entirely.",
+            "Keep both directions enforced unless deliberately opening one.",
+        )
 
 
 _CRON_ALIASES = {
-    "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *",
-    "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0",
-    "@daily": "0 0 * * *", "@midnight": "0 0 * * *",
+    "@yearly": "0 0 1 1 *",
+    "@annually": "0 0 1 1 *",
+    "@monthly": "0 0 1 * *",
+    "@weekly": "0 0 * * 0",
+    "@daily": "0 0 * * *",
+    "@midnight": "0 0 * * *",
     "@hourly": "0 * * * *",
 }
 _CRON_RANGES = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 6))
@@ -1253,8 +1923,10 @@ def _cron_runs_per_day(schedule):
     fields = schedule.split()
     if len(fields) != 5:
         return None
-    counts = [_cron_field_count(f, lo, hi)
-              for f, (lo, hi) in zip(fields, _CRON_RANGES)]
+    counts = [
+        _cron_field_count(f, lo, hi)
+        for f, (lo, hi) in zip(fields, _CRON_RANGES, strict=True)
+    ]
     if any(c is None or c == 0 for c in counts):
         return None
     minute, hour, dom, month, dow = counts
@@ -1277,13 +1949,17 @@ def _check_cronjob(F, before, after, label):
     b_suspend = get(before, "spec", "suspend", default=False)
     a_suspend = get(after, "spec", "suspend", default=False)
     if a_suspend is True and b_suspend is not True:
-        F.add("cronjob-suspended", "high", label,
-              "%s spec.suspend: %s -> true" % (label, b_suspend),
-              "A suspended CronJob silently stops running; for a billing, "
-              "cleanup, or report job nobody notices until the missing "
-              "output is noticed.",
-              "Confirm the pause is intended and time-boxed, and alert on "
-              "the job's expected output while it is suspended.")
+        F.add(
+            "cronjob-suspended",
+            "high",
+            label,
+            "%s spec.suspend: %s -> true" % (label, b_suspend),
+            "A suspended CronJob silently stops running; for a billing, "
+            "cleanup, or report job nobody notices until the missing "
+            "output is noticed.",
+            "Confirm the pause is intended and time-boxed, and alert on "
+            "the job's expected output while it is suspended.",
+        )
     b_sched = get(before, "spec", "schedule")
     a_sched = get(after, "spec", "schedule")
     if b_sched != a_sched and a_sched is not None:
@@ -1291,39 +1967,61 @@ def _check_cronjob(F, before, after, label):
         a_rate = _cron_runs_per_day(a_sched)
         ev = "%s spec.schedule: %r -> %r" % (label, b_sched, a_sched)
         if b_rate and a_rate and a_rate >= 4 * b_rate:
-            F.add("cronjob-schedule-frequency", "high", label, ev,
-                  "Schedule runs about %.0fx as often (est. %.2g -> %.2g "
-                  "runs/day) against whatever the job touches: downstream "
-                  "load, cost, and duplicate-work risk scale with it."
-                  % (a_rate / b_rate, b_rate, a_rate),
-                  "Confirm the downstream can absorb the new run rate, or "
-                  "step the frequency up in stages.")
+            F.add(
+                "cronjob-schedule-frequency",
+                "high",
+                label,
+                ev,
+                "Schedule runs about %.0fx as often (est. %.2g -> %.2g "
+                "runs/day) against whatever the job touches: downstream "
+                "load, cost, and duplicate-work risk scale with it."
+                % (a_rate / b_rate, b_rate, a_rate),
+                "Confirm the downstream can absorb the new run rate, or "
+                "step the frequency up in stages.",
+            )
         else:
             detail = ""
             if b_rate and a_rate:
                 detail = " (est. %.2g -> %.2g runs/day)" % (b_rate, a_rate)
-            F.add("cronjob-schedule-changed", "medium", label, ev,
-                  "Schedule change moves when (and how often) the job runs"
-                  + detail + "; a slower cadence can starve whatever "
-                  "consumes its output, and a shifted one can collide "
-                  "with other batch windows.",
-                  "Check consumers' freshness expectations and neighbouring "
-                  "batch windows at the new schedule.")
+            F.add(
+                "cronjob-schedule-changed",
+                "medium",
+                label,
+                ev,
+                "Schedule change moves when (and how often) the job runs"
+                + detail
+                + "; a slower cadence can starve whatever "
+                "consumes its output, and a shifted one can collide "
+                "with other batch windows.",
+                "Check consumers' freshness expectations and neighbouring "
+                "batch windows at the new schedule.",
+            )
     # Absent concurrencyPolicy defaults to Allow.
     b_conc = get(before, "spec", "concurrencyPolicy", default="Allow")
     a_conc = get(after, "spec", "concurrencyPolicy", default="Allow")
     if a_conc == "Allow" and b_conc in ("Forbid", "Replace"):
-        F.add("cronjob-concurrency-allow", "medium", label,
-              "%s spec.concurrencyPolicy: %s -> Allow" % (label, b_conc),
-              "Overlapping runs of a job written assuming it never overlaps "
-              "itself: double-processing, lock contention, or partial "
-              "writes interleaving.",
-              "Confirm the job is idempotent and safe to run concurrently, "
-              "or keep Forbid/Replace.")
+        F.add(
+            "cronjob-concurrency-allow",
+            "medium",
+            label,
+            "%s spec.concurrencyPolicy: %s -> Allow" % (label, b_conc),
+            "Overlapping runs of a job written assuming it never overlaps "
+            "itself: double-processing, lock contention, or partial "
+            "writes interleaving.",
+            "Confirm the job is idempotent and safe to run concurrently, "
+            "or keep Forbid/Replace.",
+        )
 
 
-_FLOATING_REVISIONS = {"HEAD", "main", "master", "develop", "trunk",
-                       "latest", "default"}
+_FLOATING_REVISIONS = {
+    "HEAD",
+    "main",
+    "master",
+    "develop",
+    "trunk",
+    "latest",
+    "default",
+}
 
 
 def _is_pinned_revision(rev):
@@ -1359,66 +2057,92 @@ def _check_argocd_application(F, before, after, label):
     b_auto = b_auto if isinstance(b_auto, dict) else None
     a_auto = a_auto if isinstance(a_auto, dict) else None
     if a_auto is not None and b_auto is None:
-        F.add("argocd-automated-sync-enabled", "medium", label,
-              "%s spec.syncPolicy.automated added" % label,
-              "A human-approved deploy becomes an automatic one: whatever "
-              "lands on the tracked revision syncs without a person "
-              "looking at it first.",
-              "Confirm the tracked revision is protected and the team "
-              "wants unattended syncs for this app.")
-    if (a_auto or {}).get("prune") is True and \
-            (b_auto or {}).get("prune") is not True:
-        F.add("argocd-prune-enabled", "critical", label,
-              "%s spec.syncPolicy.automated.prune -> true" % label,
-              "The next sync deletes resources Argo CD thinks are "
-              "orphaned; after a path or chart change that can be a "
-              "whole namespace's worth of 'orphans'.",
-              "Diff the app first and confirm the prune set is exactly "
-              "what you intend to delete; enable prune separately from "
-              "other changes.")
-    if (a_auto or {}).get("selfHeal") is True and \
-            (b_auto or {}).get("selfHeal") is not True:
-        F.add("argocd-selfheal-enabled", "medium", label,
-              "%s spec.syncPolicy.automated.selfHeal -> true" % label,
-              "Manual fixes made during an incident get reverted by the "
-              "controller while you are making them.",
-              "Make sure the on-call runbook says to disable auto-sync "
-              "before hand-editing this app's resources.")
+        F.add(
+            "argocd-automated-sync-enabled",
+            "medium",
+            label,
+            "%s spec.syncPolicy.automated added" % label,
+            "A human-approved deploy becomes an automatic one: whatever "
+            "lands on the tracked revision syncs without a person "
+            "looking at it first.",
+            "Confirm the tracked revision is protected and the team "
+            "wants unattended syncs for this app.",
+        )
+    if (a_auto or {}).get("prune") is True and (b_auto or {}).get("prune") is not True:
+        F.add(
+            "argocd-prune-enabled",
+            "critical",
+            label,
+            "%s spec.syncPolicy.automated.prune -> true" % label,
+            "The next sync deletes resources Argo CD thinks are "
+            "orphaned; after a path or chart change that can be a "
+            "whole namespace's worth of 'orphans'.",
+            "Diff the app first and confirm the prune set is exactly "
+            "what you intend to delete; enable prune separately from "
+            "other changes.",
+        )
+    if (a_auto or {}).get("selfHeal") is True and (b_auto or {}).get(
+        "selfHeal"
+    ) is not True:
+        F.add(
+            "argocd-selfheal-enabled",
+            "medium",
+            label,
+            "%s spec.syncPolicy.automated.selfHeal -> true" % label,
+            "Manual fixes made during an incident get reverted by the "
+            "controller while you are making them.",
+            "Make sure the on-call runbook says to disable auto-sync "
+            "before hand-editing this app's resources.",
+        )
     for field in ("server", "namespace", "name"):
         b_dest = get(before, "spec", "destination", field)
         a_dest = get(after, "spec", "destination", field)
         if b_dest is not None and a_dest is not None and b_dest != a_dest:
-            F.add("argocd-destination-change", "critical", label,
-                  "%s spec.destination.%s: %s -> %s"
-                  % (label, field, b_dest, a_dest),
-                  "Pointing an app at a different cluster or namespace is "
-                  "a migration wearing an edit's clothes: the old copy "
-                  "keeps running (or gets pruned) and the new one starts "
-                  "from whatever state it finds.",
-                  "Treat as a migration: plan data, traffic, and cleanup "
-                  "of the old destination explicitly.")
+            F.add(
+                "argocd-destination-change",
+                "critical",
+                label,
+                "%s spec.destination.%s: %s -> %s" % (label, field, b_dest, a_dest),
+                "Pointing an app at a different cluster or namespace is "
+                "a migration wearing an edit's clothes: the old copy "
+                "keeps running (or gets pruned) and the new one starts "
+                "from whatever state it finds.",
+                "Treat as a migration: plan data, traffic, and cleanup "
+                "of the old destination explicitly.",
+            )
     b_sources, a_sources = _argo_sources(before), _argo_sources(after)
-    for b_src, a_src in zip(b_sources, a_sources):
+    for b_src, a_src in zip(b_sources, a_sources, strict=False):
         b_rev, a_rev = b_src.get("targetRevision"), a_src.get("targetRevision")
-        if b_rev != a_rev and _is_pinned_revision(b_rev) and \
-                not _is_pinned_revision(a_rev):
-            F.add("argocd-target-revision-unpinned", "high", label,
-                  "%s targetRevision: %s -> %s" % (label, b_rev, a_rev),
-                  "Deploys stop being a named, reviewed version and become "
-                  "'whatever landed most recently' on a moving ref; "
-                  "rollback can no longer name what was running.",
-                  "Pin to a tag or SHA and bump it deliberately, or "
-                  "document why this app tracks a branch.")
+        if (
+            b_rev != a_rev
+            and _is_pinned_revision(b_rev)
+            and not _is_pinned_revision(a_rev)
+        ):
+            F.add(
+                "argocd-target-revision-unpinned",
+                "high",
+                label,
+                "%s targetRevision: %s -> %s" % (label, b_rev, a_rev),
+                "Deploys stop being a named, reviewed version and become "
+                "'whatever landed most recently' on a moving ref; "
+                "rollback can no longer name what was running.",
+                "Pin to a tag or SHA and bump it deliberately, or "
+                "document why this app tracks a branch.",
+            )
         for field in ("repoURL", "path"):
             b_val, a_val = b_src.get(field), a_src.get(field)
             if b_val is not None and a_val is not None and b_val != a_val:
-                F.add("argocd-source-change", "high", label,
-                      "%s source.%s: %s -> %s" % (label, field, b_val, a_val),
-                      "A new source repo/path means a different set of "
-                      "manifests; combined with prune, everything from the "
-                      "old source becomes a deletion candidate.",
-                      "Diff the rendered manifests from old and new source "
-                      "before syncing.")
+                F.add(
+                    "argocd-source-change",
+                    "high",
+                    label,
+                    "%s source.%s: %s -> %s" % (label, field, b_val, a_val),
+                    "A new source repo/path means a different set of "
+                    "manifests; combined with prune, everything from the "
+                    "old source becomes a deletion candidate.",
+                    "Diff the rendered manifests from old and new source "
+                    "before syncing.",
+                )
 
 
 def _job_spec(res):
@@ -1426,8 +2150,10 @@ def _job_spec(res):
     if res.get("kind") == "Job":
         return res.get("spec") or {}, "spec"
     if res.get("kind") == "CronJob":
-        return (get(res, "spec", "jobTemplate", "spec", default={}) or {},
-                "spec.jobTemplate.spec")
+        return (
+            get(res, "spec", "jobTemplate", "spec", default={}) or {},
+            "spec.jobTemplate.spec",
+        )
     return None, None
 
 
@@ -1445,59 +2171,87 @@ def _check_job(F, before, after, label):
     b_par = _int_field(bspec, "parallelism", 1)
     a_par = _int_field(aspec, "parallelism", 1)
     if b_par and a_par and b_par >= 1 and a_par >= 4 * b_par:
-        F.add("job-parallelism-blowup", "medium", label,
-              "%s %s.parallelism: %d -> %d" % (label, path, b_par, a_par),
-              "The job suddenly runs %dx as many pods at once against "
-              "the same downstream: connection, rate-limit, and cost "
-              "ceilings sized for the old fan-out are the first thing "
-              "it hits." % (a_par // b_par),
-              "Confirm downstream headroom at the new fan-out, or step "
-              "parallelism up and watch downstream saturation.")
+        F.add(
+            "job-parallelism-blowup",
+            "medium",
+            label,
+            "%s %s.parallelism: %d -> %d" % (label, path, b_par, a_par),
+            "The job suddenly runs %dx as many pods at once against "
+            "the same downstream: connection, rate-limit, and cost "
+            "ceilings sized for the old fan-out are the first thing "
+            "it hits." % (a_par // b_par),
+            "Confirm downstream headroom at the new fan-out, or step "
+            "parallelism up and watch downstream saturation.",
+        )
     b_comp = _int_field(bspec, "completions")
     a_comp = _int_field(aspec, "completions")
     if b_comp and a_comp and b_comp >= 1 and a_comp >= 4 * b_comp:
-        F.add("job-completions-blowup", "medium", label,
-              "%s %s.completions: %d -> %d" % (label, path, b_comp, a_comp),
-              "Total work for the job grows %dx in one change; a "
-              "backfill scoped for the old count now reprocesses far "
-              "more than anyone reviewed." % (a_comp // b_comp),
-              "Confirm the larger scope is intended and the downstream "
-              "can absorb the full run, not just the first pods.")
+        F.add(
+            "job-completions-blowup",
+            "medium",
+            label,
+            "%s %s.completions: %d -> %d" % (label, path, b_comp, a_comp),
+            "Total work for the job grows %dx in one change; a "
+            "backfill scoped for the old count now reprocesses far "
+            "more than anyone reviewed." % (a_comp // b_comp),
+            "Confirm the larger scope is intended and the downstream "
+            "can absorb the full run, not just the first pods.",
+        )
     # backoffLimit defaults to 6 when unset, so removing an explicit
     # small limit silently raises it.
     b_back = _int_field(bspec, "backoffLimit", 6)
     a_back = _int_field(aspec, "backoffLimit", 6)
-    if b_back is not None and a_back is not None and b_back >= 0 and \
-            a_back >= max(3 * b_back, b_back + 3) and a_back > b_back:
+    if (
+        b_back is not None
+        and a_back is not None
+        and b_back >= 0
+        and a_back >= max(3 * b_back, b_back + 3)
+        and a_back > b_back
+    ):
         removed = "backoffLimit" in bspec and "backoffLimit" not in aspec
-        F.add("job-backoff-limit-blowup", "medium", label,
-              "%s %s.backoffLimit: %d -> %d%s"
-              % (label, path, b_back, a_back,
-                 " (field removed; defaults to 6)" if removed else ""),
-              "A failing job now retries far longer before giving up, "
-              "holding resources and re-hammering whatever it talks to "
-              "for the whole retry window.",
-              "Keep the retry budget deliberate: confirm the failure "
-              "mode is transient enough to justify the extra attempts.")
+        F.add(
+            "job-backoff-limit-blowup",
+            "medium",
+            label,
+            "%s %s.backoffLimit: %d -> %d%s"
+            % (
+                label,
+                path,
+                b_back,
+                a_back,
+                " (field removed; defaults to 6)" if removed else "",
+            ),
+            "A failing job now retries far longer before giving up, "
+            "holding resources and re-hammering whatever it talks to "
+            "for the whole retry window.",
+            "Keep the retry budget deliberate: confirm the failure "
+            "mode is transient enough to justify the extra attempts.",
+        )
     b_dead = _int_field(bspec, "activeDeadlineSeconds")
     a_dead = _int_field(aspec, "activeDeadlineSeconds")
     if b_dead is not None and "activeDeadlineSeconds" not in aspec:
-        F.add("job-active-deadline-removed", "medium", label,
-              "%s %s.activeDeadlineSeconds: %d -> removed"
-              % (label, path, b_dead),
-              "The kill switch for a hung job is gone: a stuck run now "
-              "hangs until a human notices, holding its slot (and, "
-              "under Forbid, blocking every later run).",
-              "Keep a deadline, or name what else bounds a hung run "
-              "and who gets paged when it trips.")
+        F.add(
+            "job-active-deadline-removed",
+            "medium",
+            label,
+            "%s %s.activeDeadlineSeconds: %d -> removed" % (label, path, b_dead),
+            "The kill switch for a hung job is gone: a stuck run now "
+            "hangs until a human notices, holding its slot (and, "
+            "under Forbid, blocking every later run).",
+            "Keep a deadline, or name what else bounds a hung run "
+            "and who gets paged when it trips.",
+        )
     elif b_dead and a_dead and b_dead >= 1 and a_dead >= 4 * b_dead:
-        F.add("job-active-deadline-blowup", "medium", label,
-              "%s %s.activeDeadlineSeconds: %d -> %d"
-              % (label, path, b_dead, a_dead),
-              "A hung or runaway job is allowed to run %dx longer "
-              "before the deadline kills it." % (a_dead // b_dead),
-              "Confirm the longer bound is for genuinely longer work, "
-              "not to stop deadline kills from surfacing a hang.")
+        F.add(
+            "job-active-deadline-blowup",
+            "medium",
+            label,
+            "%s %s.activeDeadlineSeconds: %d -> %d" % (label, path, b_dead, a_dead),
+            "A hung or runaway job is allowed to run %dx longer "
+            "before the deadline kills it." % (a_dead // b_dead),
+            "Confirm the longer bound is for genuinely longer work, "
+            "not to stop deadline kills from surfacing a hang.",
+        )
 
 
 def _check_service_account(F, before, after, label):
@@ -1507,17 +2261,20 @@ def _check_service_account(F, before, after, label):
         b_auto = before.get("automountServiceAccountToken")
         a_auto = after.get("automountServiceAccountToken")
         if b_auto is False and a_auto is not False:
-            F.add("automount-token-enabled", "medium", label,
-                  "%s automountServiceAccountToken: false -> %s"
-                  % (label, "true" if a_auto is True
-                     else "removed (defaults to true)"),
-                  "Every pod using this account now carries a mounted "
-                  "API token; a compromised container inherits whatever "
-                  "the account can do, whether the workload needs the "
-                  "API or not.",
-                  "Keep automount off unless the workload calls the "
-                  "Kubernetes API; if it does, scope the account's RBAC "
-                  "to exactly those calls.")
+            F.add(
+                "automount-token-enabled",
+                "medium",
+                label,
+                "%s automountServiceAccountToken: false -> %s"
+                % (label, "true" if a_auto is True else "removed (defaults to true)"),
+                "Every pod using this account now carries a mounted "
+                "API token; a compromised container inherits whatever "
+                "the account can do, whether the workload needs the "
+                "API or not.",
+                "Keep automount off unless the workload calls the "
+                "Kubernetes API; if it does, scope the account's RBAC "
+                "to exactly those calls.",
+            )
         return
     # Pod spec wins over the ServiceAccount setting. Removing an
     # explicit false falls back to the account's setting (true unless
@@ -1528,15 +2285,24 @@ def _check_service_account(F, before, after, label):
     b_auto = bps.get("automountServiceAccountToken")
     a_auto = aps.get("automountServiceAccountToken")
     if b_auto is False and a_auto is not False:
-        F.add("automount-token-enabled", "medium", label,
-              "%s automountServiceAccountToken: false -> %s"
-              % (label, "true" if a_auto is True
-                 else "removed (inherits ServiceAccount setting)"),
-              "Pods now carry a mounted API token unless the "
-              "ServiceAccount disables it; a compromised container "
-              "inherits the account's permissions.",
-              "Keep automountServiceAccountToken: false unless the "
-              "workload calls the Kubernetes API.")
+        F.add(
+            "automount-token-enabled",
+            "medium",
+            label,
+            "%s automountServiceAccountToken: false -> %s"
+            % (
+                label,
+                "true"
+                if a_auto is True
+                else "removed (inherits ServiceAccount setting)",
+            ),
+            "Pods now carry a mounted API token unless the "
+            "ServiceAccount disables it; a compromised container "
+            "inherits the account's permissions.",
+            "Keep automountServiceAccountToken: false unless the "
+            "workload calls the Kubernetes API.",
+        )
+
 
 def _flatten(obj, prefix="", out=None):
     out = {} if out is None else out
@@ -1556,24 +2322,109 @@ def _check_resource_quota(F, before, after, label):
     if not isinstance(bhard, dict) or not isinstance(ahard, dict):
         return
     for key in sorted(set(bhard) - set(ahard)):
-        F.add("resourcequota-hard-removed", "high", label,
-              "%s spec.hard.%s: %s -> removed" % (label, key, bhard[key]),
-              "The namespace is now unbounded for %s: one runaway "
-              "workload can consume the cluster before anything stops "
-              "it, and neighbours pay for it." % key,
-              "Keep a hard bound on %s; raise it deliberately instead "
-              "of deleting it." % key)
+        F.add(
+            "resourcequota-hard-removed",
+            "high",
+            label,
+            "%s spec.hard.%s: %s -> removed" % (label, key, bhard[key]),
+            "The namespace is now unbounded for %s: one runaway "
+            "workload can consume the cluster before anything stops "
+            "it, and neighbours pay for it." % key,
+            "Keep a hard bound on %s; raise it deliberately instead "
+            "of deleting it." % key,
+        )
     for key in sorted(set(bhard) & set(ahard)):
         bv, av = _quantity(bhard[key]), _quantity(ahard[key])
         if bv and av and bv > 0 and av >= 4 * bv:
-            F.add("resourcequota-hard-blowup", "medium", label,
-                  "%s spec.hard.%s: %s -> %s (%.1fx)"
-                  % (label, key, bhard[key], ahard[key], av / bv),
-                  "The namespace ceiling for %s jumps at least 4x in "
-                  "one change: cost and downstream load envelopes sized "
-                  "for the old bound no longer hold." % key,
-                  "Confirm cluster capacity and budget at the new "
-                  "ceiling, or raise it in steps.")
+            F.add(
+                "resourcequota-hard-blowup",
+                "medium",
+                label,
+                "%s spec.hard.%s: %s -> %s (%.1fx)"
+                % (label, key, bhard[key], ahard[key], av / bv),
+                "The namespace ceiling for %s jumps at least 4x in "
+                "one change: cost and downstream load envelopes sized "
+                "for the old bound no longer hold." % key,
+                "Confirm cluster capacity and budget at the new "
+                "ceiling, or raise it in steps.",
+            )
+
+
+def _check_limit_range(F, before, after, label):
+    if before.get("kind") != "LimitRange":
+        return
+
+    def entries(doc):
+        out = {}
+        for entry in get(doc, "spec", "limits", default=[]) or []:
+            if isinstance(entry, dict) and entry.get("type"):
+                out[entry["type"]] = entry
+        return out
+
+    bent, aent = entries(before), entries(after)
+    for etype in sorted(set(bent) - set(aent)):
+        F.add(
+            "limitrange-entry-removed",
+            "high",
+            label,
+            "%s spec.limits entry type=%s removed" % (label, etype),
+            "New %s objects in the namespace get no default requests/"
+            "limits and no ceiling: one container can claim a whole "
+            "node, and quota accounting loses its assumptions." % etype,
+            "Keep the %s entry; tune its values instead of deleting "
+            "the guardrail." % etype,
+        )
+    for etype in sorted(set(bent) & set(aent)):
+        bentry, aentry = bent[etype], aent[etype]
+        bmax = bentry.get("max") or {}
+        amax = aentry.get("max") or {}
+        if isinstance(bmax, dict) and isinstance(amax, dict):
+            for key in sorted(set(bmax) - set(amax)):
+                F.add(
+                    "limitrange-max-removed",
+                    "high",
+                    label,
+                    "%s spec.limits[type=%s].max.%s: %s -> removed"
+                    % (label, etype, key, bmax[key]),
+                    "The per-%s ceiling for %s disappears: a single "
+                    "object can now request far more than the namespace "
+                    "was sized for." % (etype, key),
+                    "Keep a max ceiling on %s; raise it deliberately "
+                    "instead of deleting it." % key,
+                )
+            for key in sorted(set(bmax) & set(amax)):
+                bv, av = _quantity(bmax[key]), _quantity(amax[key])
+                if bv and av and bv > 0 and av >= 4 * bv:
+                    F.add(
+                        "limitrange-max-blowup",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].max.%s: %s -> %s (%.1fx)"
+                        % (label, etype, key, bmax[key], amax[key], av / bv),
+                        "The per-%s ceiling for %s jumps at least 4x in "
+                        "one change: node capacity and quota envelopes "
+                        "sized for the old ceiling no longer hold." % (etype, key),
+                        "Confirm node capacity at the new ceiling, or "
+                        "raise it in steps.",
+                    )
+        for field in ("default", "defaultRequest"):
+            bfield = bentry.get(field) or {}
+            afield = aentry.get(field) or {}
+            if not isinstance(bfield, dict) or not isinstance(afield, dict):
+                continue
+            for key in sorted(set(bfield) - set(afield)):
+                F.add(
+                    "limitrange-default-removed",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].%s.%s: %s -> removed"
+                    % (label, etype, field, key, bfield[key]),
+                    "Containers that omit %s silently lose their "
+                    "default: scheduling, quota, and eviction math "
+                    "change for every pod that relied on it." % key,
+                    "Keep the %s default, or set explicit resources on "
+                    "every workload that relied on it first." % field,
+                )
 
 
 def _check_app_config(F, before, after, label):
@@ -1584,193 +2435,318 @@ def _check_app_config(F, before, after, label):
     for key in sorted(set(b) & set(a)):
         leaf = key.rsplit(".", 1)[-1].lower()
         bv, av = b[key], a[key]
-        if "retr" in leaf and isinstance(bv, (int, float)) \
-                and isinstance(av, (int, float)) and av >= 3 and av > bv:
+        if (
+            "retr" in leaf
+            and isinstance(bv, (int, float))
+            and isinstance(av, (int, float))
+            and av >= 3
+            and av > bv
+        ):
             sev = "high" if av >= 2 * bv or av >= 5 else "medium"
-            F.add("retry-amplification", sev, label,
-                  "%s %s: %s -> %s retries" % (label, key, bv, av),
-                  "More retries against a struggling dependency multiply "
-                  "its load exactly when it can least afford it (retry storm).",
-                  "Cap retries, keep exponential backoff with jitter, and "
-                  "budget retries as a fraction of requests.")
-        if "timeout" in leaf and isinstance(bv, (int, float)) \
-                and isinstance(av, (int, float)) and bv > 0 and av >= 3 * bv:
-            F.add("timeout-blowup", "high" if av >= 10 * bv else "medium",
-                  label, "%s %s: %s -> %s" % (label, key, bv, av),
-                  "A much longer timeout holds threads/connections hostage "
-                  "and delays failure detection and failover.",
-                  "Keep timeouts inside the caller's deadline budget.")
+            F.add(
+                "retry-amplification",
+                sev,
+                label,
+                "%s %s: %s -> %s retries" % (label, key, bv, av),
+                "More retries against a struggling dependency multiply "
+                "its load exactly when it can least afford it (retry storm).",
+                "Cap retries, keep exponential backoff with jitter, and "
+                "budget retries as a fraction of requests.",
+            )
+        if (
+            "timeout" in leaf
+            and isinstance(bv, (int, float))
+            and isinstance(av, (int, float))
+            and bv > 0
+            and av >= 3 * bv
+        ):
+            F.add(
+                "timeout-blowup",
+                "high" if av >= 10 * bv else "medium",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "A much longer timeout holds threads/connections hostage "
+                "and delays failure detection and failover.",
+                "Keep timeouts inside the caller's deadline budget.",
+            )
         if "circuit_breaker" in leaf and bv is True and av is False:
-            F.add("circuit-breaker-disabled", "high", label,
-                  "%s %s: true -> false" % (label, key),
-                  "Disabling the breaker removes the mechanism that stops "
-                  "hammering a failing dependency.",
-                  "Keep the breaker on; tune its thresholds instead.")
-        if "backoff" in leaf and isinstance(bv, str) and isinstance(av, str) \
-                and "exponential" in bv and "exponential" not in av:
-            F.add("retry-backoff-removed", "high", label,
-                  "%s %s: %s -> %s" % (label, key, bv, av),
-                  "Retries without exponential backoff synchronise into "
-                  "thundering herds.",
-                  "Restore exponential backoff with jitter.")
-        numeric = isinstance(bv, (int, float)) and not isinstance(bv, bool) \
-            and isinstance(av, (int, float)) and not isinstance(av, bool)
+            F.add(
+                "circuit-breaker-disabled",
+                "high",
+                label,
+                "%s %s: true -> false" % (label, key),
+                "Disabling the breaker removes the mechanism that stops "
+                "hammering a failing dependency.",
+                "Keep the breaker on; tune its thresholds instead.",
+            )
+        if (
+            "backoff" in leaf
+            and isinstance(bv, str)
+            and isinstance(av, str)
+            and "exponential" in bv
+            and "exponential" not in av
+        ):
+            F.add(
+                "retry-backoff-removed",
+                "high",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "Retries without exponential backoff synchronise into "
+                "thundering herds.",
+                "Restore exponential backoff with jitter.",
+            )
+        numeric = (
+            isinstance(bv, (int, float))
+            and not isinstance(bv, bool)
+            and isinstance(av, (int, float))
+            and not isinstance(av, bool)
+        )
         if numeric and bv > 0 and ("pool" in leaf or "max_connections" in leaf):
             if av >= 3 * bv:
-                F.add("connection-pool-blowup",
-                      "high" if av >= 5 * bv else "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "A much larger pool per replica multiplies total "
-                      "connections against the downstream (replicas x pool "
-                      "is the real number); databases fail by connection "
-                      "exhaustion long before CPU.",
-                      "Size replicas x pool against the downstream's "
-                      "connection budget before raising either.")
+                F.add(
+                    "connection-pool-blowup",
+                    "high" if av >= 5 * bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "A much larger pool per replica multiplies total "
+                    "connections against the downstream (replicas x pool "
+                    "is the real number); databases fail by connection "
+                    "exhaustion long before CPU.",
+                    "Size replicas x pool against the downstream's "
+                    "connection budget before raising either.",
+                )
             elif 0 < av * 3 <= bv:
-                F.add("connection-pool-starvation", "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Cutting the pool to a third or less queues requests "
-                      "inside the process, where the queueing is invisible "
-                      "to load-balancer and HPA signals.",
-                      "Confirm peak concurrency fits the smaller pool, or "
-                      "shed load explicitly instead.")
-        if numeric and bv > 0 and any(t in leaf for t in
-                                      ("queue", "backlog")):
+                F.add(
+                    "connection-pool-starvation",
+                    "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Cutting the pool to a third or less queues requests "
+                    "inside the process, where the queueing is invisible "
+                    "to load-balancer and HPA signals.",
+                    "Confirm peak concurrency fits the smaller pool, or "
+                    "shed load explicitly instead.",
+                )
+        if numeric and bv > 0 and any(t in leaf for t in ("queue", "backlog")):
             if av >= 3 * bv:
-                F.add("queue-depth-blowup",
-                      "high" if av >= 10 * bv else "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "A much deeper queue converts overload from fast, "
-                      "visible rejection into silent latency and memory "
-                      "growth; queued work is often stale by the time it "
-                      "runs, and retries pile onto it.",
-                      "Keep queues shallow and shed or reject early; "
-                      "alert on queue age, not just depth.")
+                F.add(
+                    "queue-depth-blowup",
+                    "high" if av >= 10 * bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "A much deeper queue converts overload from fast, "
+                    "visible rejection into silent latency and memory "
+                    "growth; queued work is often stale by the time it "
+                    "runs, and retries pile onto it.",
+                    "Keep queues shallow and shed or reject early; "
+                    "alert on queue age, not just depth.",
+                )
             elif av * 4 <= bv:
-                F.add("queue-capacity-cut", "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Cutting queue capacity to a quarter or less sheds "
-                      "work that previously waited; producers that assumed "
-                      "buffering now see errors at peak.",
-                      "Check producers handle rejection, or stage the cut.")
-        if numeric and bv > 0 and any(t in leaf for t in
-                                      ("concurrency", "max_workers",
-                                       "worker_threads", "max_in_flight",
-                                       "max_inflight")):
+                F.add(
+                    "queue-capacity-cut",
+                    "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Cutting queue capacity to a quarter or less sheds "
+                    "work that previously waited; producers that assumed "
+                    "buffering now see errors at peak.",
+                    "Check producers handle rejection, or stage the cut.",
+                )
+        if (
+            numeric
+            and bv > 0
+            and any(
+                t in leaf
+                for t in (
+                    "concurrency",
+                    "max_workers",
+                    "worker_threads",
+                    "max_in_flight",
+                    "max_inflight",
+                )
+            )
+        ):
             if av >= 3 * bv:
-                F.add("concurrency-blowup",
-                      "high" if av >= 5 * bv else "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Tripling in-flight concurrency triples instantaneous "
-                      "load on every downstream and removes the backpressure "
-                      "that was protecting them.",
-                      "Raise concurrency in steps while watching downstream "
-                      "saturation, not just local throughput.")
+                F.add(
+                    "concurrency-blowup",
+                    "high" if av >= 5 * bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Tripling in-flight concurrency triples instantaneous "
+                    "load on every downstream and removes the backpressure "
+                    "that was protecting them.",
+                    "Raise concurrency in steps while watching downstream "
+                    "saturation, not just local throughput.",
+                )
             elif 0 < av * 3 <= bv:
-                F.add("concurrency-cut", "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Cutting concurrency to a third or less caps "
-                      "throughput regardless of replica count and can "
-                      "starve latency-sensitive paths sharing the pool.",
-                      "Verify peak demand fits, or split pools by priority.")
+                F.add(
+                    "concurrency-cut",
+                    "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Cutting concurrency to a third or less caps "
+                    "throughput regardless of replica count and can "
+                    "starve latency-sensitive paths sharing the pool.",
+                    "Verify peak demand fits, or split pools by priority.",
+                )
         if numeric and "rate_limit" in leaf and bv > 0:
             if av == 0:
-                F.add("rate-limit-removed", "high", label,
-                      "%s %s: %s -> 0 (unlimited)" % (label, key, bv),
-                      "Zero usually means no limit: the protection against "
-                      "a retrying or abusive caller disappears entirely.",
-                      "Keep a finite limit; raise it deliberately instead.")
+                F.add(
+                    "rate-limit-removed",
+                    "high",
+                    label,
+                    "%s %s: %s -> 0 (unlimited)" % (label, key, bv),
+                    "Zero usually means no limit: the protection against "
+                    "a retrying or abusive caller disappears entirely.",
+                    "Keep a finite limit; raise it deliberately instead.",
+                )
             elif av >= 3 * bv:
-                F.add("rate-limit-blowup", "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Tripling an admitted rate triples worst-case load "
-                      "the downstream must absorb from this caller.",
-                      "Confirm the downstream budget covers the new rate "
-                      "times replica count.")
+                F.add(
+                    "rate-limit-blowup",
+                    "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Tripling an admitted rate triples worst-case load "
+                    "the downstream must absorb from this caller.",
+                    "Confirm the downstream budget covers the new rate "
+                    "times replica count.",
+                )
         key_l = key.lower()
-        if numeric and bv > 0 and "ttl" in leaf and \
-                ("cache" in key_l
-                 or leaf in ("ttl", "ttl_seconds", "ttl_ms",
-                             "cache_ttl", "cache_ttl_seconds")):
+        if (
+            numeric
+            and bv > 0
+            and "ttl" in leaf
+            and (
+                "cache" in key_l
+                or leaf
+                in ("ttl", "ttl_seconds", "ttl_ms", "cache_ttl", "cache_ttl_seconds")
+            )
+        ):
             if av == 0 or av * 4 <= bv:
-                F.add("cache-ttl-cut",
-                      "high" if av == 0 or av * 10 <= bv else "medium",
-                      label, "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Cutting cache TTL to a quarter or less (or zero) "
-                      "sends the traffic the cache was absorbing straight "
-                      "to the origin; expiries that were spread out can "
-                      "synchronise into a stampede.",
-                      "Stage the cut, add request coalescing / stale-"
-                      "while-revalidate, and watch origin load, not just "
-                      "hit rate.")
+                F.add(
+                    "cache-ttl-cut",
+                    "high" if av == 0 or av * 10 <= bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Cutting cache TTL to a quarter or less (or zero) "
+                    "sends the traffic the cache was absorbing straight "
+                    "to the origin; expiries that were spread out can "
+                    "synchronise into a stampede.",
+                    "Stage the cut, add request coalescing / stale-"
+                    "while-revalidate, and watch origin load, not just "
+                    "hit rate.",
+                )
             elif av >= 4 * bv:
-                F.add("cache-ttl-blowup",
-                      "high" if av >= 10 * bv else "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "A much longer cache TTL serves stale data for far "
-                      "longer; revocations, price/config changes, and "
-                      "bad writes stay visible until expiry, and rollback "
-                      "does not purge what is already cached.",
-                      "Confirm the staleness budget allows it and that "
-                      "there is a purge/invalidation path.")
-        if "cache" in key_l and leaf in ("enabled", "cache_enabled") \
-                and bv is True and av is False:
-            F.add("cache-disabled", "high", label,
-                  "%s %s: true -> false" % (label, key),
-                  "Disabling the cache moves its entire absorbed load "
-                  "onto the origin at once; origins sized for cache "
-                  "misses rarely survive cache-off traffic.",
-                  "Shed or rate-limit first, or disable for a small "
-                  "cohort while watching origin saturation.")
-        if numeric and bv > 0 and "batch" in leaf and any(
-                t in leaf for t in ("size", "count", "limit", "max")):
+                F.add(
+                    "cache-ttl-blowup",
+                    "high" if av >= 10 * bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "A much longer cache TTL serves stale data for far "
+                    "longer; revocations, price/config changes, and "
+                    "bad writes stay visible until expiry, and rollback "
+                    "does not purge what is already cached.",
+                    "Confirm the staleness budget allows it and that "
+                    "there is a purge/invalidation path.",
+                )
+        if (
+            "cache" in key_l
+            and leaf in ("enabled", "cache_enabled")
+            and bv is True
+            and av is False
+        ):
+            F.add(
+                "cache-disabled",
+                "high",
+                label,
+                "%s %s: true -> false" % (label, key),
+                "Disabling the cache moves its entire absorbed load "
+                "onto the origin at once; origins sized for cache "
+                "misses rarely survive cache-off traffic.",
+                "Shed or rate-limit first, or disable for a small "
+                "cohort while watching origin saturation.",
+            )
+        if (
+            numeric
+            and bv > 0
+            and "batch" in leaf
+            and any(t in leaf for t in ("size", "count", "limit", "max"))
+        ):
             if av >= 3 * bv:
-                F.add("batch-size-blowup",
-                      "high" if av >= 5 * bv else "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "A much larger batch multiplies memory per flush, "
-                      "payload size against the downstream, and the blast "
-                      "radius of one poison record failing the whole batch.",
-                      "Raise in steps; check memory headroom and the "
-                      "downstream's max payload / timeout at the new size.")
+                F.add(
+                    "batch-size-blowup",
+                    "high" if av >= 5 * bv else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "A much larger batch multiplies memory per flush, "
+                    "payload size against the downstream, and the blast "
+                    "radius of one poison record failing the whole batch.",
+                    "Raise in steps; check memory headroom and the "
+                    "downstream's max payload / timeout at the new size.",
+                )
             elif 0 < av * 3 <= bv:
-                F.add("batch-size-cut", "medium", label,
-                      "%s %s: %s -> %s" % (label, key, bv, av),
-                      "Cutting batch size to a third or less multiplies "
-                      "request/flush overhead and can cap throughput "
-                      "below the arrival rate, growing lag silently.",
-                      "Verify throughput at the smaller batch still "
-                      "exceeds peak arrival rate.")
-        if numeric and 0 <= bv <= 100 and 0 <= av <= 100 and (
+                F.add(
+                    "batch-size-cut",
+                    "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Cutting batch size to a third or less multiplies "
+                    "request/flush overhead and can cap throughput "
+                    "below the arrival rate, growing lag silently.",
+                    "Verify throughput at the smaller batch still "
+                    "exceeds peak arrival rate.",
+                )
+        if (
+            numeric
+            and 0 <= bv <= 100
+            and 0 <= av <= 100
+            and (
                 "rollout" in key_l
-                or ("flag" in key_l and ("percent" in leaf
-                                         or "percentage" in leaf))):
+                or ("flag" in key_l and ("percent" in leaf or "percentage" in leaf))
+            )
+        ):
             if av == 100 and bv <= 25:
-                F.add("flag-rollout-blowup", "high", label,
-                      "%s %s: %s%% -> 100%%" % (label, key, bv),
-                      "Jumping a rollout from a small cohort straight to "
-                      "100% skips every intermediate signal; the new path "
-                      "meets full traffic, full data variety, and full "
-                      "load for the first time simultaneously.",
-                      "Step through intermediate cohorts with a named "
-                      "metric and dwell time at each step.")
+                F.add(
+                    "flag-rollout-blowup",
+                    "high",
+                    label,
+                    "%s %s: %s%% -> 100%%" % (label, key, bv),
+                    "Jumping a rollout from a small cohort straight to "
+                    "100% skips every intermediate signal; the new path "
+                    "meets full traffic, full data variety, and full "
+                    "load for the first time simultaneously.",
+                    "Step through intermediate cohorts with a named "
+                    "metric and dwell time at each step.",
+                )
             elif av - bv >= 40 or (bv > 0 and av >= 5 * bv and av >= 50):
-                F.add("flag-rollout-blowup", "medium", label,
-                      "%s %s: %s%% -> %s%%" % (label, key, bv, av),
-                      "A large single-step rollout increase exposes far "
-                      "more traffic to the new path before the previous "
-                      "cohort's signal can be read.",
-                      "Increase in smaller steps and let each cohort's "
-                      "metrics settle before the next.")
-        if "feature" in key.lower() and isinstance(bv, bool) \
-                and isinstance(av, bool) and bv != av:
-            F.add("feature-flag-flip", "medium", label,
-                  "%s %s: %s -> %s" % (label, key, bv, av),
-                  "A flag flip is a launch, not a config tweak: it can "
-                  "enable an untested code path for all traffic at once, "
-                  "and flipping back may not undo data it wrote.",
-                  "Roll out to a small cohort first, name the metric "
-                  "that decides, and check the off path still works.")
+                F.add(
+                    "flag-rollout-blowup",
+                    "medium",
+                    label,
+                    "%s %s: %s%% -> %s%%" % (label, key, bv, av),
+                    "A large single-step rollout increase exposes far "
+                    "more traffic to the new path before the previous "
+                    "cohort's signal can be read.",
+                    "Increase in smaller steps and let each cohort's "
+                    "metrics settle before the next.",
+                )
+        if (
+            "feature" in key.lower()
+            and isinstance(bv, bool)
+            and isinstance(av, bool)
+            and bv != av
+        ):
+            F.add(
+                "feature-flag-flip",
+                "medium",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "A flag flip is a launch, not a config tweak: it can "
+                "enable an untested code path for all traffic at once, "
+                "and flipping back may not undo data it wrote.",
+                "Roll out to a small cohort first, name the metric "
+                "that decides, and check the off path still works.",
+            )
 
 
 def compare_pair(F, before, after):
@@ -1792,19 +2768,32 @@ def compare_pair(F, before, after):
     _check_job(F, before, after, label)
     _check_service_account(F, before, after, label)
     _check_resource_quota(F, before, after, label)
+    _check_limit_range(F, before, after, label)
     _check_argocd_application(F, before, after, label)
     _check_app_config(F, before, after, label)
 
 
 DELETE_SEVERITY = {
-    "Namespace": "critical", "PersistentVolumeClaim": "critical",
-    "PersistentVolume": "critical", "Deployment": "high",
-    "StatefulSet": "high", "DaemonSet": "high", "Service": "high",
-    "Ingress": "high", "ConfigMap": "high", "Secret": "high",
-    "PodDisruptionBudget": "high", "NetworkPolicy": "high",
-    "HorizontalPodAutoscaler": "medium", "Role": "medium",
-    "ClusterRole": "medium", "RoleBinding": "medium",
-    "ClusterRoleBinding": "medium", "CronJob": "high",
+    "Namespace": "critical",
+    "PersistentVolumeClaim": "critical",
+    "PersistentVolume": "critical",
+    "Deployment": "high",
+    "StatefulSet": "high",
+    "DaemonSet": "high",
+    "Service": "high",
+    "Ingress": "high",
+    "ConfigMap": "high",
+    "Secret": "high",
+    "PodDisruptionBudget": "high",
+    "NetworkPolicy": "high",
+    "HorizontalPodAutoscaler": "medium",
+    "Role": "medium",
+    "ClusterRole": "medium",
+    "RoleBinding": "medium",
+    "ClusterRoleBinding": "medium",
+    "CronJob": "high",
+    "ResourceQuota": "high",
+    "LimitRange": "high",
     "Application": "high",
 }
 DELETE_RULE = {
@@ -1845,12 +2834,16 @@ def analyse(before_list, after_list):
         else:
             used_a.add(match)
             a = only_a[match]
-            F.add("namespace-change", "critical", res_label(a),
-                  "%s -> %s (namespace %s -> %s)"
-                  % (res_label(b), res_label(a), res_id(b)[1], res_id(a)[1]),
-                  "Moving namespaces breaks DNS names, NetworkPolicies, "
-                  "RBAC, quotas and every hard-coded reference at once.",
-                  "Treat as a migration: dual-run, move traffic, then delete.")
+            F.add(
+                "namespace-change",
+                "critical",
+                res_label(a),
+                "%s -> %s (namespace %s -> %s)"
+                % (res_label(b), res_label(a), res_id(b)[1], res_id(a)[1]),
+                "Moving namespaces breaks DNS names, NetworkPolicies, "
+                "RBAC, quotas and every hard-coded reference at once.",
+                "Treat as a migration: dual-run, move traffic, then delete.",
+            )
             pairs.append((b, a))
             touched.append(a)
     still_a = [a for idx, a in enumerate(only_a) if idx not in used_a]
@@ -1859,33 +2852,54 @@ def analyse(before_list, after_list):
         compare_pair(F, b, a)
     for b in still_b:
         kind = b.get("kind")
-        F.add(DELETE_RULE.get(kind, "resource-deleted"),
-              DELETE_SEVERITY.get(kind, "medium"), res_label(b),
-              "%s deleted" % res_label(b),
-              "Deleting a %s removes its protection/function immediately; "
-              "dependents fail at their next restart or request." % kind,
-              "Confirm nothing references it; prefer deprecate-then-delete.")
+        F.add(
+            DELETE_RULE.get(kind, "resource-deleted"),
+            DELETE_SEVERITY.get(kind, "medium"),
+            res_label(b),
+            "%s deleted" % res_label(b),
+            "Deleting a %s removes its protection/function immediately; "
+            "dependents fail at their next restart or request." % kind,
+            "Confirm nothing references it; prefer deprecate-then-delete.",
+        )
         touched.append(b)
     for a in still_a:
         kind = a.get("kind")
-        sev = "medium" if kind in ("ClusterRoleBinding", "ClusterRole",
-                                   "NetworkPolicy", "Namespace") else "low"
-        F.add("resource-created", sev, res_label(a),
-              "%s created" % res_label(a),
-              "New %s." % kind,
-              "Review new resources for least privilege and ownership labels.")
-        if kind in ("RoleBinding", "ClusterRoleBinding") and \
-                get(a, "roleRef", "name") == "cluster-admin":
-            F.add("rbac-cluster-admin-binding", "critical", res_label(a),
-                  "%s binds cluster-admin" % res_label(a),
-                  "Binding cluster-admin hands over the whole cluster.",
-                  "Bind a scoped Role instead.")
+        sev = (
+            "medium"
+            if kind
+            in ("ClusterRoleBinding", "ClusterRole", "NetworkPolicy", "Namespace")
+            else "low"
+        )
+        F.add(
+            "resource-created",
+            sev,
+            res_label(a),
+            "%s created" % res_label(a),
+            "New %s." % kind,
+            "Review new resources for least privilege and ownership labels.",
+        )
+        if (
+            kind in ("RoleBinding", "ClusterRoleBinding")
+            and get(a, "roleRef", "name") == "cluster-admin"
+        ):
+            F.add(
+                "rbac-cluster-admin-binding",
+                "critical",
+                res_label(a),
+                "%s binds cluster-admin" % res_label(a),
+                "Binding cluster-admin hands over the whole cluster.",
+                "Bind a scoped Role instead.",
+            )
         if kind in ("Role", "ClusterRole") and _rbac_wildcards(a):
-            F.add("rbac-wildcard-added", "critical", res_label(a),
-                  "%s created with '*' in: %s"
-                  % (res_label(a), sorted(_rbac_wildcards(a))),
-                  "Wildcard RBAC is effectively admin over that scope.",
-                  "Grant the exact verbs/resources needed.")
+            F.add(
+                "rbac-wildcard-added",
+                "critical",
+                res_label(a),
+                "%s created with '*' in: %s"
+                % (res_label(a), sorted(_rbac_wildcards(a))),
+                "Wildcard RBAC is effectively admin over that scope.",
+                "Grant the exact verbs/resources needed.",
+            )
         touched.append(a)
 
     # Cross-resource: a Service whose selector matches no workload pods
@@ -1900,15 +2914,20 @@ def analyse(before_list, after_list):
             continue
         svc_ns = res_id(svc)[1]
         matched = any(
-            res_id(w)[1] == svc_ns and
-            all(pod_labels(w).get(k) == v for k, v in sel.items())
-            for w in workloads)
+            res_id(w)[1] == svc_ns
+            and all(pod_labels(w).get(k) == v for k, v in sel.items())
+            for w in workloads
+        )
         if workloads and not matched:
-            F.add("service-selector-no-endpoints", "critical", res_label(svc),
-                  "%s spec.selector %s matches no workload pod labels in "
-                  "namespace %s" % (res_label(svc), _fmt(sel), svc_ns),
-                  "Service has zero endpoints: every request to it fails.",
-                  "Align Service selector with pod template labels.")
+            F.add(
+                "service-selector-no-endpoints",
+                "critical",
+                res_label(svc),
+                "%s spec.selector %s matches no workload pod labels in "
+                "namespace %s" % (res_label(svc), _fmt(sel), svc_ns),
+                "Service has zero endpoints: every request to it fails.",
+                "Align Service selector with pod template labels.",
+            )
 
     blast = {
         "resources_touched": len(touched),
@@ -1927,75 +2946,193 @@ def analyse(before_list, after_list):
 # ---------------------------------------------------------------------------
 
 _DIFF_RULES = [
-    (r"replicas:\s*0\s*$", "+", "replicas-to-zero", "critical",
-     "Diff sets replicas to 0: workload goes fully offline."),
-    (r"image:\s*\S+:latest\s*$", "+", "image-latest-or-untagged", "high",
-     "Diff introduces an image pinned to 'latest'."),
-    (r"image:\s*[^\s:@]+(/[^\s:@]+)*\s*$", "+", "image-latest-or-untagged", "high",
-     "Diff introduces an untagged image (implicitly 'latest')."),
-    (r"maxUnavailable:\s*100%", "+", "strategy-max-unavailable-100", "critical",
-     "Diff sets maxUnavailable to 100%."),
-    (r"verbs:\s*\[.*\*\]", "+", "rbac-wildcard-added", "critical",
-     "Diff grants wildcard verbs."),
-    (r"cluster-admin", "+", "rbac-cluster-admin-binding", "critical",
-     "Diff references cluster-admin."),
-    (r"privileged:\s*true", "+", "privileged-container", "critical",
-     "Diff makes a container privileged."),
-    (r"kind:\s*PodDisruptionBudget", "-", "pdb-deleted", "high",
-     "Diff removes a PodDisruptionBudget."),
-    (r"kind:\s*NetworkPolicy", "-", "networkpolicy-deleted", "high",
-     "Diff removes a NetworkPolicy."),
-    (r"kind:\s*PersistentVolumeClaim", "-", "pvc-deleted", "critical",
-     "Diff removes a PersistentVolumeClaim (data loss risk)."),
-    (r"(readinessProbe|livenessProbe|startupProbe):", "-", "probe-removed", "high",
-     "Diff removes a probe."),
-    (r"limits:", "-", "resource-limits-removed", "high",
-     "Diff removes resource limits."),
-    (r"namespace:\s*\S+", "+", "namespace-change", "medium",
-     "Diff sets/changes a namespace (verify this is not a move)."),
-    (r"selector:", "-", "selector-change", "high",
-     "Diff removes/changes a selector."),
-    (r"host:\s*\S+", "+", "ingress-host-change", "medium",
-     "Diff sets/changes an ingress host."),
+    (
+        r"replicas:\s*0\s*$",
+        "+",
+        "replicas-to-zero",
+        "critical",
+        "Diff sets replicas to 0: workload goes fully offline.",
+    ),
+    (
+        r"image:\s*\S+:latest\s*$",
+        "+",
+        "image-latest-or-untagged",
+        "high",
+        "Diff introduces an image pinned to 'latest'.",
+    ),
+    (
+        r"image:\s*[^\s:@]+(/[^\s:@]+)*\s*$",
+        "+",
+        "image-latest-or-untagged",
+        "high",
+        "Diff introduces an untagged image (implicitly 'latest').",
+    ),
+    (
+        r"maxUnavailable:\s*100%",
+        "+",
+        "strategy-max-unavailable-100",
+        "critical",
+        "Diff sets maxUnavailable to 100%.",
+    ),
+    (
+        r"verbs:\s*\[.*\*\]",
+        "+",
+        "rbac-wildcard-added",
+        "critical",
+        "Diff grants wildcard verbs.",
+    ),
+    (
+        r"cluster-admin",
+        "+",
+        "rbac-cluster-admin-binding",
+        "critical",
+        "Diff references cluster-admin.",
+    ),
+    (
+        r"privileged:\s*true",
+        "+",
+        "privileged-container",
+        "critical",
+        "Diff makes a container privileged.",
+    ),
+    (
+        r"kind:\s*PodDisruptionBudget",
+        "-",
+        "pdb-deleted",
+        "high",
+        "Diff removes a PodDisruptionBudget.",
+    ),
+    (
+        r"kind:\s*NetworkPolicy",
+        "-",
+        "networkpolicy-deleted",
+        "high",
+        "Diff removes a NetworkPolicy.",
+    ),
+    (
+        r"kind:\s*PersistentVolumeClaim",
+        "-",
+        "pvc-deleted",
+        "critical",
+        "Diff removes a PersistentVolumeClaim (data loss risk).",
+    ),
+    (
+        r"(readinessProbe|livenessProbe|startupProbe):",
+        "-",
+        "probe-removed",
+        "high",
+        "Diff removes a probe.",
+    ),
+    (
+        r"limits:",
+        "-",
+        "resource-limits-removed",
+        "high",
+        "Diff removes resource limits.",
+    ),
+    (
+        r"namespace:\s*\S+",
+        "+",
+        "namespace-change",
+        "medium",
+        "Diff sets/changes a namespace (verify this is not a move).",
+    ),
+    (r"selector:", "-", "selector-change", "high", "Diff removes/changes a selector."),
+    (
+        r"host:\s*\S+",
+        "+",
+        "ingress-host-change",
+        "medium",
+        "Diff sets/changes an ingress host.",
+    ),
     # Plan-text rules (side "*": scan every line; also catches migration
     # plans and terraform plan output pasted in as text).
-    (r"(?i)\bDROP\s+(COLUMN|TABLE)\b", "*", "destructive-ddl", "critical",
-     "Destructive DDL: dropping a column/table is irreversible for any "
-     "binary still reading it, and rollback cannot restore the data."),
-    (r"(?i)\bTRUNCATE\s+TABLE\b", "*", "destructive-ddl", "critical",
-     "TRUNCATE destroys all rows; there is no rollback."),
-    (r"(?i)\bADD\s+(?:COLUMN\s+)?(?!(?:CONSTRAINT|CHECK|PRIMARY|FOREIGN|UNIQUE|INDEX)\b)(?!.*\bDEFAULT\b)(?!.*\bIS\s+NOT\s+NULL\b).*\bNOT\s+NULL\b", "*",
-     "sql-add-column-not-null", "high",
-     "Adding a NOT NULL column without a DEFAULT fails on non-empty tables "
-     "or forces a blocking table rewrite; add nullable, backfill, then constrain."),
-    (r"(?i)\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)", "*",
-     "sql-non-concurrent-index", "high",
-     "CREATE INDEX without CONCURRENTLY takes a write lock on live tables "
-     "for the duration of the build; use CREATE [UNIQUE] INDEX CONCURRENTLY."),
-    (r"(?i)\bRENAME\s+(?:COLUMN|TABLE|TO)\b", "*",
-     "sql-rename-schema-object", "high",
-     "Renaming a column or table breaks deployed binaries still reading the "
-     "old name, and code rollback does not undo schema renames."),
-    (r"(?i)\bDELETE\s+FROM\s+\S+(?!.*\bWHERE\b)", "*",
-     "sql-unscoped-dml", "critical",
-     "Unscoped DELETE without a WHERE clause deletes every row in the table; "
-     "confirm intent and backup before running."),
-    (r"(?i)\bUPDATE\s+\S+\s+SET\b(?!.*\bWHERE\b)", "*",
-     "sql-unscoped-dml", "critical",
-     "Unscoped UPDATE without a WHERE clause modifies every row in the table; "
-     "confirm intent and backup before running."),
-    (r"(?i)\bALTER\b.*\bSET\s+NOT\s+NULL\b", "*",
-     "sql-set-not-null", "high",
-     "ALTER TABLE ... SET NOT NULL scans and locks the table unless preceded "
-     "by a backfill and validated NOT NULL CHECK constraint."),
-    (r"will be destroyed", "*", "resource-destroy", "critical",
-     "Plan destroys a resource; if it holds data, confirm a final "
-     "snapshot/backup exists and deletion protection was removed on purpose."),
-    (r"Plan:.*\b[1-9]\d* to destroy\b", "*", "resource-destroy", "critical",
-     "Plan destroys resources; verify each destroy is intended and data "
-     "is snapshotted before apply."),
-    (r"skip_final_snapshot\s*=\s*true", "*", "resource-destroy", "critical",
-     "skip_final_snapshot=true: destroying this database leaves no snapshot."),
+    (
+        r"(?i)\bDROP\s+(COLUMN|TABLE)\b",
+        "*",
+        "destructive-ddl",
+        "critical",
+        "Destructive DDL: dropping a column/table is irreversible for any "
+        "binary still reading it, and rollback cannot restore the data.",
+    ),
+    (
+        r"(?i)\bTRUNCATE\s+TABLE\b",
+        "*",
+        "destructive-ddl",
+        "critical",
+        "TRUNCATE destroys all rows; there is no rollback.",
+    ),
+    (
+        r"(?i)\bADD\s+(?:COLUMN\s+)?(?!(?:CONSTRAINT|CHECK|PRIMARY|FOREIGN|UNIQUE|INDEX)\b)(?!.*\bDEFAULT\b)(?!.*\bIS\s+NOT\s+NULL\b).*\bNOT\s+NULL\b",
+        "*",
+        "sql-add-column-not-null",
+        "high",
+        "Adding a NOT NULL column without a DEFAULT fails on non-empty tables "
+        "or forces a blocking table rewrite; add nullable, backfill, then constrain.",
+    ),
+    (
+        r"(?i)\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)",
+        "*",
+        "sql-non-concurrent-index",
+        "high",
+        "CREATE INDEX without CONCURRENTLY takes a write lock on live tables "
+        "for the duration of the build; use CREATE [UNIQUE] INDEX CONCURRENTLY.",
+    ),
+    (
+        r"(?i)\bRENAME\s+(?:COLUMN|TABLE|TO)\b",
+        "*",
+        "sql-rename-schema-object",
+        "high",
+        "Renaming a column or table breaks deployed binaries still reading the "
+        "old name, and code rollback does not undo schema renames.",
+    ),
+    (
+        r"(?i)\bDELETE\s+FROM\s+\S+(?!.*\bWHERE\b)",
+        "*",
+        "sql-unscoped-dml",
+        "critical",
+        "Unscoped DELETE without a WHERE clause deletes every row in the table; "
+        "confirm intent and backup before running.",
+    ),
+    (
+        r"(?i)\bUPDATE\s+\S+\s+SET\b(?!.*\bWHERE\b)",
+        "*",
+        "sql-unscoped-dml",
+        "critical",
+        "Unscoped UPDATE without a WHERE clause modifies every row in the table; "
+        "confirm intent and backup before running.",
+    ),
+    (
+        r"(?i)\bALTER\b.*\bSET\s+NOT\s+NULL\b",
+        "*",
+        "sql-set-not-null",
+        "high",
+        "ALTER TABLE ... SET NOT NULL scans and locks the table unless preceded "
+        "by a backfill and validated NOT NULL CHECK constraint.",
+    ),
+    (
+        r"will be destroyed",
+        "*",
+        "resource-destroy",
+        "critical",
+        "Plan destroys a resource; if it holds data, confirm a final "
+        "snapshot/backup exists and deletion protection was removed on purpose.",
+    ),
+    (
+        r"Plan:.*\b[1-9]\d* to destroy\b",
+        "*",
+        "resource-destroy",
+        "critical",
+        "Plan destroys resources; verify each destroy is intended and data "
+        "is snapshotted before apply.",
+    ),
+    (
+        r"skip_final_snapshot\s*=\s*true",
+        "*",
+        "resource-destroy",
+        "critical",
+        "skip_final_snapshot=true: destroying this database leaves no snapshot.",
+    ),
 ]
 
 _SQL_PLAN_RULES = {
@@ -2030,7 +3167,11 @@ def _statement_contains(all_lines, start_idx, pattern):
         raw = all_lines[idx]
         if _is_comment_line(raw):
             continue
-        cleaned = raw[1:] if raw.startswith(("+", "-")) and not raw.startswith(("+++", "---")) else raw
+        cleaned = (
+            raw[1:]
+            if raw.startswith(("+", "-")) and not raw.startswith(("+++", "---"))
+            else raw
+        )
         if re.search(pattern, cleaned):
             return True
         if ";" in cleaned or (idx > start_idx and not cleaned.strip()):
@@ -2060,7 +3201,7 @@ def analyse_diff(text):
     all_lines = text.splitlines()
     # In a real unified diff, plan-text SQL rules only judge added lines:
     # removing (or context-showing) a dangerous statement is not the danger.
-    is_diff = bool(files) or any(l.startswith("@@") for l in all_lines)
+    is_diff = bool(files) or any(line.startswith("@@") for line in all_lines)
     has_set_not_null_prep = bool(_SET_NOT_NULL_SAFE_RE.search(text))
     for pattern, side, rule, sev, msg in _DIFF_RULES:
         if rule == "sql-set-not-null" and has_set_not_null_prep:
@@ -2070,46 +3211,63 @@ def analyse_diff(text):
             if rule in _SQL_PLAN_RULES:
                 if _is_comment_line(body):
                     continue
-                if is_diff and not (body.startswith("+")
-                                    and not body.startswith("+++")):
+                if is_diff and not (
+                    body.startswith("+") and not body.startswith("+++")
+                ):
                     continue
             if re.search(pattern, body):
                 if rule == "sql-unscoped-dml" and _statement_has_where(lines, idx):
                     continue
                 if rule == "sql-add-column-not-null" and _statement_contains(
-                        lines, idx, r"(?i)\bDEFAULT\b"):
+                    lines, idx, r"(?i)\bDEFAULT\b"
+                ):
                     continue
                 if rule == "sql-rename-schema-object" and re.search(
-                        r"(?i)\bALTER\s+INDEX\b", body):
+                    r"(?i)\bALTER\s+INDEX\b", body
+                ):
                     continue
                 if side == "-" and body.strip() and body.strip() in added_text:
                     continue
-                F.add(rule, sev, "(diff)", "%s %s" % (side, body.strip()), msg,
-                      "Re-run with --before/--after manifests for a semantic check.")
+                F.add(
+                    rule,
+                    sev,
+                    "(diff)",
+                    "%s %s" % (side, body.strip()),
+                    msg,
+                    "Re-run with --before/--after manifests for a semantic check.",
+                )
                 break
     if not any(f["rule"] == "sql-unscoped-dml" for f in F.items):
         for idx, body in enumerate(all_lines):
             if _is_comment_line(body):
                 continue
-            if is_diff and not (body.startswith("+")
-                                and not body.startswith("+++")):
+            if is_diff and not (body.startswith("+") and not body.startswith("+++")):
                 continue
-            if re.match(r"(?i)\s*\+?\s*UPDATE\s+\S+\s*$", body) \
-                    and _statement_contains(all_lines, idx, r"(?i)\bSET\b") \
-                    and not _statement_has_where(all_lines, idx):
-                F.add("sql-unscoped-dml", "critical", "(diff)",
-                      "* " + body.strip(),
-                      "Unscoped UPDATE without a WHERE clause modifies every "
-                      "row in the table; confirm intent and backup before running.",
-                      "Re-run with --before/--after manifests for a semantic check.")
+            if (
+                re.match(r"(?i)\s*\+?\s*UPDATE\s+\S+\s*$", body)
+                and _statement_contains(all_lines, idx, r"(?i)\bSET\b")
+                and not _statement_has_where(all_lines, idx)
+            ):
+                F.add(
+                    "sql-unscoped-dml",
+                    "critical",
+                    "(diff)",
+                    "* " + body.strip(),
+                    "Unscoped UPDATE without a WHERE clause modifies every "
+                    "row in the table; confirm intent and backup before running.",
+                    "Re-run with --before/--after manifests for a semantic check.",
+                )
                 break
     blast = {
         "resources_touched": len(set(files)),
         "resources": sorted(set(files)),
-        "namespaces": [], "kinds": [],
-        "replicas_before": None, "replicas_after": None,
+        "namespaces": [],
+        "kinds": [],
+        "replicas_before": None,
+        "replicas_after": None,
         "stateful": any("pvc" in f.lower() or "stateful" in f.lower() for f in files),
-        "lines_added": len(added), "lines_removed": len(removed),
+        "lines_added": len(added),
+        "lines_removed": len(removed),
     }
     return F, blast
 
@@ -2124,22 +3282,26 @@ GATE = {
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Deterministic change-risk check for k8s manifests/diffs.")
+        description="Deterministic change-risk check for k8s manifests/diffs."
+    )
     ap.add_argument("--before", help="before manifests (file or directory)")
     ap.add_argument("--after", help="after manifests (file or directory)")
     ap.add_argument("--diff", help="unified diff file ('-' for stdin)")
-    ap.add_argument("--fail-on", choices=SEVERITIES,
-                    help="exit 2 if risk is at or above this level")
+    ap.add_argument(
+        "--fail-on", choices=SEVERITIES, help="exit 2 if risk is at or above this level"
+    )
     args = ap.parse_args(argv)
     try:
         if args.diff:
-            text = sys.stdin.read() if args.diff == "-" else \
-                open(args.diff, encoding="utf-8").read()
+            text = (
+                sys.stdin.read()
+                if args.diff == "-"
+                else open(args.diff, encoding="utf-8").read()
+            )
             F, blast = analyse_diff(text)
             mode = "diff"
         elif args.before and args.after:
-            F, blast = analyse(load_resources(args.before),
-                               load_resources(args.after))
+            F, blast = analyse(load_resources(args.before), load_resources(args.after))
             mode = "manifests"
         else:
             ap.error("give --before and --after, or --diff")
@@ -2147,12 +3309,21 @@ def main(argv=None):
         print(json.dumps({"error": str(exc)}))
         return 1
     level = F.risk_level()
-    findings = sorted(F.items, key=lambda f: (-SEV_RANK[f["severity"]],
-                                              f["rule"], f["resource"]))
-    print(json.dumps({
-        "risk_level": level, "gate": GATE[level], "mode": mode,
-        "findings": findings, "blast_radius": blast,
-    }, indent=2))
+    findings = sorted(
+        F.items, key=lambda f: (-SEV_RANK[f["severity"]], f["rule"], f["resource"])
+    )
+    print(
+        json.dumps(
+            {
+                "risk_level": level,
+                "gate": GATE[level],
+                "mode": mode,
+                "findings": findings,
+                "blast_radius": blast,
+            },
+            indent=2,
+        )
+    )
     if args.fail_on and SEV_RANK[level] >= SEV_RANK[args.fail_on]:
         return 2
     return 0
