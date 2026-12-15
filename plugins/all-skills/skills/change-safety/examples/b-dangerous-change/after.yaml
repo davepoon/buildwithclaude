@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: prod
+  labels: {app: payments}
+spec:
+  replicas: 0
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 100%, maxSurge: 0}
+  selector:
+    matchLabels: {app: payments}
+  template:
+    metadata:
+      labels: {app: payments}
+    spec:
+      serviceAccountName: payments
+      containers:
+        - name: payments
+          image: registry.example.com/payments:latest
+          ports: [{containerPort: 8080}]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: payments-db, key: url}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: payments, namespace: prod}
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, secrets]
+    verbs: ["*"]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: payments-config, namespace: prod}
+data:
+  timeout_ms: "2000"
