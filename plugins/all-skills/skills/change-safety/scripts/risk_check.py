@@ -3633,9 +3633,160 @@ def _statement_has_where(all_lines, start_idx):
     return _statement_contains(all_lines, start_idx, r"(?i)\bWHERE\b")
 
 
+# GitHub Actions workflow-diff rules (issue #7, design (a): diff rules in
+# this checker, so the composite Action gates workflow edits in a PR diff
+# with no extra wiring). Line heuristics like the rest of diff mode:
+# single-line patterns judge added lines only; combination patterns
+# (trigger + checkout, trigger + self-hosted) judge the after-state
+# (added + context lines) but fire only when this diff introduced at
+# least one component, so touching an unrelated line of a workflow that
+# already had the shape does not re-flag it.
+_GHA_PERMISSION_SCOPES = (
+    "actions|attestations|checks|contents|deployments|discussions|"
+    "id-token|issues|models|packages|pages|pull-requests|"
+    "repository-projects|security-events|statuses"
+)
+_GHA_UNTRUSTED_CONTEXT = re.compile(
+    r"\$\{\{[^}]*\bgithub\.(?:event\.(?:issue|pull_request|comment|review|"
+    r"review_comment|discussion|pages)\.(?:title|body|head\.ref|head\.label)|"
+    r"head_ref)\b"
+)
+_GHA_PUBLIC_TRIGGERS = re.compile(
+    r"^\s*-?\s*(?:on:\s*\[?\s*)?(pull_request_target|pull_request|"
+    r"issue_comment|pull_request_review|pull_request_review_comment|"
+    r"issues|discussion)\b\s*[:\],]?(?!\s*(?:write|read|none)\b)"
+)
+_GHA_TARGET_TRIGGER = r"^\s*-?\s*(?:on:\s*\[?\s*)?pull_request_target\b"
+
+
+def _check_gha_diff(F, present):
+    """present: list of (line_text, was_added) for the after-state."""
+    added = [line for line, was_added in present if was_added]
+
+    def first(pattern, lines):
+        for line in lines:
+            if re.search(pattern, line):
+                return line.strip()
+        return None
+
+    def combo(rule, sev, evidence, message, remediation):
+        F.add(rule, sev, "(diff)", evidence, message, remediation)
+
+    line = first(r"^\s*permissions:\s*write-all\s*(?:#.*)?$", added)
+    if line:
+        combo(
+            "gha-permissions-write-all",
+            "critical",
+            "+ " + line,
+            "Workflow grants permissions: write-all: every step, including "
+            "third-party actions, gets a write token for the whole repo.",
+            "Grant the narrow scopes the job needs, read by default.",
+        )
+    line = first(r"^\s*(?:%s):\s*write\s*(?:#.*)?$" % _GHA_PERMISSION_SCOPES, added)
+    if line:
+        combo(
+            "gha-permission-write",
+            "high",
+            "+ " + line,
+            "Workflow diff grants a write permission scope (id-token: write "
+            "can mint cloud credentials; contents/packages write can publish "
+            "code or artifacts). Verify the job needs it.",
+            "Scope write access to the one job/step that needs it.",
+        )
+    # pwn-request: privileged trigger + checkout of the PR head.
+    trigger = first(_GHA_TARGET_TRIGGER, [text for text, _ in present])
+    trigger_added = first(_GHA_TARGET_TRIGGER, added)
+    head_checkout = first(
+        r"github\.event\.pull_request\.head\.(?:sha|ref)", [text for text, _ in present]
+    )
+    head_added = first(r"github\.event\.pull_request\.head\.(?:sha|ref)", added)
+    if trigger and head_checkout and (trigger_added or head_added):
+        combo(
+            "gha-pwn-request",
+            "critical",
+            "+ " + (head_added or trigger_added),
+            "pull_request_target runs with repo secrets/write token, and "
+            "this workflow checks out the PR head: untrusted fork code "
+            "executes in the privileged context.",
+            "Check out the base ref, or split into an unprivileged "
+            "pull_request workflow plus a workflow_run follow-up.",
+        )
+    line = first(
+        r"^\s*-?\s*uses:\s*(?!\./|docker://)[\w.-]+/[\w./-]+@"
+        r"(?![0-9a-f]{40}(?:\s|#|$))\S+",
+        added,
+    )
+    if line:
+        combo(
+            "gha-action-unpinned",
+            "medium",
+            "+ " + line,
+            "Action pinned by mutable tag/branch, not a full commit SHA: "
+            "the tag can be moved to different code that then runs with "
+            "this workflow's token and secrets.",
+            "Pin to the full 40-character commit SHA (keep the tag as a comment).",
+        )
+    # Script injection: untrusted context interpolated into a run: script.
+    # The same interpolation under env:/with: is the safe indirection and
+    # must stay silent, so track run: blocks by indentation.
+    run_block_indent = None
+    for text, was_added in present:
+        stripped = text.strip()
+        indent = len(text) - len(text.lstrip())
+        if run_block_indent is not None and stripped and indent <= run_block_indent:
+            run_block_indent = None
+        m = re.match(r"^(\s*)-?\s*run:\s*(.*)$", text)
+        if m:
+            if m.group(2).strip() in ("|", ">", "|-", ">-", "|+", ">+"):
+                run_block_indent = len(m.group(1))
+            elif was_added and _GHA_UNTRUSTED_CONTEXT.search(text):
+                combo(
+                    "gha-script-injection",
+                    "high",
+                    "+ " + stripped,
+                    "Untrusted event text (issue/PR title or body, comment, "
+                    "branch name) interpolated directly into a run: script: "
+                    "a crafted title executes arbitrary shell.",
+                    "Pass it through env: and reference the quoted shell variable.",
+                )
+                break
+            continue
+        if (
+            run_block_indent is not None
+            and was_added
+            and _GHA_UNTRUSTED_CONTEXT.search(text)
+        ):
+            combo(
+                "gha-script-injection",
+                "high",
+                "+ " + stripped,
+                "Untrusted event text (issue/PR title or body, comment, "
+                "branch name) interpolated directly into a run: script: "
+                "a crafted title executes arbitrary shell.",
+                "Pass it through env: and reference the quoted shell variable.",
+            )
+            break
+    # Self-hosted runner reachable from public/fork triggers.
+    public_trigger = first(_GHA_PUBLIC_TRIGGERS.pattern, [text for text, _ in present])
+    public_added = first(_GHA_PUBLIC_TRIGGERS.pattern, added)
+    self_hosted = first(r"^\s*runs-on:.*\bself-hosted\b", [text for text, _ in present])
+    self_hosted_added = first(r"^\s*runs-on:.*\bself-hosted\b", added)
+    if public_trigger and self_hosted and (public_added or self_hosted_added):
+        combo(
+            "gha-self-hosted-public-trigger",
+            "high",
+            "+ " + (self_hosted_added or public_added),
+            "Self-hosted runner on a workflow public/fork events can "
+            "trigger: untrusted code runs on your own machine/network, "
+            "and the runner can persist state between jobs.",
+            "Use GitHub-hosted runners for public triggers, or gate "
+            "self-hosted jobs behind maintainer approval/environment.",
+        )
+
+
 def analyse_diff(text):
     F = Findings()
-    files, added, removed = [], [], []
+    files, added, removed, present = [], [], [], []
     for line in text.splitlines():
         if line.startswith("+++ ") or line.startswith("--- "):
             path = line[4:].strip()
@@ -3645,13 +3796,20 @@ def analyse_diff(text):
                 files.append(path)
         elif line.startswith("+") and not line.startswith("+++"):
             added.append(line[1:])
+            present.append((line[1:], True))
         elif line.startswith("-") and not line.startswith("---"):
             removed.append(line[1:])
+        elif line.startswith(" "):
+            present.append((line[1:], False))
     added_text = "\n".join(added)
     all_lines = text.splitlines()
     # In a real unified diff, plan-text SQL rules only judge added lines:
     # removing (or context-showing) a dangerous statement is not the danger.
     is_diff = bool(files) or any(line.startswith("@@") for line in all_lines)
+    if not is_diff:
+        # Pasted workflow YAML / plan text: every line is "new" content.
+        present = [(line, True) for line in all_lines]
+    _check_gha_diff(F, present)
     has_set_not_null_prep = bool(_SET_NOT_NULL_SAFE_RE.search(text))
     for pattern, side, rule, sev, msg in _DIFF_RULES:
         if rule == "sql-set-not-null" and has_set_not_null_prep:
