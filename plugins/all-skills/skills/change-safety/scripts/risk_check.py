@@ -13,6 +13,7 @@ Exit codes: 0 = analysed (and below --fail-on if given),
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -1447,6 +1448,41 @@ def _check_pod_spec(F, before, after, label):
             "Keep hostUsers: false unless the workload requires host UID/GID "
             "mapping or a feature unsupported in user namespaces.",
         )
+
+    # schedulingGates: a new gate keeps new pods Pending until a
+    # controller removes it. Removing a gate lets pods schedule: clean.
+    def _gates(ps):
+        return {
+            g.get("name")
+            for g in ps.get("schedulingGates") or []
+            if isinstance(g, dict) and g.get("name")
+        }
+
+    added_gates = sorted(_gates(aps) - _gates(bps))
+    if added_gates:
+        F.add(
+            "scheduling-gate-added",
+            "medium",
+            label,
+            "%s schedulingGates added: %s" % (label, ", ".join(added_gates)),
+            "New pods stay Pending until a controller removes the gate; if "
+            "nothing does, the rollout stalls with no error.",
+            "Confirm the controller that removes %s runs in this cluster "
+            "before shipping the gate." % ", ".join(added_gates),
+        )
+    # preemptionPolicy: unset means PreemptLowerPriority.
+    b_preempt = bps.get("preemptionPolicy")
+    if aps.get("preemptionPolicy") == "Never" and b_preempt != "Never":
+        F.add(
+            "preemption-policy-never",
+            "medium",
+            label,
+            "%s preemptionPolicy: %s -> Never" % (label, b_preempt or "unset"),
+            "The workload can no longer preempt lower-priority pods, so under "
+            "node pressure its new pods may stay Pending.",
+            "Keep the default PreemptLowerPriority unless the workload must "
+            "never evict others, and confirm there is spare capacity.",
+        )
     # dnsPolicy: unset means ClusterFirst. Only flag leaving the
     # ClusterFirst family; removing an explicit ClusterFirst is a no-op.
     b_dns = bps.get("dnsPolicy") or "ClusterFirst"
@@ -1780,6 +1816,73 @@ def _check_service(F, before, after, label):
             "Service becomes reachable from outside the cluster.",
             "Confirm this exposure is intended and firewalled.",
         )
+    # Source allowlist: flag its removal, or any after range that no
+    # before range already covers (a /32 replaced by /0, or a new range
+    # added). Dropping or tightening a range narrows access and stays clean.
+    b_ranges = get(before, "spec", "loadBalancerSourceRanges", default=[]) or []
+    a_ranges = get(after, "spec", "loadBalancerSourceRanges", default=[]) or []
+    if b_ranges and (
+        not a_ranges or any(not _cidr_covered(r, b_ranges) for r in a_ranges)
+    ):
+        F.add(
+            "service-source-ranges-widened",
+            "high",
+            label,
+            "%s spec.loadBalancerSourceRanges: %s -> %s"
+            % (label, _fmt(b_ranges), _fmt(a_ranges) if a_ranges else "removed"),
+            "The load balancer's source allowlist is opened up: clients "
+            "outside the old ranges can now reach the Service.",
+            "Keep the allowlist; add only the specific ranges that need access.",
+        )
+    # externalTrafficPolicy: unset means Cluster, so removing an explicit
+    # Cluster is a no-op. Either real change is flagged.
+    b_etp = get(before, "spec", "externalTrafficPolicy") or "Cluster"
+    a_etp = get(after, "spec", "externalTrafficPolicy") or "Cluster"
+    if b_etp != a_etp:
+        F.add(
+            "service-traffic-policy-change",
+            "medium",
+            label,
+            "%s spec.externalTrafficPolicy: %s -> %s" % (label, b_etp, a_etp),
+            "Nodes without a local endpoint stop serving external traffic, "
+            "so an uneven pod spread can blackhole or overload nodes."
+            if a_etp == "Local"
+            else "Traffic is spread across all nodes again and the client "
+            "source IP is no longer preserved, so IP-based rules and logs "
+            "see node addresses.",
+            "Confirm the load balancer health checks and any source-IP "
+            "based rules match the new policy.",
+        )
+    b_aff = get(before, "spec", "sessionAffinity")
+    a_aff = get(after, "spec", "sessionAffinity")
+    if b_aff == "ClientIP" and a_aff != "ClientIP":
+        F.add(
+            "service-session-affinity-removed",
+            "medium",
+            label,
+            "%s spec.sessionAffinity: ClientIP -> %s"
+            % (label, a_aff if a_aff else "removed (defaults to None)"),
+            "Sticky sessions stop sticking: a client's requests are spread "
+            "across pods, breaking in-pod sessions and local caches.",
+            "Keep sessionAffinity: ClientIP until the app no longer keeps "
+            "per-client state in the pod.",
+        )
+
+
+def _cidr_covered(cidr, ranges):
+    """True when cidr sits inside one of ranges (same IP version)."""
+    try:
+        net = ipaddress.ip_network(str(cidr).strip(), strict=False)
+    except ValueError:
+        return cidr in ranges
+    for r in ranges:
+        try:
+            outer = ipaddress.ip_network(str(r).strip(), strict=False)
+        except ValueError:
+            continue
+        if net.version == outer.version and net.subnet_of(outer):
+            return True
+    return False
 
 
 def _ingress_hosts(res):
@@ -1788,6 +1891,48 @@ def _ingress_hosts(res):
         for r in get(res, "spec", "rules", default=[]) or []
         if isinstance(r, dict)
     ]
+
+
+def _check_service_readiness(F, before, after, label):
+    if before.get("kind") != "Service":
+        return
+    b_pnr = get(before, "spec", "publishNotReadyAddresses")
+    if get(after, "spec", "publishNotReadyAddresses") is True and b_pnr is not True:
+        F.add(
+            "service-publish-not-ready",
+            "medium",
+            label,
+            "%s spec.publishNotReadyAddresses: %s -> true"
+            % (label, "false" if b_pnr is False else "unset"),
+            "Pods that are not Ready yet get published in DNS and endpoints, "
+            "so clients that assume readiness start hitting starting or "
+            "failing pods.",
+            "Keep publishNotReadyAddresses off unless clients (for example "
+            "peer discovery in a StatefulSet) need unready addresses.",
+        )
+    # healthCheckNodePort only matters on a LoadBalancer Service with
+    # externalTrafficPolicy: Local, where the cloud load balancer probes
+    # each node on it. A policy switch is judged by its own rule.
+    b_hc = get(before, "spec", "healthCheckNodePort")
+    a_hc = get(after, "spec", "healthCheckNodePort")
+    if (
+        b_hc is not None
+        and a_hc != b_hc
+        and get(after, "spec", "type") == "LoadBalancer"
+        and get(after, "spec", "externalTrafficPolicy") == "Local"
+    ):
+        F.add(
+            "service-health-check-port-change",
+            "medium",
+            label,
+            "%s spec.healthCheckNodePort: %s -> %s"
+            % (label, b_hc, a_hc if a_hc is not None else "removed"),
+            "The cloud load balancer health-checks every node on this port; "
+            "if its probe does not follow the change, every node can look "
+            "unhealthy and the Service is blackholed.",
+            "Keep the allocated healthCheckNodePort, or confirm the load "
+            "balancer and node firewall rules follow the new port.",
+        )
 
 
 def _check_ingress(F, before, after, label):
@@ -1812,6 +1957,36 @@ def _check_ingress(F, before, after, label):
             "%s spec.tls removed" % label,
             "TLS termination disappears: plaintext or broken HTTPS.",
             "Keep TLS configured for every host.",
+        )
+    # ingressClassName picks the controller. Pinning a class where none
+    # was set is left alone; changing or removing a set class is flagged.
+    b_cls = get(before, "spec", "ingressClassName")
+    a_cls = get(after, "spec", "ingressClassName")
+    if b_cls and a_cls != b_cls:
+        F.add(
+            "ingress-class-change",
+            "medium",
+            label,
+            "%s spec.ingressClassName: %s -> %s"
+            % (label, b_cls, a_cls or "removed (cluster default class)"),
+            "A different controller takes over this Ingress, with its own "
+            "annotation semantics, TLS handling and address.",
+            "Run both controllers side by side and move DNS once the new one "
+            "serves every host and path.",
+        )
+    b_def = get(before, "spec", "defaultBackend")
+    a_def = get(after, "spec", "defaultBackend")
+    if a_def and a_def != b_def:
+        F.add(
+            "ingress-default-backend-change",
+            "medium",
+            label,
+            "%s spec.defaultBackend: %s -> %s"
+            % (label, _backend_ref(b_def), _backend_ref(a_def)),
+            "Requests that match no rule used to get a 404 (or the old "
+            "backend); they now land on this Service.",
+            "Confirm the default backend is meant to receive unmatched "
+            "traffic and is safe to expose for any host or path.",
         )
 
     def backends(res):
@@ -1845,6 +2020,16 @@ def _check_ingress(F, before, after, label):
             "Traffic is repointed to a different Service/port.",
             "Confirm the new backend is Ready and serves the same paths.",
         )
+
+
+def _backend_ref(backend):
+    if not backend:
+        return "unset"
+    svc = backend.get("service") if isinstance(backend, dict) else None
+    if isinstance(svc, dict) and svc.get("name"):
+        port = get(svc, "port", "number") or get(svc, "port", "name")
+        return "%s:%s" % (svc["name"], port) if port else svc["name"]
+    return _fmt(backend)
 
 
 def _check_config_data(F, before, after, label):
@@ -3021,6 +3206,7 @@ def compare_pair(F, before, after):
     _check_containers(F, before, after, label)
     _check_pod_spec(F, before, after, label)
     _check_service(F, before, after, label)
+    _check_service_readiness(F, before, after, label)
     _check_ingress(F, before, after, label)
     _check_config_data(F, before, after, label)
     _check_pdb(F, before, after, label)

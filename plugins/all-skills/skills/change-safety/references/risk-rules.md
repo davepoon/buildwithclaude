@@ -26,6 +26,8 @@ one level — several mediums landing together is not a medium change.
 | `selector-change` | critical | Deployment/StatefulSet selectors are immutable; the apply fails mid-change or pods are orphaned from their controller. |
 | `selector-label-mismatch` | critical | Selector does not match template labels: rejected by the API server, or pods never adopted. |
 | `service-selector-change`, `service-selector-no-endpoints` | critical | A Service selecting labels no pod carries has zero endpoints — every request fails while pods look healthy. Classic "everything is green, nothing works". |
+| `service-publish-not-ready` | medium | `publishNotReadyAddresses` false/unset -> `true`: pods that are not Ready are published in DNS and endpoints and start receiving traffic. Turning it off stays clean. |
+| `service-health-check-port-change` | medium | `healthCheckNodePort` changed or removed on a `type: LoadBalancer`, `externalTrafficPolicy: Local` Service: the cloud load balancer's node health check can start failing every node and blackhole the Service. Unchanged ports, and Services without a Local load balancer, stay clean. |
 | `pod-label-change` | medium | Labels are an API: Services, NetworkPolicies, PDBs, dashboards and alerts select on them. |
 | `namespace-change` | critical | DNS names, NetworkPolicies, RBAC, quotas and hard-coded references all break at once. A move is a migration, not an edit. |
 | `probe-removed` (readiness high, liveness/startup medium) | high/medium | Without readiness, traffic hits pods that cannot serve; without liveness, dead pods are never restarted. Probes are usually deleted to stop flapping — which deletes the signal, not the cause. |
@@ -47,6 +49,8 @@ one level — several mediums landing together is not a medium change.
 | `service-port-change`, `service-targetport-change`, `service-nodeport-change`, `service-port-removed` | high | Ports are hard-coded in clients, probes and firewall rules. Add-alongside-then-migrate beats renumber-in-place. |
 | `ingress-host-change`, `ingress-tls-removed` | high | Hostnames are baked into DNS, certificates, client base URLs and bookmarks; removing TLS breaks HTTPS outright. |
 | `ingress-backend-change` | medium | Repointing traffic is a launch decision disguised as a YAML edit. |
+| `ingress-class-change` | medium | `spec.ingressClassName` changed or removed: a different controller (or the cluster default) takes over the Ingress, with different annotation semantics. Setting a class where none was set stays clean. |
+| `ingress-default-backend-change` | medium | `spec.defaultBackend` added or changed: unmatched traffic that used to 404 now lands on a real Service. |
 | `image-latest-or-untagged` | high | Unpinned images mean nodes run different builds at different times, and rollback cannot name what was running. Public postmortems repeat this one. |
 | `image-repo-change` | medium | A new repository is a new artifact with new provenance, not a version bump. |
 | `image-change` | low | The normal, healthy case: a pinned tag bump. Still recorded so the report names from/to. |
@@ -98,6 +102,8 @@ one level — several mediums landing together is not a medium change.
 | `runtime-class-change` | medium | `runtimeClassName` removed or swapped: the sandbox/isolation class changes under the workload. Adding one stays clean. |
 | `priority-class-removed` | medium | `priorityClassName` deleted: pods fall back to priority 0 and lose preemption/eviction fights. |
 | `priority-class-lowered` | medium | `system-node-critical`/`system-cluster-critical` swapped for a lower class. Custom-class comparisons need cluster knowledge and are not judged. |
+| `scheduling-gate-added` | medium | A pod `schedulingGates` entry added: gated pods stay Pending until an external controller removes the gate; if nothing does, the rollout stalls with no error. Removing a gate stays clean. |
+| `preemption-policy-never` | medium | `preemptionPolicy` unset/`PreemptLowerPriority` -> `Never`: the workload can no longer preempt lower-priority pods and may stay Pending under node pressure. Returning to `PreemptLowerPriority` or unset stays clean. |
 | `topology-spread-removed` | medium | A `topologySpreadConstraints` entry (matched by `topologyKey`) deleted: replicas can pile onto one zone/node again. |
 | `topology-spread-schedule-anyway` | medium | `whenUnsatisfiable: DoNotSchedule -> ScheduleAnyway` (removal counts, it is the default): the hard spread guarantee becomes best-effort. |
 | `topology-spread-max-skew-raised` | medium | `maxSkew` raised 3x or more (1 -> 10): most replicas can land in one domain while the constraint still passes. Small raises (1 -> 2) stay clean. |
@@ -106,6 +112,9 @@ one level — several mediums landing together is not a medium change.
 | `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
 | `networkpolicy-types-removed` | medium | Dropping a policyType stops enforcing that direction entirely. |
 | `service-exposure-change` | medium | ClusterIP -> LoadBalancer/NodePort publishes a service that may never have been hardened for outside traffic. |
+| `service-source-ranges-widened` | high | `loadBalancerSourceRanges` removed, or given a range no old range covers (`/32 -> /0`, or a new range added): the load balancer's source allowlist opens up. Dropping or tightening a range, or adding an allowlist where there was none, stays clean. |
+| `service-traffic-policy-change` | medium | `externalTrafficPolicy` changed either way (unset counts as `Cluster`): `Cluster -> Local` can blackhole nodes with no local endpoint; `Local -> Cluster` loses the client source IP. |
+| `service-session-affinity-removed` | medium | `sessionAffinity: ClientIP` removed or set to `None`: sticky sessions silently stop sticking. Enabling affinity stays clean. |
 
 ## Lifecycle
 
