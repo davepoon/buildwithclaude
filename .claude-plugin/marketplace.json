@@ -25,6 +25,33 @@
   },
   "plugins": [
     {
+      "name": "commentwatchdog",
+      "description": "Moderate comments and DMs on your Instagram accounts and Facebook Pages by asking: hide or delete spam comments on posts and ads, build comment-to-DM automations and set up AI agents that answer comments and DMs. Connects the hosted CommentWatchDog MCP server (https://app.commentwatchdog.com/api/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when and how to use it. Going live, sending and deleting wait for your yes. Needs a CommentWatchDog account (free trial available).",
+      "version": "1.0.0",
+      "author": {
+        "name": "CommentWatchDog",
+        "url": "https://commentwatchdog.com"
+      },
+      "homepage": "https://commentwatchdog.com/mcp",
+      "repository": "https://github.com/iamanantgupta/commentwatchdog-mcp",
+      "license": "MIT",
+      "keywords": [
+        "instagram",
+        "facebook",
+        "comments",
+        "moderation",
+        "dm-automation",
+        "social-media",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "iamanantgupta/commentwatchdog-mcp",
+        "sha": "e0b1bbbe2120d46f59d0073634e70db479f91a76"
+      }
+    },
+    {
       "name": "screvi",
       "description": "Your reading library in Claude: semantic search over your book highlights (Kindle, Kobo, Apple Books, KOReader, PDFs), saved articles, notes and tags, plus daily review and saving/tagging articles. Connects the hosted Screvi MCP server (https://api.screvi.com/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when to use it. Needs a Screvi account (14-day free trial, no card).",
       "version": "1.0.0",
