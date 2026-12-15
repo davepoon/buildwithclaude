@@ -1162,6 +1162,23 @@ def _check_security_context(F, b, a, label, name, pod_sc=None):
             "Keep readOnlyRootFilesystem: true and mount a writable "
             "emptyDir/tmpfs only on the paths that need writes.",
         )
+    # procMount defaults to Default (masked /proc paths). Only
+    # switching to Unmasked fires; returning to Default is the fix.
+    if asc.get("procMount") == "Unmasked" and bsc.get("procMount") != "Unmasked":
+        F.add(
+            "proc-mount-unmasked",
+            "medium",
+            label,
+            "%s container %r securityContext.procMount: %s -> Unmasked"
+            % (label, name, bsc.get("procMount") or "(unset)"),
+            "The /proc paths Kubernetes normally masks (for example "
+            "/proc/kcore and other sensitive kernel interfaces) "
+            "become readable inside the container, widening what a "
+            "compromised process can learn about the node.",
+            "Keep procMount: Default unless the workload genuinely "
+            "needs the unmasked paths, and scope that exception to "
+            "the one container that needs it.",
+        )
     _check_confinement(
         F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
     )
@@ -1231,6 +1248,99 @@ def _check_pod_spec(F, before, after, label):
             "Keep runAsNonRoot: true at the pod or container "
             "level, and fix the image to run as a non-root UID "
             "instead of dropping the guard.",
+        )
+    # Pod group ownership: changing or dropping a set fsGroup
+    # re-owns mounted volumes under the workload; adding a
+    # supplemental group quietly grants group file access.
+    # Adding fsGroup where unset and removing a supplemental
+    # group stay clean.
+    b_pod_sc = bps.get("securityContext") or {}
+    a_pod_sc = aps.get("securityContext") or {}
+    b_fsgroup = b_pod_sc.get("fsGroup")
+    a_fsgroup = a_pod_sc.get("fsGroup")
+    if b_fsgroup is not None and a_fsgroup != b_fsgroup:
+        F.add(
+            "fsgroup-change",
+            "medium",
+            label,
+            "%s pod securityContext.fsGroup: %s -> %s"
+            % (label, b_fsgroup, a_fsgroup if a_fsgroup is not None else "removed"),
+            "Mounted volumes are re-owned to the new group (a "
+            "recursive chown on first mount can stall pod start), "
+            "and file permissions the app relied on can break in "
+            "the same change that may ship new code.",
+            "Confirm the volume contents and permissions work "
+            "under the new group, and expect a slow first mount "
+            "while ownership is rewritten.",
+        )
+    b_groups = set(b_pod_sc.get("supplementalGroups") or [])
+    a_groups = set(a_pod_sc.get("supplementalGroups") or [])
+    if a_groups - b_groups:
+        F.add(
+            "supplemental-group-added",
+            "medium",
+            label,
+            "%s pod securityContext.supplementalGroups += %s"
+            % (label, sorted(a_groups - b_groups)),
+            "The process gains group access to any file owned by "
+            "the added group, on volumes and host paths alike, "
+            "without any other manifest change showing it.",
+            "Confirm the workload needs that group's files, and "
+            "prefer a dedicated group over a shared one.",
+        )
+
+    # Pod sysctls retune kernel behaviour under the workload with
+    # no other manifest signal; removing an entry stays clean.
+    def _sysctls(pod_sc):
+        out = {}
+        for entry in pod_sc.get("sysctls") or []:
+            if isinstance(entry, dict) and entry.get("name"):
+                out[str(entry["name"])] = str(entry.get("value"))
+        return out
+
+    b_sysctls = _sysctls(b_pod_sc)
+    a_sysctls = _sysctls(a_pod_sc)
+    added_sysctls = sorted(set(a_sysctls) - set(b_sysctls))
+    if added_sysctls:
+        F.add(
+            "sysctl-added",
+            "medium",
+            label,
+            "%s pod securityContext.sysctls += %s"
+            % (
+                label,
+                ", ".join("%s=%s" % (name, a_sysctls[name]) for name in added_sysctls),
+            ),
+            "A new kernel parameter is set for the pod; unsafe "
+            "sysctls can exceed node defaults or be rejected by "
+            "admission, and the change retunes kernel behaviour "
+            "in the same change that may ship new code.",
+            "Confirm the sysctl is allowlisted on the node pool "
+            "and the value is tuned for it, or drop the entry.",
+        )
+    changed_sysctls = sorted(
+        name
+        for name in set(a_sysctls) & set(b_sysctls)
+        if a_sysctls[name] != b_sysctls[name]
+    )
+    if changed_sysctls:
+        F.add(
+            "sysctl-value-changed",
+            "medium",
+            label,
+            "%s pod securityContext.sysctls %s"
+            % (
+                label,
+                ", ".join(
+                    "%s: %s -> %s" % (name, b_sysctls[name], a_sysctls[name])
+                    for name in changed_sysctls
+                ),
+            ),
+            "An existing kernel parameter silently changes value "
+            "under the workload; queue depths, shared-memory and "
+            "message limits move with no other manifest signal.",
+            "Confirm the new value is tuned for the node pool and "
+            "ship it separately from code changes where possible.",
         )
     if bps.get("tolerations") and not aps.get("tolerations"):
         F.add(
@@ -1319,6 +1429,22 @@ def _check_pod_spec(F, before, after, label):
             "container.",
             "Enable shareProcessNamespace only when containers must signal "
             "each other, and run sidecars unprivileged.",
+        )
+    if bps.get("hostUsers") is False and aps.get("hostUsers") is not False:
+        a_host_users = aps.get("hostUsers")
+        F.add(
+            "host-users-weakened",
+            "medium",
+            label,
+            "%s hostUsers: false -> %s"
+            % (
+                label,
+                "true" if a_host_users is True else "removed (defaults to true)",
+            ),
+            "Pod drops user-namespace isolation (hostUsers: false), so "
+            "container UIDs map directly onto host UIDs again.",
+            "Keep hostUsers: false unless the workload requires host UID/GID "
+            "mapping or a feature unsupported in user namespaces.",
         )
     # dnsPolicy: unset means ClusterFirst. Only flag leaving the
     # ClusterFirst family; removing an explicit ClusterFirst is a no-op.
