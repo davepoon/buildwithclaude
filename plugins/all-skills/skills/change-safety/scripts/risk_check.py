@@ -12,6 +12,7 @@ Exit codes: 0 = analysed (and below --fail-on if given),
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -3535,6 +3536,79 @@ def analyse_diff(text):
     return F, blast
 
 
+SARIF_LEVEL = {
+    "critical": "error",
+    "high": "error",
+    "medium": "warning",
+    "low": "note",
+}
+
+
+def to_sarif(findings, source_uri):
+    """Render findings as SARIF 2.1.0 for code-scanning / vuln-management tools.
+
+    Findings are semantic (resource-level), not line-level, so every result
+    points at the analysed input file without a region; the resource,
+    evidence, and remediation ride along in the message and properties.
+    Fingerprints are content hashes, stable across runs, so consumers can
+    deduplicate alerts between scans.
+    """
+    rules = {}
+    results = []
+    for f in findings:
+        if f["rule"] not in rules:
+            rules[f["rule"]] = {
+                "id": f["rule"],
+                "shortDescription": {"text": f["message"]},
+                "help": {"text": f["remediation"]},
+                "defaultConfiguration": {"level": SARIF_LEVEL[f["severity"]]},
+                "properties": {"severity": f["severity"], "tags": ["change-safety"]},
+            }
+        fingerprint = hashlib.sha256(
+            "|".join([f["rule"], f["resource"], f["evidence"]]).encode("utf-8")
+        ).hexdigest()
+        results.append(
+            {
+                "ruleId": f["rule"],
+                "level": SARIF_LEVEL[f["severity"]],
+                "message": {
+                    "text": "%s [%s] %s Evidence: %s"
+                    % (f["message"], f["resource"], f["severity"], f["evidence"])
+                },
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": source_uri},
+                        }
+                    }
+                ],
+                "partialFingerprints": {"oncallSkills/v1": fingerprint},
+                "properties": {
+                    "severity": f["severity"],
+                    "resource": f["resource"],
+                    "evidence": f["evidence"],
+                    "remediation": f["remediation"],
+                },
+            }
+        )
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "oncall-skills change-safety",
+                        "informationUri": "https://github.com/aniketatgithub/oncall-skills",
+                        "rules": [rules[k] for k in sorted(rules)],
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
 GATE = {
     "low": "proceed",
     "medium": "proceed-with-verification",
@@ -3552,6 +3626,12 @@ def main(argv=None):
     ap.add_argument("--diff", help="unified diff file ('-' for stdin)")
     ap.add_argument(
         "--fail-on", choices=SEVERITIES, help="exit 2 if risk is at or above this level"
+    )
+    ap.add_argument(
+        "--format",
+        choices=["json", "sarif"],
+        default="json",
+        help="output format (default json; sarif = SARIF 2.1.0 for code scanning)",
     )
     args = ap.parse_args(argv)
     try:
@@ -3575,18 +3655,25 @@ def main(argv=None):
     findings = sorted(
         F.items, key=lambda f: (-SEV_RANK[f["severity"]], f["rule"], f["resource"])
     )
-    print(
-        json.dumps(
-            {
-                "risk_level": level,
-                "gate": GATE[level],
-                "mode": mode,
-                "findings": findings,
-                "blast_radius": blast,
-            },
-            indent=2,
+    if args.format == "sarif":
+        source = args.after if mode == "manifests" else args.diff
+        if source == "-":
+            source = "stdin.diff"
+        source = os.path.relpath(source) if os.path.isabs(source) else source
+        print(json.dumps(to_sarif(findings, source), indent=2))
+    else:
+        print(
+            json.dumps(
+                {
+                    "risk_level": level,
+                    "gate": GATE[level],
+                    "mode": mode,
+                    "findings": findings,
+                    "blast_radius": blast,
+                },
+                indent=2,
+            )
         )
-    )
     if args.fail_on and SEV_RANK[level] >= SEV_RANK[args.fail_on]:
         return 2
     return 0
