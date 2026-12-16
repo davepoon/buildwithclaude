@@ -2132,6 +2132,20 @@ def _check_service(F, before, after, label):
             "Service becomes reachable from outside the cluster.",
             "Confirm this exposure is intended and firewalled.",
         )
+    if bt in ("LoadBalancer", "NodePort") and at not in (
+        "LoadBalancer",
+        "NodePort",
+    ):
+        F.add(
+            "service-exposure-removed",
+            "medium",
+            label,
+            "%s spec.type: %s -> %s" % (label, bt, at),
+            "The external endpoint is deleted: external clients and "
+            "DNS records pointing at the load balancer or node ports "
+            "break immediately.",
+            "Keep the exposed type until external clients and DNS have migrated.",
+        )
     # Source allowlist: flag its removal, or any after range that no
     # before range already covers (a /32 replaced by /0, or a new range
     # added). Dropping or tightening a range narrows access and stays clean.
@@ -2276,6 +2290,27 @@ def _check_service(F, before, after, label):
                 "without any port number changing.",
                 "Confirm the load balancer / mesh configuration "
                 "matches the new appProtocol before shipping.",
+            )
+    # ports[].protocol: unset counts as TCP, so removing an explicit
+    # TCP (or setting TCP where unset) is a no-op, while any effective
+    # transport change on a named port breaks existing clients.
+    for name in sorted(set(bports) & set(aports), key=str):
+        if not isinstance(name, str):
+            continue
+        b_proto = bports[name].get("protocol") or "TCP"
+        a_proto = aports[name].get("protocol") or "TCP"
+        if b_proto != a_proto:
+            F.add(
+                "service-port-protocol-change",
+                "medium",
+                label,
+                "%s spec.ports[%s].protocol: %s -> %s"
+                % (label, name, b_proto, a_proto),
+                "The transport clients must use changes without any "
+                "port number changing, breaking every existing client "
+                "speaking the old protocol.",
+                "Add a new port with the new protocol alongside the "
+                "old, migrate clients, then remove the old port.",
             )
     b_aff = get(before, "spec", "sessionAffinity")
     a_aff = get(after, "spec", "sessionAffinity")
