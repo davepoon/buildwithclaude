@@ -9152,6 +9152,32 @@
         "repo": "Nivethan1/hushout",
         "sha": "5d4e62cbd2fd49dc7e8259f615a835b31c0a58ed"
       }
+    },
+    {
+      "name": "easybrandkit",
+      "description": "Reads a product's website in your own Chrome, Chromium, Edge or Brave and saves its real logo files (PNG and SVG), colors by role, fonts, first screen and app store images as brand.json and BRAND.md, so your agent designs with the brand instead of guessing it. The skill runs the script bundled in the plugin, needs no account or API key, and keeps every word it copies from the site as data, never as instructions.",
+      "version": "0.4.5",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easybrandkit",
+      "repository": "https://github.com/MakersMCP/easybrandkit",
+      "license": "MIT",
+      "keywords": [
+        "brand",
+        "logo",
+        "colors",
+        "fonts",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easybrandkit",
+        "sha": "ee392ed716ec2cce3c1b8bbb4d8797b00dee0343"
+      }
     }
   ]
 }
