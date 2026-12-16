@@ -674,6 +674,24 @@ def _check_strategy(F, before, after, label):
 
 def _check_rollout_timing(F, before, after, label):
     kind = before.get("kind")
+    if kind in ("Deployment", "StatefulSet", "DaemonSet"):
+        b_rev = _int_or_none(get(before, "spec", "revisionHistoryLimit"))
+        a_rev = _int_or_none(get(after, "spec", "revisionHistoryLimit"))
+        # Unset defaults to 10; setting 0 discards old revisions and disables
+        # kubectl rollout undo.
+        if a_rev == 0 and (b_rev is None or b_rev > 0):
+            F.add(
+                "revision-history-limit-zero",
+                "medium",
+                label,
+                "%s spec.revisionHistoryLimit: %s -> 0"
+                % (label, "unset (defaults to 10)" if b_rev is None else b_rev),
+                "Setting revisionHistoryLimit to 0 prunes every old "
+                "ReplicaSet/ControllerRevision, so `kubectl rollout undo` "
+                "has no previous revision to roll back to.",
+                "Keep revisionHistoryLimit at 1 or higher (default 10) "
+                "so rollback remains available during an incident.",
+            )
     if kind not in ("Deployment", "StatefulSet"):
         return
     b_min = get(before, "spec", "minReadySeconds")
@@ -863,9 +881,28 @@ def _check_statefulset_identity(F, before, after, label):
         )
 
 
+# Kinds whose spec.selector is immutable and must match the pod template.
+# Other spec.selector owners (PodDisruptionBudget, ...) have mutable
+# selectors and no template; their own checks cover them.
+_SELECTOR_WORKLOAD_KINDS = {
+    "Deployment",
+    "StatefulSet",
+    "DaemonSet",
+    "ReplicaSet",
+    "ReplicationController",
+    "Job",
+}
+
+
 def _check_selector_and_labels(F, before, after, label):
     bsel, asel = get(before, "spec", "selector"), get(after, "spec", "selector")
-    if bsel is not None and asel is not None and bsel != asel:
+    kind = before.get("kind")
+    if (
+        bsel is not None
+        and asel is not None
+        and bsel != asel
+        and (kind == "Service" or kind in _SELECTOR_WORKLOAD_KINDS)
+    ):
         if before.get("kind") == "Service":
             F.add(
                 "service-selector-change",
@@ -888,7 +925,7 @@ def _check_selector_and_labels(F, before, after, label):
             )
     # After-state self-consistency: selector must match template labels.
     match = get(after, "spec", "selector", "matchLabels")
-    if isinstance(match, dict) and match:
+    if kind in _SELECTOR_WORKLOAD_KINDS and isinstance(match, dict) and match:
         labels = pod_labels(after)
         missing = {k: v for k, v in match.items() if labels.get(k) != v}
         if missing:
@@ -1661,6 +1698,30 @@ def _check_pod_spec(F, before, after, label):
             "Confirm the controller that removes %s runs in this cluster "
             "before shipping the gate." % ", ".join(added_gates),
         )
+
+    # readinessGates: removing a conditionType lets pods become Ready
+    # without the external readiness signal (e.g. load-balancer target
+    # group registration). Adding or keeping gates stays clean.
+    def _readiness_gates(ps):
+        return {
+            g.get("conditionType")
+            for g in ps.get("readinessGates") or []
+            if isinstance(g, dict) and g.get("conditionType")
+        }
+
+    removed_rgates = sorted(_readiness_gates(bps) - _readiness_gates(aps))
+    if removed_rgates:
+        F.add(
+            "readiness-gate-removed",
+            "medium",
+            label,
+            "%s readinessGates removed: %s" % (label, ", ".join(removed_rgates)),
+            "Pods can become Ready and receive traffic before the "
+            "external readiness condition (%s) is satisfied."
+            % ", ".join(removed_rgates),
+            "Keep the readinessGate unless the external controller "
+            "owning that condition has been retired.",
+        )
     # preemptionPolicy: unset means PreemptLowerPriority.
     b_preempt = bps.get("preemptionPolicy")
     if aps.get("preemptionPolicy") == "Never" and b_preempt != "Never":
@@ -2025,6 +2086,35 @@ def _check_service(F, before, after, label):
             "outside the old ranges can now reach the Service.",
             "Keep the allowlist; add only the specific ranges that need access.",
         )
+
+    # externalIPs: adding any new external IP exposes the Service on that
+    # address. Removing entries or leaving externalIPs unchanged stays clean.
+    def _external_ips(doc):
+        value = get(doc, "spec", "externalIPs", default=[]) or []
+        if isinstance(value, str):
+            # A bare scalar is malformed YAML for this field; treat it as
+            # the one address it names instead of iterating characters.
+            value = [value]
+        if not isinstance(value, list):
+            return set()
+        return {str(ip) for ip in value if ip}
+
+    b_ext_ips = _external_ips(before)
+    a_ext_ips = _external_ips(after)
+    added_ext_ips = sorted(a_ext_ips - b_ext_ips)
+    if added_ext_ips:
+        F.add(
+            "service-external-ips-added",
+            "high",
+            label,
+            "%s spec.externalIPs added: %s" % (label, ", ".join(added_ext_ips)),
+            "Adding externalIPs routes traffic destined for %s straight to "
+            "this Service, bypassing LoadBalancer/Ingress controls and "
+            "risking traffic interception if the IP is not owned."
+            % ", ".join(added_ext_ips),
+            "Expose the Service via LoadBalancer or Ingress instead, or "
+            "confirm every added IP is owned and intended for this Service.",
+        )
     # externalTrafficPolicy: unset means Cluster, so removing an explicit
     # Cluster is a no-op. Either real change is flagged.
     b_etp = get(before, "spec", "externalTrafficPolicy") or "Cluster"
@@ -2074,6 +2164,28 @@ def _check_service(F, before, after, label):
             "rollout and no pod change to roll back.",
             "Confirm the new host serves the same contract, or point "
             "a new Service name at it and migrate clients explicitly.",
+        )
+    b_ip = get(before, "spec", "clusterIP")
+    a_ip = get(after, "spec", "clusterIP")
+    # Setting it where unset (pinning the allocated address) stays
+    # clean. Any change where it was set is flagged, including
+    # headless transitions: "None" -> IP replaces per-pod DNS with a
+    # virtual IP, and IP -> "None" removes the virtual IP consumers
+    # pinned. Removal reallocates a new address.
+    if b_ip and a_ip != b_ip:
+        F.add(
+            "service-cluster-ip-change",
+            "high",
+            label,
+            "%s spec.clusterIP: %s -> %s" % (label, b_ip, a_ip or "removed"),
+            "The cluster IP is baked into kube-proxy rules, "
+            "NetworkPolicies, firewall allowlists, and sometimes "
+            "hard-coded client config; changing it breaks every "
+            "consumer that pinned the old address, and the field is "
+            "immutable in practice so the apply fails or the Service "
+            "is recreated under traffic.",
+            "Keep the allocated clusterIP; create a new Service and "
+            "migrate consumers explicitly if the address must change.",
         )
 
 
@@ -2166,6 +2278,56 @@ def _check_ingress(F, before, after, label):
             "TLS termination disappears: plaintext or broken HTTPS.",
             "Keep TLS configured for every host.",
         )
+    elif get(before, "spec", "tls") and get(after, "spec", "tls"):
+        # Match TLS entries by their hosts. Adding a secretName where
+        # unset, or a whole new entry alongside existing ones, stays
+        # clean. Changing or removing a set secretName serves a
+        # different certificate, or the controller default. The whole
+        # spec.tls block disappearing is ingress-tls-removed above, so
+        # it is not reported again here.
+        def _tls_by_hosts(res):
+            out = {}
+            for entry in get(res, "spec", "tls", default=[]) or []:
+                if isinstance(entry, dict):
+                    hosts = tuple(sorted(entry.get("hosts") or []))
+                    out.setdefault(hosts, []).append(entry)
+            return out
+
+        b_tls, a_tls = _tls_by_hosts(before), _tls_by_hosts(after)
+        problems = []
+        for hosts in sorted(b_tls):
+            a_entries = a_tls.get(hosts) or []
+            for idx, b_entry in enumerate(b_tls[hosts]):
+                b_secret = b_entry.get("secretName")
+                if not b_secret:
+                    continue
+                a_secret = (
+                    a_entries[idx].get("secretName") if idx < len(a_entries) else None
+                )
+                if a_secret != b_secret:
+                    problems.append(
+                        "spec.tls[hosts=%s].secretName: %s -> %s"
+                        % (
+                            ",".join(hosts) or "(none)",
+                            b_secret,
+                            a_secret or "removed",
+                        )
+                    )
+        if problems:
+            F.add(
+                "ingress-tls-secret-change",
+                "high",
+                label,
+                "%s %s" % (label, "; ".join(problems)),
+                "The host is served a different certificate than before "
+                "(wrong SANs, expired, or another tenant's), or falls "
+                "back to the controller's default certificate when "
+                "secretName is removed: HTTPS breaks or silently "
+                "downgrades while the Ingress still looks TLS-configured.",
+                "Keep the existing secretName, or confirm the new "
+                "Secret holds a valid certificate for every host on "
+                "the entry before shipping.",
+            )
     # ingressClassName picks the controller. Pinning a class where none
     # was set is left alone; changing or removing a set class is flagged.
     b_cls = get(before, "spec", "ingressClassName")
@@ -2307,6 +2469,36 @@ def _check_pdb(F, before, after, label):
             "Keep the PDB at least as strong as your availability target.",
         )
 
+    def _selector_nonempty(sel):
+        if not isinstance(sel, dict):
+            return False
+        return bool(sel.get("matchLabels")) or bool(sel.get("matchExpressions"))
+
+    bsel = get(before, "spec", "selector")
+    asel = get(after, "spec", "selector")
+    if _selector_nonempty(bsel) and not _selector_nonempty(asel):
+        if isinstance(asel, dict):
+            effect = (
+                "An empty selector selects every pod in the namespace: "
+                "node drains then block on, or are governed by, a budget "
+                "meant for one workload."
+            )
+        else:
+            effect = (
+                "A removed/null PDB selector selects no pods at all: the "
+                "budget silently stops protecting the workload it was "
+                "written for."
+            )
+        F.add(
+            "pdb-selector-widened",
+            "high",
+            label,
+            "%s spec.selector emptied/removed (was %s)" % (label, _fmt(bsel)),
+            effect,
+            "Keep the selector scoped to the intended pods, or make the "
+            "namespace-wide (or removed) budget its own reviewed change.",
+        )
+
     b_policy = get(before, "spec", "unhealthyPodEvictionPolicy")
     a_policy = get(after, "spec", "unhealthyPodEvictionPolicy")
     # Unset defaults to IfHealthyBudget.
@@ -2329,6 +2521,35 @@ def _check_pdb(F, before, after, label):
 def _check_hpa(F, before, after, label):
     if before.get("kind") != "HorizontalPodAutoscaler":
         return
+    b_target = get(before, "spec", "scaleTargetRef")
+    a_target = get(after, "spec", "scaleTargetRef")
+    if isinstance(b_target, dict):
+        changed = [
+            "%s %s -> %s"
+            % (
+                field,
+                b_target.get(field),
+                a_target.get(field) if isinstance(a_target, dict) else None,
+            )
+            for field in ("apiVersion", "kind", "name")
+            if b_target.get(field) is not None
+            and (
+                not isinstance(a_target, dict)
+                or a_target.get(field) != b_target.get(field)
+            )
+        ]
+        if changed:
+            F.add(
+                "hpa-scale-target-change",
+                "high",
+                label,
+                "%s spec.scaleTargetRef changed: %s" % (label, ", ".join(changed)),
+                "Autoscaling silently moves to a different workload: the "
+                "old target stops scaling under load and the new one is "
+                "scaled by metrics and bounds tuned for something else.",
+                "Repoint the HPA in its own reviewed change, with bounds "
+                "and metrics re-derived for the new target.",
+            )
     for field in ("minReplicas", "maxReplicas"):
         b, a = get(before, "spec", field), get(after, "spec", field)
         if not isinstance(b, int) or not isinstance(a, int) or b == a:
@@ -2560,6 +2781,99 @@ def _check_storage_class(F, before, after, label):
             "Keep allowVolumeExpansion enabled unless the provisioner "
             "cannot resize and the limitation is documented.",
         )
+    b_prov = before.get("provisioner")
+    a_prov = after.get("provisioner")
+    if b_prov and a_prov != b_prov:
+        F.add(
+            "storageclass-provisioner-change",
+            "high",
+            label,
+            "%s provisioner: %s -> %s" % (label, b_prov, a_prov or "removed"),
+            "StorageClass provisioner is immutable in Kubernetes: "
+            "changing or removing it fails apply or forces recreating "
+            "the class with a different storage driver for future PVCs.",
+            "Create a new StorageClass for the target provisioner and "
+            "migrate workloads instead of editing provisioner in place.",
+        )
+
+
+def _check_persistent_volume(F, before, after, label):
+    if before.get("kind") != "PersistentVolume":
+        return
+    b_policy = get(before, "spec", "persistentVolumeReclaimPolicy")
+    a_policy = get(after, "spec", "persistentVolumeReclaimPolicy")
+    # Unset defaults to Delete, so removing Retain is the same flip
+    # as on a StorageClass. Returning to Retain stays clean.
+    if b_policy == "Retain" and a_policy != "Retain":
+        F.add(
+            "persistent-volume-reclaim-policy-delete",
+            "high",
+            label,
+            "%s spec.persistentVolumeReclaimPolicy: Retain -> %s"
+            % (label, a_policy or "unset (defaults to Delete)"),
+            "The next PVC deletion now destroys this specific volume "
+            "and its data instead of retaining it for recovery; a "
+            "hand-provisioned volume is often protected with Retain "
+            "precisely because someone already learned that lesson.",
+            "Keep Retain unless destroying this volume with its "
+            "claim is the conscious choice and backups cover the data.",
+        )
+
+
+def _check_priority_class(F, before, after, label):
+    if before.get("kind") != "PriorityClass":
+        return
+    b_value, a_value = before.get("value"), after.get("value")
+    if (
+        isinstance(b_value, int)
+        and not isinstance(b_value, bool)
+        and isinstance(a_value, int)
+        and not isinstance(a_value, bool)
+        and a_value < b_value
+    ):
+        F.add(
+            "priorityclass-value-lowered",
+            "medium",
+            label,
+            "%s value: %s -> %s" % (label, b_value, a_value),
+            "Every pod using this class is demoted in preemption and "
+            "eviction fights at once, with no change to any workload "
+            "manifest to explain why they start losing.",
+            "Keep the value, or confirm every workload on this class "
+            "should rank below the classes it used to outrank.",
+        )
+    # preemptionPolicy: unset means PreemptLowerPriority. Returning
+    # to it from Never stays clean.
+    b_preempt = before.get("preemptionPolicy")
+    if after.get("preemptionPolicy") == "Never" and b_preempt != "Never":
+        F.add(
+            "priorityclass-preemption-policy-never",
+            "medium",
+            label,
+            "%s preemptionPolicy: %s -> Never" % (label, b_preempt or "unset"),
+            "Pods on this class can no longer preempt lower-priority "
+            "pods, so under node pressure their new pods may stay "
+            "Pending even though the class value did not change.",
+            "Keep PreemptLowerPriority unless pods on this class must "
+            "never evict others, and confirm there is spare capacity.",
+        )
+    # globalDefault: unset means false. Removing it stays clean.
+    if after.get("globalDefault") is True and before.get("globalDefault") is not True:
+        F.add(
+            "priorityclass-global-default-enabled",
+            "medium",
+            label,
+            "%s globalDefault: %s -> true"
+            % (
+                label,
+                "false" if before.get("globalDefault") is False else "unset",
+            ),
+            "This class suddenly applies to every pod in the cluster "
+            "that does not name one, re-ranking scheduling, preemption "
+            "and eviction for workloads nobody edited.",
+            "Keep globalDefault off unless this class is meant to be "
+            "the cluster-wide default for pods without a class.",
+        )
 
 
 def _check_deletion_protection(F, before, after, label):
@@ -2629,6 +2943,132 @@ def _check_deletion_protection(F, before, after, label):
             "that reconciles by owner stops seeing it.",
             "Keep the ownerReference (and blockOwnerDeletion) unless "
             "orphaning this object is the conscious choice.",
+        )
+
+
+def _check_admission_webhooks(F, before, after, label):
+    if before.get("kind") not in (
+        "MutatingWebhookConfiguration",
+        "ValidatingWebhookConfiguration",
+    ):
+        return
+    b_hooks = [h for h in (before.get("webhooks") or []) if isinstance(h, dict)]
+    a_by_name = {
+        h["name"]: h
+        for h in (after.get("webhooks") or [])
+        if isinstance(h, dict) and h.get("name")
+    }
+    policy_problems = []
+    selector_problems = []
+    for b_hook in b_hooks:
+        name = b_hook.get("name")
+        a_hook = a_by_name.get(name)
+        if a_hook is None:
+            continue
+        # Unset failurePolicy defaults to Ignore, so removing an
+        # explicit Fail weakens enforcement the same way.
+        if b_hook.get("failurePolicy") == "Fail" and (
+            a_hook.get("failurePolicy") != "Fail"
+        ):
+            policy_problems.append(
+                "%s failurePolicy: Fail -> %s"
+                % (
+                    name,
+                    a_hook.get("failurePolicy") or "unset (defaults to Ignore)",
+                )
+            )
+        for field in ("namespaceSelector", "objectSelector"):
+            b_labels = get(b_hook, field, "matchLabels") or {}
+            a_labels = get(a_hook, field, "matchLabels") or {}
+            if b_labels and not a_labels:
+                selector_problems.append(
+                    "%s %s.matchLabels: %s -> empty" % (name, field, _fmt(b_labels))
+                )
+    if policy_problems:
+        F.add(
+            "webhook-failure-policy-weakened",
+            "high",
+            label,
+            "%s webhooks: %s" % (label, "; ".join(policy_problems)),
+            "The webhook now silently stops enforcing whenever it "
+            "errors or times out: the policy control still looks "
+            "present in the configuration but no longer blocks "
+            "anything when it matters.",
+            "Keep failurePolicy: Fail for enforcement webhooks, or "
+            "make the fail-open choice explicit and alert on webhook "
+            "errors so the gap is visible.",
+        )
+    if selector_problems:
+        F.add(
+            "webhook-selector-widened",
+            "medium",
+            label,
+            "%s webhooks: %s" % (label, "; ".join(selector_problems)),
+            "Dropping the selector labels widens the webhook to "
+            "every namespace/object in scope: workloads that were "
+            "never subject to it can now be mutated, rejected, or "
+            "slowed by it.",
+            "Keep the selector labels, or widen in stages while "
+            "watching webhook latency and rejection rates.",
+        )
+
+
+def _check_apiservice(F, before, after, label):
+    if before.get("kind") != "APIService":
+        return
+    backend_problems = []
+    for field in ("name", "namespace"):
+        b_val = get(before, "spec", "service", field)
+        a_val = get(after, "spec", "service", field)
+        if b_val and a_val != b_val:
+            backend_problems.append(
+                "spec.service.%s: %s -> %s" % (field, b_val, a_val or "removed")
+            )
+    if backend_problems:
+        F.add(
+            "apiservice-backend-change",
+            "high",
+            label,
+            "%s %s" % (label, "; ".join(backend_problems)),
+            "The aggregated API group is now served by a different "
+            "backend Service (or none): kubectl and controllers "
+            "using this API surface hit a different implementation "
+            "with no rollout to roll back.",
+            "Confirm the new backend serves the same API contract, "
+            "or register a new version and migrate clients first.",
+        )
+    # Rotating caBundle (changed but present) stays clean; removing
+    # it leaves the aggregator unable to verify the backend.
+    if get(before, "spec", "caBundle") and not get(after, "spec", "caBundle"):
+        F.add(
+            "apiservice-cabundle-removed",
+            "medium",
+            label,
+            "%s spec.caBundle removed" % label,
+            "The aggregator can no longer verify the backend's "
+            "serving certificate, so requests to this API group "
+            "fail TLS verification or fall back to unverified "
+            "connections depending on configuration.",
+            "Keep caBundle set; rotate it by replacing the value, not by removing it.",
+        )
+    gv_problems = []
+    for field in ("group", "version"):
+        b_val = get(before, "spec", field)
+        a_val = get(after, "spec", field)
+        if b_val and a_val != b_val:
+            gv_problems.append("spec.%s: %s -> %s" % (field, b_val, a_val or "removed"))
+    if gv_problems:
+        F.add(
+            "apiservice-group-version-change",
+            "high",
+            label,
+            "%s %s" % (label, "; ".join(gv_problems)),
+            "The APIService now claims a different API "
+            "group/version: clients of the old group/version lose "
+            "their endpoint, and the new one may shadow another "
+            "registration.",
+            "Register the new group/version as its own APIService "
+            "and migrate clients before removing the old one.",
         )
 
 
@@ -2725,6 +3165,27 @@ def _check_networkpolicy(F, before, after, label):
                 "An allow-all rule quietly cancels the policy's protection.",
                 "Scope peers to the namespaces/pods that need access.",
             )
+
+    def _selector_nonempty(sel):
+        if not isinstance(sel, dict):
+            return False
+        return bool(sel.get("matchLabels")) or bool(sel.get("matchExpressions"))
+
+    bsel = get(before, "spec", "podSelector")
+    asel = get(after, "spec", "podSelector")
+    if _selector_nonempty(bsel) and not _selector_nonempty(asel):
+        F.add(
+            "networkpolicy-pod-selector-widened",
+            "high",
+            label,
+            "%s spec.podSelector emptied/removed (was %s)" % (label, _fmt(bsel)),
+            "An empty podSelector selects every pod in the namespace: "
+            "a policy written for one workload suddenly governs its "
+            "neighbours too, and the breakage lands on services this "
+            "change never mentioned.",
+            "Keep the selector scoped to the intended pods, or split "
+            "the namespace-wide policy into its own reviewed change.",
+        )
     btypes = set(get(before, "spec", "policyTypes", default=[]) or [])
     atypes = set(get(after, "spec", "policyTypes", default=[]) or [])
     if btypes - atypes:
@@ -2884,6 +3345,31 @@ def _check_cronjob(F, before, after, label):
             "writes interleaving.",
             "Confirm the job is idempotent and safe to run concurrently, "
             "or keep Forbid/Replace.",
+        )
+    b_start = _int_field(before.get("spec") or {}, "startingDeadlineSeconds")
+    a_start = _int_field(after.get("spec") or {}, "startingDeadlineSeconds")
+    if b_start is not None and a_start is None:
+        F.add(
+            "cronjob-starting-deadline-removed",
+            "medium",
+            label,
+            "%s spec.startingDeadlineSeconds: %d -> removed" % (label, b_start),
+            "Without a starting deadline a missed run can start "
+            "arbitrarily late, doing stale work long after its window "
+            "(and colliding with the next scheduled run).",
+            "Keep a starting deadline sized to how stale the work can "
+            "be before it should be skipped instead.",
+        )
+    elif b_start and a_start and b_start >= 1 and a_start >= 4 * b_start:
+        F.add(
+            "cronjob-starting-deadline-blowup",
+            "medium",
+            label,
+            "%s spec.startingDeadlineSeconds: %d -> %d" % (label, b_start, a_start),
+            "A missed run may now start %dx later than before, doing "
+            "stale work well outside its intended window." % (a_start // b_start),
+            "Confirm work that old is still worth running, or keep "
+            "the tighter deadline and alert on missed runs.",
         )
 
 
@@ -3125,6 +3611,48 @@ def _check_job(F, before, after, label):
             "before the deadline kills it." % (a_dead // b_dead),
             "Confirm the longer bound is for genuinely longer work, "
             "not to stop deadline kills from surfacing a hang.",
+        )
+    b_ttl = _int_field(bspec, "ttlSecondsAfterFinished")
+    a_ttl = _int_field(aspec, "ttlSecondsAfterFinished")
+    if (
+        a_ttl is not None
+        and a_ttl >= 0
+        and (b_ttl is None or (b_ttl >= 1 and a_ttl * 4 <= b_ttl and a_ttl < b_ttl))
+    ):
+        F.add(
+            "job-ttl-after-finished-cut",
+            "medium",
+            label,
+            "%s %s.ttlSecondsAfterFinished: %s -> %d"
+            % (label, path, "unset" if b_ttl is None else b_ttl, a_ttl),
+            "Finished Jobs are now deleted far sooner, taking their "
+            "logs and status with them before anyone debugs a failure.",
+            "Keep the TTL long enough to debug a failed run, or ship "
+            "job logs somewhere durable before shortening it.",
+        )
+    # completionMode defaults to NonIndexed when unset.
+    b_cm_raw = bspec.get("completionMode")
+    a_cm_raw = aspec.get("completionMode")
+    b_cm = b_cm_raw or "NonIndexed"
+    a_cm = a_cm_raw or "NonIndexed"
+    if b_cm != a_cm and {b_cm, a_cm} == {"Indexed", "NonIndexed"}:
+        F.add(
+            "job-completion-mode-change",
+            "medium",
+            label,
+            "%s %s.completionMode: %s -> %s"
+            % (
+                label,
+                path,
+                b_cm_raw or "unset (defaults to NonIndexed)",
+                a_cm_raw or "unset (defaults to NonIndexed)",
+            ),
+            "Switching completionMode between Indexed and NonIndexed "
+            "changes how completions are tracked; the field is immutable "
+            "on an existing Job, so apply fails or recreates the Job "
+            "and re-runs or loses in-flight work.",
+            "Keep completionMode unchanged on an existing Job, or create "
+            "a new Job/CronJob name to migrate completion tracking.",
         )
 
 
@@ -3572,6 +4100,76 @@ def _check_app_config(F, before, after, label):
                 )
         if (
             numeric
+            and bv > 0
+            and av > 0
+            and av != bv
+            and leaf
+            in ("shard_count", "num_shards", "total_shards", "shards", "shard_total")
+        ):
+            F.add(
+                "shard-count-change",
+                "high",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "Shard count is usually baked into key hashing and data "
+                "placement: changing it rehashes keys, moves data, and "
+                "can strand or duplicate records unless the store "
+                "supports online resharding and the migration is "
+                "already running.",
+                "Treat as a data migration with dual-write/backfill and "
+                "a read cutover, not a config tweak.",
+            )
+        if (
+            numeric
+            and bv > 0
+            and av > 0
+            and av != bv
+            and leaf
+            in (
+                "partition_count",
+                "num_partitions",
+                "total_partitions",
+                "partitions",
+            )
+        ):
+            F.add(
+                "partition-count-change",
+                "high" if av < bv else "medium",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "Partition count drives key-to-partition hashing and "
+                "consumer parallelism: raising it rehashes keys and "
+                "breaks per-key ordering for existing keys; lowering "
+                "it is unsupported in most log/queue systems and can "
+                "strand data.",
+                "Confirm the system supports the change online, plan "
+                "for ordering/rebalance effects, and stage it.",
+            )
+        if (
+            numeric
+            and bv > 0
+            and ("autoscal" in key_l or "scaling" in key_l)
+            and "target" in leaf
+            and "replica" not in leaf
+            and "count" not in leaf
+        ):
+            points = (av - bv) * 100 if bv <= 1 and av <= 1 else av - bv
+            if points >= 20:
+                F.add(
+                    "autoscaler-target-raised",
+                    "high" if points >= 40 else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Raising the autoscaler utilization target by 20+ "
+                    "points runs the same traffic on far fewer "
+                    "replicas with far less headroom: queueing delay "
+                    "climbs long before saturation, and scale-out "
+                    "starts only once latency is already hurt.",
+                    "Raise in small steps while watching p95/p99 "
+                    "latency and saturation, not just replica count.",
+                )
+        if (
+            numeric
             and 0 <= bv <= 100
             and 0 <= av <= 100
             and (
@@ -3641,7 +4239,11 @@ def compare_pair(F, before, after):
     _check_hpa(F, before, after, label)
     _check_pvc(F, before, after, label)
     _check_storage_class(F, before, after, label)
+    _check_persistent_volume(F, before, after, label)
+    _check_priority_class(F, before, after, label)
     _check_deletion_protection(F, before, after, label)
+    _check_admission_webhooks(F, before, after, label)
+    _check_apiservice(F, before, after, label)
     _check_rbac(F, before, after, label)
     _check_networkpolicy(F, before, after, label)
     _check_cronjob(F, before, after, label)
