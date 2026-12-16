@@ -23,9 +23,17 @@ one level — several mediums landing together is not a medium change.
 | `replicas-drastic-increase` | medium | Tripling replicas triples load on downstreams (DB connections, API quotas) and the bill. |
 | `strategy-max-unavailable-100` | critical/high | A rolling update allowed to take every replica down at once is a restart with extra steps. |
 | `strategy-max-unavailable-high`, `strategy-recreate` | medium/high | Same failure, smaller dose: Recreate guarantees a gap; >50% unavailable gambles on remaining capacity. |
+| `min-ready-seconds-lowered` | medium | `spec.minReadySeconds` decreased, or removed where it was set above 0 (unset defaults to 0) on a Deployment/StatefulSet: pods count as available sooner, so the rollout proceeds and PodDisruptionBudgets see healthy pods before the app has survived any traffic. Raising it, or setting it where unset, stays clean. |
+| `progress-deadline-removed` | medium | `spec.progressDeadlineSeconds` removed where it was set on a Deployment: a stuck rollout stops being reported as failed (`ProgressDeadlineExceeded`) and can sit broken indefinitely without an event anyone alerts on. Setting, raising, lowering, or leaving it unchanged stays clean. |
+| `pod-management-policy-parallel` | medium | StatefulSet `spec.podManagementPolicy` `OrderedReady` (or unset, which defaults to it) -> `Parallel`: pods no longer start/terminate in ordinal order, breaking ordered-bootstrap systems (quorum formation, primary-first startup) silently until a cold start. Returning to `OrderedReady` stays clean. |
+| `statefulset-partition-raised` | medium | StatefulSet `spec.updateStrategy.rollingUpdate.partition` increased where it was set: only ordinals >= partition update, so raising it mid-rollout strands the lower ordinals (often the primary) on the old version indefinitely with no error. Lowering it, or setting it where unset, stays clean. |
+| `daemonset-update-ondelete` | medium | DaemonSet `spec.updateStrategy.type` `RollingUpdate` (or unset, which defaults to it) -> `OnDelete`: rollouts stop being automatic, so a bad image/config lingers node by node until someone deletes each pod. Returning to `RollingUpdate` stays clean. |
+| `daemonset-max-unavailable-raised` | medium | DaemonSet `spec.updateStrategy.rollingUpdate.maxUnavailable` raised substantially (percentage above 25%, or a count of at least 5 and at least 4x the previous count; unset defaults to 1): a node-level agent (CNI, log collector, CSI) can be down on many nodes at once during the rollout. Small steps stay clean. |
 | `selector-change` | critical | Deployment/StatefulSet selectors are immutable; the apply fails mid-change or pods are orphaned from their controller. |
 | `selector-label-mismatch` | critical | Selector does not match template labels: rejected by the API server, or pods never adopted. |
 | `service-selector-change`, `service-selector-no-endpoints` | critical | A Service selecting labels no pod carries has zero endpoints — every request fails while pods look healthy. Classic "everything is green, nothing works". |
+| `service-publish-not-ready` | medium | `publishNotReadyAddresses` false/unset -> `true`: pods that are not Ready are published in DNS and endpoints and start receiving traffic. Turning it off stays clean. |
+| `service-health-check-port-change` | medium | `healthCheckNodePort` changed or removed on a `type: LoadBalancer`, `externalTrafficPolicy: Local` Service: the cloud load balancer's node health check can start failing every node and blackhole the Service. Unchanged ports, and Services without a Local load balancer, stay clean. |
 | `pod-label-change` | medium | Labels are an API: Services, NetworkPolicies, PDBs, dashboards and alerts select on them. |
 | `namespace-change` | critical | DNS names, NetworkPolicies, RBAC, quotas and hard-coded references all break at once. A move is a migration, not an edit. |
 | `probe-removed` (readiness high, liveness/startup medium) | high/medium | Without readiness, traffic hits pods that cannot serve; without liveness, dead pods are never restarted. Probes are usually deleted to stop flapping — which deletes the signal, not the cause. |
@@ -33,6 +41,10 @@ one level — several mediums landing together is not a medium change.
 | `pdb-deleted`, `pdb-weakened` | high | PodDisruptionBudgets are what stand between a node drain/upgrade and a self-inflicted outage. Deleting one is invisible until the next drain. |
 | `hpa-max-halved` | high | The ceiling binds exactly at the next traffic peak, when there is no time to raise it. |
 | `hpa-min-halved`, `hpa-drastic-increase` | medium | Floor/ceiling moves change warm capacity, scale-up latency, cost and downstream load envelopes. |
+| `pdb-unhealthy-eviction-always-allow` | medium | PDB `spec.unhealthyPodEvictionPolicy` set/changed to `AlwaysAllow` (unset defaults to `IfHealthyBudget`): voluntary disruptions can evict unhealthy pods even when the budget is exhausted, quietly weakening the protection the PDB exists for. Explicit `IfHealthyBudget`, removal back to default, and label changes stay clean. |
+| `hpa-scale-down-stabilization-cut` | medium | HPA `spec.behavior.scaleDown.stabilizationWindowSeconds` cut to under 60s, including newly set low against the 300s default: the autoscaler flaps, scaling down on a brief dip then scrambling back up under load. Raising it, explicit 300s, or removal back to default stays clean. |
+| `hpa-scale-up-disabled` | medium | HPA `spec.behavior.scaleUp.selectPolicy` set to `Disabled` (unset defaults to `Max`): scale-up is off entirely, so the next traffic spike queues or sheds load at the current replica count. Re-enabling stays clean. |
+| `hpa-scale-up-policy-cut` | medium | HPA `spec.behavior.scaleUp.policies` entry (matched by type and `periodSeconds`) `value` cut by 4x or more: scale-up is capped at a quarter or less of its previous rate, so a spike outruns the autoscaler. Raising the value, smaller cuts, and label changes stay clean. |
 | `container-removed`, `container-port-removed` | high | Sidecars (proxy, auth, log shipping) and declared ports have consumers that fail only after the change. |
 | `affinity-removed`, `tolerations-removed`, `node-selector-change` | medium | Placement guarantees vanish silently: replicas pile onto one node/AZ, or pods sit Pending on tainted/wrong nodes. |
 
@@ -45,11 +57,16 @@ one level — several mediums landing together is not a medium change.
 | `env-var-removed` | high | The app reverts to its built-in default, which may point at the wrong upstream or disable a safeguard. |
 | `env-var-changed`, `env-from-removed` | medium | Same propagation problem as ConfigMap changes; env takes effect on pod restart, so the fleet runs mixed config during rollout. |
 | `service-port-change`, `service-targetport-change`, `service-nodeport-change`, `service-port-removed` | high | Ports are hard-coded in clients, probes and firewall rules. Add-alongside-then-migrate beats renumber-in-place. |
+| `service-external-name-change` | high | `spec.externalName` changed or removed where it was set on a Service: every client of that Service name is silently redirected to a different host on the next DNS lookup, with no rollout to roll back. Setting it where unset stays clean. |
 | `ingress-host-change`, `ingress-tls-removed` | high | Hostnames are baked into DNS, certificates, client base URLs and bookmarks; removing TLS breaks HTTPS outright. |
 | `ingress-backend-change` | medium | Repointing traffic is a launch decision disguised as a YAML edit. |
+| `ingress-class-change` | medium | `spec.ingressClassName` changed or removed: a different controller (or the cluster default) takes over the Ingress, with different annotation semantics. Setting a class where none was set stays clean. |
+| `ingress-default-backend-change` | medium | `spec.defaultBackend` added or changed: unmatched traffic that used to 404 now lands on a real Service. |
 | `image-latest-or-untagged` | high | Unpinned images mean nodes run different builds at different times, and rollback cannot name what was running. Public postmortems repeat this one. |
 | `image-repo-change` | medium | A new repository is a new artifact with new provenance, not a version bump. |
 | `image-change` | low | The normal, healthy case: a pinned tag bump. Still recorded so the report names from/to. |
+| `image-pull-secret-removed` | medium | An `imagePullSecrets` entry removed from the pod spec: running pods keep working, but new pods can no longer pull from the private registry — the failure surfaces later, under pressure, as ImagePullBackOff on the next rollout or scale-up. Adding an entry stays clean. |
+| `image-pull-policy-weakened` | medium | `imagePullPolicy` weakened (Always -> IfNotPresent/Never, IfNotPresent -> Never; unset counts as the Kubernetes default for the tag): nodes keep running a stale cached image while the rollout reports success. Strengthening, and weakening to IfNotPresent on a digest-pinned image, stay clean. |
 | `container-command-change` | medium | Entrypoint/flag changes fail at start, or start without the flags that set ports and config paths. |
 | `resource-limits-removed` | high | One pod's leak becomes the node's OOM kill, taking neighbours with it. |
 | `resource-requests-removed`, `resource-*-halved` | medium | Requests drive scheduling and HPA maths; halving limits invites throttling/OOM at peak. |
@@ -61,6 +78,10 @@ one level — several mediums landing together is not a medium change.
 | `pvc-deleted`, `pvc-storage-shrink`, `volume-claim-template-change` | critical | PVCs cannot shrink and StatefulSet claim templates are immutable; forcing either recreates volumes. Data loss is the one incident class rollback cannot undo. |
 | `pvc-storage-class-change`, `pvc-access-modes-change` | high | Both are effectively recreate-and-migrate operations wearing an edit's clothes. |
 | `volume-removed`, `volume-mount-removed`, `volume-source-change` | high/medium | The app starts empty, loses its certs/config, or reads a different volume than intended. |
+| `storageclass-reclaim-policy-delete` | high | StorageClass `reclaimPolicy` `Retain` -> `Delete` (removal counts, unset defaults to `Delete`): the next PVC deletion destroys the underlying volume and its data instead of retaining it for recovery. Moving to `Retain` stays clean. |
+| `statefulset-service-name-change` | high | StatefulSet `spec.serviceName` changed or removed where it was set: the headless Service behind the pods' stable DNS names is swapped, so the apply fails (immutable in practice) or every peer-discovery address changes at once on recreate. Setting it where unset stays clean. |
+| `pvc-retention-policy-delete` | high | StatefulSet `persistentVolumeClaimRetentionPolicy.whenDeleted`/`whenScaled` -> `Delete` from `Retain`/unset (unset defaults to `Retain`): PVCs that used to survive now get deleted with the StatefulSet or on scale-down, taking the data with them. Returning to `Retain` stays clean. |
+| `storageclass-volume-expansion-disabled` | medium | StorageClass `allowVolumeExpansion: true -> false` or removed (unset defaults to false): volumes on the class can no longer be expanded in place, removing the recovery lever for a filling disk. Enabling expansion and unrelated parameter changes stay clean. |
 
 ## Access widening
 
@@ -69,12 +90,46 @@ one level — several mediums landing together is not a medium change.
 | `rbac-wildcard-added` | critical | `*` verbs/resources is admin over that scope; a compromised workload inherits it. |
 | `rbac-cluster-admin-binding` | critical | cluster-admin is break-glass, not a deployment convenience. |
 | `rbac-rules-added`, `rbac-subjects-added` | medium/high | Every permission grant widens the blast radius of a compromise; review for least privilege. |
-| `service-account-change` | high | The workload's identity and API permissions change wholesale in one line. |
+| `service-account-change` | high | `serviceAccountName` changed, added, or removed (removal falls back to the default account): the workload's identity and API permissions change wholesale in one line. |
 | `privileged-container`, `dangerous-capability-added` | critical | Privileged mode and broad capabilities (SYS_ADMIN, ALL) are container-escape paths to host root. |
-| `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled` | high | Each removes a layer of isolation that incident response later wishes existed. |
+| `privilege-escalation-allowed`, `run-as-root`, `host-network-enabled`, `host-pid-enabled`, `host-ipc-enabled` | high | Each removes a layer of isolation (`hostNetwork`, `hostPID`, `hostIPC` expose node network, processes, or IPC) that incident response later wishes existed. |
+| `readonly-root-filesystem-weakened` | medium | `securityContext.readOnlyRootFilesystem: true -> false` or removed (unset defaults to false): the root filesystem becomes writable, so a compromised process can drop binaries, rewrite config, and persist for the life of the pod. Strengthening stays clean. |
+| `host-port-binding` | medium | A container port gains a `hostPort`, or an existing `hostPort` changes value: the workload becomes reachable on the node IP at that port, bypassing the Service, and scheduling can fail where the port is taken. Removing a `hostPort` stays clean. |
+| `run-as-non-root-weakened` | medium | Effective `securityContext.runAsNonRoot: true -> false` or removed (container value overrides pod value, so removal at one level stays clean while the other still sets it; an explicit container `false` overrides a pod `true`): the admission-time check that refuses a root-running image disappears. Strengthening stays clean. |
+| `fsgroup-change` | medium | Pod `securityContext.fsGroup` changed or removed where it was set: mounted volumes are re-owned under the workload (recursive chown can stall pod start) and file permissions can break. Adding `fsGroup` where unset stays clean. |
+| `supplemental-group-added` | medium | A pod `securityContext.supplementalGroups` entry added: the process gains group access to any file owned by that group. Removing a group stays clean. |
+| `proc-mount-unmasked` | medium | Container `securityContext.procMount: Default`/unset -> `Unmasked`: masked `/proc` paths (for example `/proc/kcore`) become readable inside the container. Returning to `Default` stays clean. |
+| `share-process-namespace-enabled` | medium | `shareProcessNamespace: true` merges container PID namespaces so a compromised sidecar can inspect and signal the main container's processes. |
+| `host-users-weakened` | medium | Pod `hostUsers: false -> true` or removed (unset defaults to `true`): user-namespace isolation is dropped and container UIDs map directly onto host UIDs again. Enabling `hostUsers: false` or keeping it unchanged stays clean. |
+| `sysctl-added` | medium | A pod `securityContext.sysctls` entry added: a kernel parameter is set for the pod, possibly beyond node defaults or rejected by admission. Removing an entry stays clean. |
+| `sysctl-value-changed` | medium | An existing pod sysctl value changed: kernel behaviour (queue depths, shared-memory/message limits) is retuned under the workload with no other manifest signal. Unchanged values stay clean. |
+| `seccomp-unconfined`, `apparmor-unconfined` | high | `seccompProfile`/`appArmorProfile` set to `Unconfined` (pod or container level, including explicitly adding it): the syscall filter / LSM confinement is switched off in one word. |
+| `seccomp-profile-removed`, `apparmor-profile-removed` | medium | Profile deleted where it was set: confinement falls back to the node/kubelet default, which may be Unconfined. Removal stays clean when the other level (pod vs container) still confines. |
+| `resourcequota-hard-removed` | high | A `spec.hard` entry deleted: the namespace is unbounded for that resource and one runaway workload can consume the cluster. |
+| `resourcequota-hard-blowup` | medium | A `spec.hard` limit raised 4x or more (quantities and plain counts alike): the namespace ceiling jumps past the capacity/budget envelope sized for the old bound. Small raises stay clean. |
+| `limitrange-entry-removed` | high | A `spec.limits[]` entry (Container/Pod/PersistentVolumeClaim) deleted: new objects get no default requests/limits and no ceiling. |
+| `limitrange-max-removed` | high | A `max` ceiling deleted from an entry: one object can now claim far more of a node than the namespace was sized for. |
+| `limitrange-max-blowup` | medium | A `max` ceiling raised 4x or more: node capacity and quota envelopes sized for the old ceiling no longer hold. Small raises (2 -> 3) stay clean. |
+| `limitrange-default-removed` | medium | `default`/`defaultRequest` entries deleted: containers that omit resources silently lose their defaults, changing scheduling and eviction math. |
+| `dns-policy-change` | medium | `dnsPolicy` leaving the ClusterFirst family (to Default/None; unset counts as ClusterFirst): in-cluster service-name resolution changes silently. Removing an explicit ClusterFirst is a no-op and stays clean. |
+| `host-aliases-change` | medium | A `hostAliases` entry added or changed: pod-local hostname resolution is overridden, so traffic to a service name can land on an arbitrary IP, bypassing the Service. Removing an entry restores normal resolution and stays clean. |
+| `dns-nameservers-change` | medium | `dnsConfig.nameservers` changed (including set from unset): every lookup the pod makes goes to a different resolver; cluster service names may stop resolving and queries leak to the new operator. |
+| `runtime-class-change` | medium | `runtimeClassName` removed or swapped: the sandbox/isolation class changes under the workload. Adding one stays clean. |
+| `priority-class-removed` | medium | `priorityClassName` deleted: pods fall back to priority 0 and lose preemption/eviction fights. |
+| `priority-class-lowered` | medium | `system-node-critical`/`system-cluster-critical` swapped for a lower class. Custom-class comparisons need cluster knowledge and are not judged. |
+| `scheduling-gate-added` | medium | A pod `schedulingGates` entry added: gated pods stay Pending until an external controller removes the gate; if nothing does, the rollout stalls with no error. Removing a gate stays clean. |
+| `preemption-policy-never` | medium | `preemptionPolicy` unset/`PreemptLowerPriority` -> `Never`: the workload can no longer preempt lower-priority pods and may stay Pending under node pressure. Returning to `PreemptLowerPriority` or unset stays clean. |
+| `topology-spread-removed` | medium | A `topologySpreadConstraints` entry (matched by `topologyKey`) deleted: replicas can pile onto one zone/node again. |
+| `topology-spread-schedule-anyway` | medium | `whenUnsatisfiable: DoNotSchedule -> ScheduleAnyway` (removal counts, it is the default): the hard spread guarantee becomes best-effort. |
+| `topology-spread-max-skew-raised` | medium | `maxSkew` raised 3x or more (1 -> 10): most replicas can land in one domain while the constraint still passes. Small raises (1 -> 2) stay clean. |
+| `termination-grace-period-cut` | medium | `terminationGracePeriodSeconds` cut to a quarter or less (60 -> 5; unset counts as the 30s default): in-flight requests get SIGKILLed mid-drain. Small trims (60 -> 45) stay clean. |
+| `prestop-hook-removed` | medium | A container's `lifecycle.preStop` hook deleted: the drain/deregistration step before SIGTERM silently disappears. |
 | `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
 | `networkpolicy-types-removed` | medium | Dropping a policyType stops enforcing that direction entirely. |
 | `service-exposure-change` | medium | ClusterIP -> LoadBalancer/NodePort publishes a service that may never have been hardened for outside traffic. |
+| `service-source-ranges-widened` | high | `loadBalancerSourceRanges` removed, or given a range no old range covers (`/32 -> /0`, or a new range added): the load balancer's source allowlist opens up. Dropping or tightening a range, or adding an allowlist where there was none, stays clean. |
+| `service-traffic-policy-change` | medium | `externalTrafficPolicy` changed either way (unset counts as `Cluster`): `Cluster -> Local` can blackhole nodes with no local endpoint; `Local -> Cluster` loses the client source IP. |
+| `service-session-affinity-removed` | medium | `sessionAffinity: ClientIP` removed or set to `None`: sticky sessions silently stop sticking. Enabling affinity stays clean. |
 
 ## Lifecycle
 
@@ -82,6 +137,27 @@ one level — several mediums landing together is not a medium change.
 |---|---|---|
 | `resource-deleted` | medium–critical by kind | Deletion removes function/protection immediately; dependents fail at their next request or restart. Deprecate, watch for consumers, then delete. |
 | `resource-created` | low/medium | New resources need ownership labels and least-privilege review; new RBAC/NetworkPolicy/Namespace creations get medium. |
+| `finalizer-removed` | medium | A `metadata.finalizers` entry removed (evidence names it): whatever external cleanup the finalizer guaranteed (cloud load balancer, volume, DNS record) can now be skipped on deletion, leaking the external resource. Adding a finalizer stays clean. |
+| `owner-reference-removed` | medium | A `metadata.ownerReferences` entry removed (matched by uid, falling back to kind+name), or `blockOwnerDeletion: true -> false`/removed on a matched reference: garbage collection no longer cascades, so deleting the owner orphans the dependent. Adding a reference stays clean. |
+
+## Scheduled jobs and GitOps
+
+| Rule | Severity | Why |
+|---|---|---|
+| `cronjob-suspended` | high | A suspended CronJob silently stops running; for a billing, cleanup, or report job nobody notices until the missing output is noticed. |
+| `cronjob-schedule-frequency` | high | Estimated run rate up 4x or more (e.g. hourly -> every minute is 60x): downstream load, cost, and duplicate-work risk scale with it. Frequency is estimated from the cron expression, aliases included. |
+| `cronjob-schedule-changed` | medium | Any other schedule move: a slower cadence can starve consumers of the job's output, a shifted one can collide with other batch windows. |
+| `cronjob-concurrency-allow` | medium | `Forbid`/`Replace` -> `Allow` (including removing the field, which defaults to Allow) lets runs overlap a job written assuming it never overlaps itself. |
+| `argocd-prune-enabled` | critical | The next sync deletes resources Argo CD thinks are orphaned; after a path or chart change that can be a whole namespace's worth of "orphans". |
+| `argocd-destination-change` | critical | Pointing an Application at a different cluster/namespace is a migration wearing an edit's clothes. |
+| `argocd-target-revision-unpinned` | high | Pinned tag/SHA -> branch or `HEAD`: deploys become "whatever landed most recently" and rollback cannot name what was running. A pinned-tag bump stays clean. |
+| `argocd-source-change` | high | New `repoURL`/`path` means a different manifest set; combined with prune, the old source's resources become deletion candidates. |
+| `argocd-automated-sync-enabled`, `argocd-selfheal-enabled` | medium | Human-approved deploys become automatic; selfHeal reverts manual incident fixes while you are making them. |
+| `job-parallelism-blowup` | medium | `parallelism` up 4x or more (unset counts as 1; CronJob `jobTemplate` included): fan-out against the same downstream jumps in one change. |
+| `job-completions-blowup` | medium | `completions` up 4x or more: total work grows far past the reviewed scope. |
+| `job-backoff-limit-blowup` | medium | `backoffLimit` up 3x or more, counting removal of an explicit small limit (unset defaults to 6): a failing job retries far longer, re-hammering its downstream. |
+| `job-active-deadline-removed` / `job-active-deadline-blowup` | medium | Deadline removed (a hung job hangs until a human notices) or raised 4x or more. |
+| `automount-token-enabled` | medium | `automountServiceAccountToken: false` turned true or removed, on the ServiceAccount (removal defaults to true) or the pod spec (removal inherits the account setting): every pod carries an API token a compromised container inherits. |
 
 ## App config (plain YAML, no `kind`)
 
@@ -98,6 +174,44 @@ enough to change system behaviour, not on tuning noise (a pool going
 | `concurrency-blowup` / `concurrency-cut` | medium/high | In-flight concurrency is instantaneous downstream load and the backpressure protecting it. |
 | `rate-limit-removed` / `rate-limit-blowup` | high/medium | Zero usually means unlimited; tripling the admitted rate triples worst-case downstream load. |
 | `feature-flag-flip` | medium | A flag flip is a launch: full-traffic exposure of a new code path, and flipping back may not undo data it wrote. |
+| `cache-ttl-cut` / `cache-ttl-blowup` / `cache-disabled` | medium/high | Cutting TTL (or disabling the cache) sends absorbed traffic to the origin and can synchronise expiries into a stampede; a much longer TTL serves stale data rollback cannot purge. Token/session TTLs are not cache TTLs and are not flagged. |
+| `batch-size-blowup` / `batch-size-cut` | medium/high | A much larger batch multiplies memory, downstream payload, and poison-record blast radius; a much smaller one multiplies flush overhead and can cap throughput below arrival rate. |
+| `flag-rollout-blowup` | medium/high | Jumping a rollout cohort (e.g. 5% -> 100%) skips every intermediate signal; the new path meets full traffic, data variety, and load simultaneously. |
+
+## Plan-text rules (SQL migrations and Terraform plans, `--diff`)
+
+When `--diff` receives a SQL migration plan or Terraform plan text, these
+line-level rules flag irreversible or lock-inducing operations (comment lines
+starting with `--`, `#`, or `/*` are skipped; in a unified diff only
+added lines are judged, so removing a dangerous statement stays clean):
+
+| Rule | Severity | Why |
+|---|---|---|
+| `destructive-ddl` | critical | `DROP COLUMN`, `DROP TABLE`, and `TRUNCATE TABLE` are irreversible for running binaries and cannot be undone by code rollback. |
+| `sql-unscoped-dml` | critical | `DELETE FROM <table>` or `UPDATE <table> SET ...` without a `WHERE` clause affects every row in the table. Single-line and multi-line statements with `WHERE` stay clean. |
+| `sql-add-column-not-null` | high | `ADD COLUMN ... NOT NULL` without a `DEFAULT` fails on non-empty tables or rewrites the table under lock; add nullable, backfill, then constrain. Statements with `DEFAULT` stay clean. |
+| `sql-non-concurrent-index` | high | `CREATE [UNIQUE] INDEX` without `CONCURRENTLY` holds a write lock on live Postgres tables for the duration of the build. `CREATE [UNIQUE] INDEX CONCURRENTLY` stays clean. |
+| `sql-rename-schema-object` | high | `RENAME COLUMN`, `RENAME TABLE`, or `RENAME TO` breaks deployed binaries still reading the old name, and code rollback does not undo schema renames. |
+| `sql-set-not-null` | high | `ALTER TABLE ... SET NOT NULL` takes an exclusive lock and full table scan unless preceded by a backfill or validated `NOT VALID` `CHECK` constraint. |
+| `resource-destroy` | critical | Terraform plan lines showing resources to destroy or `skip_final_snapshot = true` risk unrecoverable data loss. |
+
+## GitHub Actions workflow rules (`--diff`)
+
+A workflow edit can hand a write token or cloud credentials to untrusted
+code while reviewing like a harmless YAML tweak, so diff mode checks
+workflow diffs too (the composite Action gets this for free on PR diffs).
+Single-line patterns judge added lines; combination patterns judge the
+after-state but fire only when the diff introduced a component, so an
+unrelated edit to a workflow that already had the shape stays clean.
+
+| Rule | Severity | Why |
+|---|---|---|
+| `gha-permissions-write-all` | critical | `permissions: write-all` gives every step, including third-party actions, a write token for the whole repo. |
+| `gha-permission-write` | high | A write scope is granted (`contents`, `packages`, `id-token`, ...). `id-token: write` can mint cloud credentials; verify the job needs it. Read scopes stay clean. |
+| `gha-pwn-request` | critical | `pull_request_target` (secrets + write token) combined with checking out `github.event.pull_request.head.*`: untrusted fork code runs privileged. |
+| `gha-script-injection` | high | Untrusted event text (issue/PR title or body, comment, branch name) interpolated into a `run:` script. Passing it via `env:` stays clean. |
+| `gha-self-hosted-public-trigger` | high | `runs-on: self-hosted` on a workflow public/fork events can trigger: untrusted code on your machine/network. |
+| `gha-action-unpinned` | medium | `uses:` pinned by mutable tag/branch instead of a full commit SHA; the tag can move to different code. SHA pins and local actions stay clean. |
 
 ## Rollback-plan checks (`rollback_check.py`)
 

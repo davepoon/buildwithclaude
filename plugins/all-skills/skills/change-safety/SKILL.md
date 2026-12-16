@@ -33,7 +33,11 @@ kubectl kustomize overlays/prod > /tmp/after.yaml   # and the same at the base c
 
 If all you have is a patch, `risk_check.py --diff` works but is weaker
 (line heuristics, no semantics). Say so in your report and prefer
-manifests whenever they can be rendered.
+manifests whenever they can be rendered. Diff mode also checks GitHub
+Actions workflow edits in the patch (write permissions, pwn-request
+checkout, script injection, self-hosted runners on public triggers,
+tag-pinned actions) — run it on any PR that touches
+`.github/workflows/`, not just manifests.
 
 ### 2. Run the risk check
 
@@ -46,7 +50,8 @@ python3 scripts/risk_check.py --before manifests/before --after manifests/after 
 Output: `risk_level` (low/medium/high/critical), `gate`, `findings`
 (each: rule, severity, resource, evidence, message, remediation), and
 `blast_radius` (resources touched, namespaces, kinds, replicas
-before/after, stateful or not).
+before/after, stateful or not). For CI/code-scanning consumers,
+`--format sarif` emits the same findings as SARIF 2.1.0 instead.
 
 ### 3. Verify the rollback plan
 
