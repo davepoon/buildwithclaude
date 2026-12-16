@@ -1379,6 +1379,59 @@ def _check_confinement(F, bsc, asc, label, where, fallback_sc=None):
             )
 
 
+def _selinux_options(security_context):
+    opts = (security_context or {}).get("seLinuxOptions")
+    return opts if isinstance(opts, dict) and opts else None
+
+
+def _check_selinux(F, bsc, asc, label, where, fallback_sc=None):
+    """SELinux options, pod or container level.
+
+    Container options override pod options, so removing one level
+    while the other still sets options is not a weakening (the
+    caller passes that still-setting context as fallback_sc).
+    Adding options where none were set stays clean; changing the
+    type or level of set options fires, since either can move the
+    workload to a less confined mandatory-access-control label.
+    """
+    b_opts = _selinux_options(bsc)
+    a_opts = _selinux_options(asc)
+    if b_opts is None:
+        return
+    if a_opts is None:
+        if _selinux_options(fallback_sc) is not None:
+            return  # the other level still sets options
+        F.add(
+            "selinux-options-weakened",
+            "medium",
+            label,
+            "%s %s seLinuxOptions: set -> removed" % (label, where),
+            "The explicit SELinux label disappears and confinement "
+            "falls back to the node/runtime default, loosening "
+            "mandatory access control with no other manifest signal.",
+            "Keep seLinuxOptions explicit, or confirm the default "
+            "label on every target node is at least as confined.",
+        )
+        return
+    changed = [
+        "%s: %s -> %s" % (field, b_opts.get(field), a_opts.get(field))
+        for field in ("type", "level")
+        if b_opts.get(field) != a_opts.get(field)
+    ]
+    if changed:
+        F.add(
+            "selinux-options-weakened",
+            "medium",
+            label,
+            "%s %s seLinuxOptions %s" % (label, where, ", ".join(changed)),
+            "A type/level change can move the workload to a less "
+            "confined SELinux label while the manifest looks like a "
+            "routine tweak.",
+            "Confirm the new label is at least as confined on every "
+            "target node before shipping.",
+        )
+
+
 def _check_security_context(F, b, a, label, name, pod_sc=None):
     bsc = b.get("securityContext") or {}
     asc = a.get("securityContext") or {}
@@ -1466,6 +1519,9 @@ def _check_security_context(F, b, a, label, name, pod_sc=None):
     _check_confinement(
         F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
     )
+    _check_selinux(
+        F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
+    )
 
 
 def _check_pod_spec(F, before, after, label):
@@ -1490,6 +1546,46 @@ def _check_pod_spec(F, before, after, label):
         "pod securityContext",
         fallback_sc=container_fallback,
     )
+    selinux_fallback = {}
+    if after_containers and all(
+        _selinux_options(c.get("securityContext")) is not None for c in after_containers
+    ):
+        selinux_fallback = {"seLinuxOptions": {"type": "container_t"}}
+    _check_selinux(
+        F,
+        bps.get("securityContext"),
+        aps.get("securityContext"),
+        label,
+        "pod securityContext",
+        fallback_sc=selinux_fallback,
+    )
+
+    # Ephemeral containers are a live-debugging tool; one appearing
+    # in a manifest ships a debug shell with the next rollout.
+    # Removal stays clean: ephemeral containers are immutable on a
+    # running pod, so dropping one from the manifest cannot kill a
+    # debugging session already attached.
+    def _ephemeral_names(pod):
+        return {
+            c.get("name")
+            for c in pod.get("ephemeralContainers") or []
+            if isinstance(c, dict) and c.get("name")
+        }
+
+    added_ephemeral = sorted(_ephemeral_names(aps) - _ephemeral_names(bps))
+    if added_ephemeral:
+        F.add(
+            "ephemeral-container-added",
+            "medium",
+            label,
+            "%s pod spec ephemeralContainers += %s"
+            % (label, ", ".join(repr(n) for n in added_ephemeral)),
+            "A debug container baked into the workload manifest "
+            "ships to production on the next rollout, often with "
+            "broader privileges or host access than the app itself.",
+            "Debug with kubectl debug against the live pod instead; "
+            "keep ephemeralContainers out of the shipped manifest.",
+        )
 
     # runAsNonRoot: the container value overrides the pod value, so
     # judge the effective setting per container. Removing the pod
