@@ -4205,6 +4205,63 @@ def _check_job(F, before, after, label):
                 "Keep the successPolicy rule, or confirm the stricter "
                 "completion bar is intended.",
             )
+    # suspend defaults to false when unset; suspending a Job deletes
+    # its active pods and starts no new ones.
+    b_susp = bspec.get("suspend")
+    a_susp = aspec.get("suspend")
+    if b_susp is not True and a_susp is True:
+        F.add(
+            "job-suspended",
+            "medium",
+            label,
+            "%s %s.suspend: %s -> true"
+            % (
+                label,
+                path,
+                "false" if b_susp is False else "unset (defaults to false)",
+            ),
+            "The Job is suspended: active pods are deleted and no "
+            "new pods start, so the work silently stops while the "
+            "manifest looks deployed.",
+            "Unsuspend the Job, or name who resumes it and when "
+            "if the pause is deliberate.",
+        )
+    # Indexed-Job failure limits: raising either, or removing it
+    # (falls back to the overall backoffLimit), lets a broken shard
+    # burn compute far longer before the Job is marked failed.
+    for field in ("backoffLimitPerIndex", "maxFailedIndexes"):
+        b_val = _int_field(bspec, field)
+        a_val = _int_field(aspec, field)
+        if b_val is None:
+            continue
+        if field not in aspec:
+            F.add(
+                "job-index-failure-limit-raised",
+                "medium",
+                label,
+                "%s %s.%s: %d -> removed" % (label, path, field, b_val),
+                "The per-index failure limit is gone, so failing "
+                "indexes fall back to the overall backoffLimit: a "
+                "broken shard retries far longer and the failure "
+                "signal arrives late.",
+                "Keep the indexed failure limit, or confirm the "
+                "overall backoffLimit is the intended bound.",
+            )
+        elif a_val is not None and (
+            (b_val >= 1 and a_val >= 4 * b_val) or (b_val == 0 and a_val > 0)
+        ):
+            F.add(
+                "job-index-failure-limit-raised",
+                "medium",
+                label,
+                "%s %s.%s: %d -> %d" % (label, path, field, b_val, a_val),
+                "Failing indexes now retry far longer, or far more "
+                "indexes may fail, before the Job is marked failed: "
+                "a broken shard burns compute and delays the "
+                "failure signal.",
+                "Keep the indexed failure limit deliberate: confirm "
+                "the failures are transient enough to justify it.",
+            )
 
 
 def _check_service_account(F, before, after, label):
