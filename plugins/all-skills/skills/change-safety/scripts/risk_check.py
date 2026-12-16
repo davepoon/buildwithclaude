@@ -735,6 +735,26 @@ def _check_rollout_timing(F, before, after, label):
             "Keep progressDeadlineSeconds set; raise it if rollouts "
             "legitimately need longer, rather than removing it.",
         )
+    # paused defaults to false when unset; pausing freezes the rollout
+    # while the manifest still applies cleanly.
+    b_paused = get(before, "spec", "paused")
+    a_paused = get(after, "spec", "paused")
+    if b_paused is not True and a_paused is True:
+        F.add(
+            "deployment-paused",
+            "medium",
+            label,
+            "%s spec.paused: %s -> true"
+            % (
+                label,
+                "false" if b_paused is False else "unset (defaults to false)",
+            ),
+            "The rollout is frozen: the manifest applies and looks "
+            "deployed, but no new pods roll out, so this change "
+            "silently never reaches production.",
+            "Unpause the Deployment, or name who resumes it and when "
+            "if the freeze is deliberate.",
+        )
 
 
 def _int_or_none(value):
@@ -4147,6 +4167,44 @@ def _check_job(F, before, after, label):
             "Keep manualSelector false unless you are explicitly managing "
             "the Job selector and matching pod template labels by hand.",
         )
+    # successPolicy: dropping the policy, or rules in it, makes an
+    # indexed Job wait for every index instead of succeeding early.
+    b_sp = bspec.get("successPolicy")
+    a_sp = aspec.get("successPolicy")
+    if isinstance(b_sp, dict) and b_sp:
+
+        def _success_rules(policy):
+            if not isinstance(policy, dict):
+                return 0
+            rules_list = policy.get("rules")
+            return len(rules_list) if isinstance(rules_list, list) else 0
+
+        b_rules = _success_rules(b_sp)
+        a_rules = _success_rules(a_sp)
+        if not isinstance(a_sp, dict) or not a_sp:
+            F.add(
+                "job-success-policy-weakened",
+                "medium",
+                label,
+                "%s %s.successPolicy: set -> removed" % (label, path),
+                "An indexed Job that used to succeed early on a subset "
+                "of indexes now waits for every index, so one slow or "
+                "stuck index holds the whole job open.",
+                "Keep successPolicy, or confirm every index must "
+                "succeed before the job counts as done.",
+            )
+        elif a_rules < b_rules:
+            F.add(
+                "job-success-policy-weakened",
+                "medium",
+                label,
+                "%s %s.successPolicy.rules: %d -> %d" % (label, path, b_rules, a_rules),
+                "A successPolicy rule was dropped: indexes that used "
+                "to satisfy the job early no longer do, so one slow "
+                "or stuck index can hold the whole job open.",
+                "Keep the successPolicy rule, or confirm the stricter "
+                "completion bar is intended.",
+            )
 
 
 def _check_service_account(F, before, after, label):
