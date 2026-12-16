@@ -2187,6 +2187,54 @@ def _check_service(F, before, after, label):
             "Keep the allocated clusterIP; create a new Service and "
             "migrate consumers explicitly if the address must change.",
         )
+    b_lbc = get(before, "spec", "loadBalancerClass")
+    a_lbc = get(after, "spec", "loadBalancerClass")
+    # Setting it where unset stays clean; changing or removing it
+    # swaps the provisioning implementation under a live Service.
+    if b_lbc and a_lbc != b_lbc:
+        F.add(
+            "service-load-balancer-class-change",
+            "high",
+            label,
+            "%s spec.loadBalancerClass: %s -> %s" % (label, b_lbc, a_lbc or "removed"),
+            "loadBalancerClass selects which load-balancer "
+            "implementation provisions this Service and is immutable "
+            "after creation: changing or removing it fails apply or "
+            "forces recreating the Service, dropping the existing "
+            "load balancer and its address.",
+            "Create a new Service with the target loadBalancerClass "
+            "and migrate clients/DNS explicitly instead of editing "
+            "it in place.",
+        )
+    b_pol = get(before, "spec", "ipFamilyPolicy")
+    a_pol = get(after, "spec", "ipFamilyPolicy")
+    b_fams = get(before, "spec", "ipFamilies")
+    a_fams = get(after, "spec", "ipFamilies")
+    # Setting either field where unset stays clean; changing or
+    # removing a set value flips single-stack/dual-stack behaviour
+    # under live clients.
+    if (b_pol and a_pol != b_pol) or (b_fams and a_fams != b_fams):
+        F.add(
+            "service-ip-family-change",
+            "high",
+            label,
+            "%s spec.ipFamilyPolicy/ipFamilies: %s/%s -> %s/%s"
+            % (
+                label,
+                b_pol or "unset",
+                b_fams or "unset",
+                a_pol or "removed",
+                a_fams or "removed",
+            ),
+            "IP family fields are immutable after creation in "
+            "practice: changing or removing them fails apply or "
+            "forces recreating the Service, and a single-stack to "
+            "dual-stack flip (or the reverse) can break clients "
+            "that only resolve one address family.",
+            "Create a new Service with the target IP family "
+            "settings and migrate clients/DNS explicitly instead "
+            "of editing it in place.",
+        )
 
 
 def _cidr_covered(cidr, ranges):
@@ -2727,6 +2775,52 @@ def _check_pvc(F, before, after, label):
                 "it is needed (e.g. ReadWriteMany -> ReadWriteOnce).",
                 "Confirm every consumer's mount mode still works.",
             )
+        b_mode = get(before, "spec", "volumeMode")
+        a_mode = get(after, "spec", "volumeMode")
+        # Setting it where unset (explicit Filesystem, the default)
+        # stays clean; changing or removing it where set is flagged.
+        if b_mode and a_mode != b_mode:
+            F.add(
+                "pvc-volume-mode-change",
+                "high",
+                label,
+                "%s spec.volumeMode: %s -> %s" % (label, b_mode, a_mode or "removed"),
+                "volumeMode is immutable after creation and decides "
+                "whether the volume is presented to pods as a "
+                "filesystem or a raw block device: an in-place edit "
+                "fails apply or forces recreating the claim, which "
+                "can mean data loss if the old claim is deleted first.",
+                "Create a new PVC with the target volumeMode and "
+                "migrate the data explicitly; do not edit in place.",
+            )
+        for field in ("dataSource", "dataSourceRef"):
+            b_src = get(before, "spec", field)
+            a_src = get(after, "spec", field)
+            # Setting it where unset stays clean; changing or
+            # removing it where set repoints the clone/restore
+            # origin of the claim's data.
+            if b_src and a_src != b_src:
+                F.add(
+                    "pvc-data-source-change",
+                    "high",
+                    label,
+                    "%s spec.%s: %s -> %s"
+                    % (
+                        label,
+                        field,
+                        b_src.get("name", b_src) if isinstance(b_src, dict) else b_src,
+                        (a_src.get("name", a_src) if isinstance(a_src, dict) else a_src)
+                        or "removed",
+                    ),
+                    "The data source a claim was cloned or restored "
+                    "from is immutable after creation: editing it "
+                    "fails apply or forces recreating the claim, "
+                    "and a recreated claim cloned from a different "
+                    "source silently starts from different data.",
+                    "Create a new PVC with the target data source "
+                    "and verify its contents explicitly; do not "
+                    "edit the existing claim in place.",
+                )
     if get(before, "spec", "volumeClaimTemplates") and get(
         before, "spec", "volumeClaimTemplates"
     ) != get(after, "spec", "volumeClaimTemplates"):
