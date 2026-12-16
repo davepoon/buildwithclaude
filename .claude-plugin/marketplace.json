@@ -25,6 +25,32 @@
   },
   "plugins": [
     {
+      "name": "subagent-gate",
+      "description": "Zero-dependency PreToolUse policy gate for Claude Code subagent spawns. Enforces explicit model, effort, and lean subagent_type before spawn; fails open by design with a 10-minute loop breaker and offline JSONL transcript verifier.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Ahmed Mustafa",
+        "url": "https://github.com/csa7mdm"
+      },
+      "homepage": "https://github.com/csa7mdm/subagent-gate",
+      "repository": "https://github.com/csa7mdm/subagent-gate",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "hooks",
+        "pretooluse",
+        "subagent",
+        "policy-gate",
+        "cost-control"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "csa7mdm/subagent-gate",
+        "sha": "e45acfe1d7bbfc54bc3563fc9f43331c1249e4b7"
+      }
+    },
+    {
       "name": "commentwatchdog",
       "description": "Moderate comments and DMs on your Instagram accounts and Facebook Pages by asking: hide or delete spam comments on posts and ads, build comment-to-DM automations and set up AI agents that answer comments and DMs. Connects the hosted CommentWatchDog MCP server (https://app.commentwatchdog.com/api/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when and how to use it. Going live, sending and deleting wait for your yes. Needs a CommentWatchDog account (free trial available).",
       "version": "1.0.0",
