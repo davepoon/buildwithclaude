@@ -9233,6 +9233,35 @@
         "repo": "ozko00/setsuzei",
         "sha": "3b575d0a91b600628c12344e15031166b511922f"
       }
+    },
+    {
+      "name": "raphael-visual-skills",
+      "description": "Offline zero-dependency static auditor for web visual assets (OpenGraph/Twitter cards, favicon/PWA icon matrices, and >500 KB LCP images) plus deterministic HEX-locked visual and video storyboard prompt workflows.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Raphael AI (RAPHAEL AI PTE. LTD.)",
+        "url": "https://raphael.app"
+      },
+      "homepage": "https://raphael.app",
+      "repository": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "visual-assets",
+        "opengraph",
+        "og-image",
+        "favicon",
+        "prompt-engineering",
+        "image-generation",
+        "video-storyboard",
+        "web-performance",
+        "lcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "RaphaelAI-OpenLab/raphael-agent-skills",
+        "sha": "118591825da62546d8f594c4aa488b6ce98355e7"
+      }
     }
   ]
 }
