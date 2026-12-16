@@ -1110,6 +1110,56 @@ def _check_containers(F, before, after, label):
                     "Leave stdin/tty unset in production unless a human "
                     "genuinely attaches to this container.",
                 )
+        # workingDir decides where the process starts, so relative
+        # config/data paths resolve against it. Changing, removing, or
+        # adding one where unset all move that anchor silently; the
+        # container can crash-loop or read the wrong files.
+        b_workdir = b.get("workingDir")
+        a_workdir = a.get("workingDir")
+        if a_workdir != b_workdir:
+            F.add(
+                "working-dir-change",
+                "medium",
+                label,
+                "%s container %r workingDir: %s -> %s"
+                % (label, name, b_workdir or "(unset)", a_workdir or "(unset)"),
+                "The process starts in a different directory, so "
+                "relative config/data paths resolve somewhere else and "
+                "the container can crash-loop or read the wrong files.",
+                "Confirm every relative path the app opens still "
+                "resolves from the new workingDir, or keep the old one.",
+            )
+        # mountPropagation: Bidirectional lets mounts created inside
+        # the container propagate back to the host. Production
+        # workloads almost never need it; switching away stays clean.
+        # A newly added Bidirectional mount on an existing container
+        # fires too (matched by name/mountPath, absent before = unset).
+        b_mounts = {
+            (m.get("name"), m.get("mountPath")): m.get("mountPropagation")
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            if m.get("mountPropagation") != "Bidirectional":
+                continue
+            b_prop = b_mounts.get((m.get("name"), m.get("mountPath")))
+            if b_prop != "Bidirectional":
+                F.add(
+                    "mount-propagation-bidirectional",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].mountPropagation: "
+                    "%s -> Bidirectional"
+                    % (label, name, m.get("name"), b_prop or "(unset)"),
+                    "Mounts created inside the container now propagate "
+                    "back to the host, which production workloads "
+                    "almost never need.",
+                    "Keep mountPropagation unset/None or "
+                    "HostToContainer unless host mount propagation is "
+                    "the explicit point of this workload.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
