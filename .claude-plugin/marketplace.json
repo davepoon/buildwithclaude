@@ -9127,6 +9127,31 @@
         "repo": "modjolt/modjolt",
         "sha": "4ba8209b6c44845edde198134e7422c6d873fe92"
       }
+    },
+    {
+      "name": "hushout",
+      "description": "Redacts recognised secrets (exact values from local .env files plus common key formats) from successful tool output before Claude sees it, blocks prompts that contain secrets or attach secret files like @.env, and asks before redaction markers are written back to files. Local-only, zero runtime dependencies.",
+      "version": "0.4.1",
+      "author": {
+        "name": "Nivethan Karalasingam",
+        "url": "https://github.com/Nivethan1"
+      },
+      "homepage": "https://github.com/Nivethan1/hushout",
+      "repository": "https://github.com/Nivethan1/hushout",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "secrets",
+        "redaction",
+        "dotenv",
+        "hooks"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "Nivethan1/hushout",
+        "sha": "5d4e62cbd2fd49dc7e8259f615a835b31c0a58ed"
+      }
     }
   ]
 }
