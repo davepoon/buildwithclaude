@@ -1160,6 +1160,72 @@ def _check_containers(F, before, after, label):
                     "HostToContainer unless host mount propagation is "
                     "the explicit point of this workload.",
                 )
+        # lifecycle.stopSignal decides which signal shutdown sends.
+        # Changing or removing it, or adding one where unset (which
+        # overrides the image STOPSIGNAL / SIGTERM default), can leave
+        # an app that only handles the old signal ignoring shutdown
+        # until SIGKILL after the grace period.
+        b_stop = get(b, "lifecycle", "stopSignal")
+        a_stop = get(a, "lifecycle", "stopSignal")
+        if a_stop != b_stop:
+            F.add(
+                "stop-signal-change",
+                "medium",
+                label,
+                "%s container %r lifecycle.stopSignal: %s -> %s"
+                % (label, name, b_stop or "(unset)", a_stop or "(unset)"),
+                "Shutdown now sends a different signal; an app that "
+                "only handles the old one can ignore it and get "
+                "SIGKILLed after the grace period, dropping "
+                "in-flight work.",
+                "Confirm the app handles the new signal and drains "
+                "within terminationGracePeriodSeconds, or keep the "
+                "old stopSignal.",
+            )
+        # volumeMount subPath/subPathExpr pick a subdirectory of the
+        # volume. Changing, adding, or removing one on an existing
+        # mount (matched by name/mountPath) silently points the
+        # container at different data. A wholly new mount stays
+        # clean: it is a deliberate new mount, not a retarget.
+        b_subpaths = {
+            (m.get("name"), m.get("mountPath")): (
+                m.get("subPath"),
+                m.get("subPathExpr"),
+            )
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if key not in b_subpaths:
+                continue
+            b_sub, b_expr = b_subpaths[key]
+            for field, b_val in (("subPath", b_sub), ("subPathExpr", b_expr)):
+                a_val = m.get(field)
+                if a_val != b_val:
+                    F.add(
+                        "volume-subpath-change",
+                        "medium",
+                        label,
+                        "%s container %r volumeMounts[%s].%s: %s -> %s"
+                        % (
+                            label,
+                            name,
+                            m.get("name"),
+                            field,
+                            b_val or "(unset)",
+                            a_val or "(unset)",
+                        ),
+                        "The mount now points at a different "
+                        "subdirectory of the same volume, so the "
+                        "container reads or writes different data "
+                        "with no error.",
+                        "Confirm the new subdirectory holds the data "
+                        "this container expects, or keep the old "
+                        "subPath.",
+                    )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
