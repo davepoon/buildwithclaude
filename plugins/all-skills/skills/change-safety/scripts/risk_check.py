@@ -2231,6 +2231,52 @@ def _check_service(F, before, after, label):
             "Confirm zone/node endpoint capacity and cross-zone cost "
             "under the new distribution before shipping.",
         )
+    # sessionAffinityConfig.clientIP.timeoutSeconds: cutting the sticky
+    # timeout by 4x or more expires client affinity far sooner than
+    # clients expect. Raising it, smaller cuts, and setting it where
+    # unset stay clean.
+    b_timeout = _int_or_none(
+        get(before, "spec", "sessionAffinityConfig", "clientIP", "timeoutSeconds")
+    )
+    a_timeout = _int_or_none(
+        get(after, "spec", "sessionAffinityConfig", "clientIP", "timeoutSeconds")
+    )
+    if b_timeout and a_timeout is not None and a_timeout * 4 <= b_timeout:
+        F.add(
+            "service-session-affinity-timeout-cut",
+            "medium",
+            label,
+            "%s spec.sessionAffinityConfig.clientIP.timeoutSeconds: %s -> %s"
+            % (label, b_timeout, a_timeout),
+            "Sticky-session affinity expires at least 4x sooner, so "
+            "clients that reconnect after a short idle gap land on a "
+            "different pod and lose in-pod sessions and local caches.",
+            "Keep the timeout, or confirm clients tolerate losing "
+            "affinity after the shorter idle gap before shipping.",
+        )
+    # ports[].appProtocol: changing or removing it on a named port
+    # changes how load balancers and service meshes interpret the
+    # protocol. Setting it where unset, and newly added ports, stay
+    # clean.
+    for name in sorted(set(bports) & set(aports), key=str):
+        if not isinstance(name, str):
+            continue
+        b_proto = bports[name].get("appProtocol")
+        a_proto = aports[name].get("appProtocol")
+        if b_proto and a_proto != b_proto:
+            F.add(
+                "service-port-app-protocol-change",
+                "medium",
+                label,
+                "%s spec.ports[%s].appProtocol: %s -> %s"
+                % (label, name, b_proto, a_proto or "removed"),
+                "Load balancers and service meshes interpret this "
+                "port's protocol differently, which can break TLS "
+                "passthrough, HTTP/2 negotiation, or health checks "
+                "without any port number changing.",
+                "Confirm the load balancer / mesh configuration "
+                "matches the new appProtocol before shipping.",
+            )
     b_aff = get(before, "spec", "sessionAffinity")
     a_aff = get(after, "spec", "sessionAffinity")
     if b_aff == "ClientIP" and a_aff != "ClientIP":
