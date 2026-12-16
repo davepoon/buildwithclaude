@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "every-signal": {
-      "type": "http",
-      "url": "https://everysignal.com/mcp/directory?ref=buildwithclaude"
-    }
-  }
-}

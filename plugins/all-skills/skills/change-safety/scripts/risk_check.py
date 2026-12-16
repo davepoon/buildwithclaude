@@ -1629,6 +1629,58 @@ def _check_pod_spec(F, before, after, label):
             "level, and fix the image to run as a non-root UID "
             "instead of dropping the guard.",
         )
+
+    # windowsOptions.hostProcess: the container value overrides the
+    # pod value (pod-level windowsOptions is the default for every
+    # container), so judge the effective setting per container,
+    # init containers included. Turning it on at either level
+    # fires for each container it newly applies to; an explicit
+    # container false stays clean under a pod true, and turning it
+    # off at either level stays clean.
+    def _effective_host_process(container_sc, pod_sc):
+        for sc in (container_sc, pod_sc):
+            opts = (sc or {}).get("windowsOptions")
+            if isinstance(opts, dict) and opts.get("hostProcess") is not None:
+                return opts.get("hostProcess")
+        return None
+
+    host_process = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            # A wholly new workload has no before state to weaken.
+            continue
+        # A container added to an existing workload starts from an
+        # unset container baseline; only the pod-level before value
+        # can already have applied to it.
+        b_eff = _effective_host_process(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_host_process(
+            c.get("securityContext"), aps.get("securityContext")
+        )
+        if a_eff is True and b_eff is not True:
+            host_process.append(
+                "%r: %s -> true"
+                % (c.get("name"), "false" if b_eff is False else "unset")
+            )
+    if host_process:
+        F.add(
+            "windows-host-process-enabled",
+            "high",
+            label,
+            "%s securityContext.windowsOptions.hostProcess enabled "
+            "for container(s) %s" % (label, ", ".join(host_process)),
+            "A Windows host-process container runs directly on the "
+            "host, outside normal container isolation: the Windows "
+            "equivalent of a privileged escape hatch, easy to miss "
+            "in the nested windowsOptions block.",
+            "Keep hostProcess unset/false unless the workload is "
+            "node infrastructure that must run on the Windows host, "
+            "and scope that exception to the one container that "
+            "needs it.",
+        )
     # Pod group ownership: changing or dropping a set fsGroup
     # re-owns mounted volumes under the workload; adding a
     # supplemental group quietly grants group file access.
@@ -1652,6 +1704,28 @@ def _check_pod_spec(F, before, after, label):
             "Confirm the volume contents and permissions work "
             "under the new group, and expect a slow first mount "
             "while ownership is rewritten.",
+        )
+    # fsGroupChangePolicy: switching to Always makes the kubelet
+    # recursively chown/chmod every file on mounted volumes at
+    # pod start. Unset defaults to OnRootMismatch, so removal and
+    # switching back stay clean; only landing on Always from
+    # OnRootMismatch/unset fires.
+    b_policy = b_pod_sc.get("fsGroupChangePolicy")
+    a_policy = a_pod_sc.get("fsGroupChangePolicy")
+    if a_policy == "Always" and b_policy != "Always":
+        F.add(
+            "fsgroup-change-policy-always",
+            "medium",
+            label,
+            "%s pod securityContext.fsGroupChangePolicy: %s -> Always"
+            % (label, b_policy if b_policy is not None else "unset"),
+            "The kubelet will recursively chown/chmod every file "
+            "on mounted volumes at pod start: on a large volume "
+            "that stalls startup for minutes and rewrites "
+            "permissions under the workload's data.",
+            "Keep OnRootMismatch (the default) unless volume "
+            "ownership is actually drifting, and expect a slow "
+            "first start on large volumes if Always is intended.",
         )
     b_groups = set(b_pod_sc.get("supplementalGroups") or [])
     a_groups = set(a_pod_sc.get("supplementalGroups") or [])
