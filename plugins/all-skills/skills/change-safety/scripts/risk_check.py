@@ -1226,6 +1226,80 @@ def _check_containers(F, before, after, label):
                         "this container expects, or keep the old "
                         "subPath.",
                     )
+        # volumeMount readOnly: dropping it on an existing mount
+        # (matched by name/mountPath) lets the container write to data
+        # it could only read before, including shared config/secret
+        # volumes. A wholly new writable mount stays clean: it is a
+        # deliberate new mount, like the subPath rule above.
+        b_readonly = {
+            (m.get("name"), m.get("mountPath")): m.get("readOnly") is True
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if b_readonly.get(key) and m.get("readOnly") is not True:
+                F.add(
+                    "volume-mount-writable",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].readOnly: "
+                    "true -> %s"
+                    % (
+                        label,
+                        name,
+                        m.get("name"),
+                        "false" if m.get("readOnly") is False else "(unset)",
+                    ),
+                    "The container can now write to a volume it could "
+                    "only read before, so a bug or compromise can "
+                    "corrupt shared config/secret data.",
+                    "Keep readOnly: true unless this container "
+                    "genuinely writes to the volume.",
+                )
+
+        # Container port protocol: unset means TCP. Switching an
+        # existing port TCP <-> UDP (matched by containerPort) leaves
+        # probes and Service traffic speaking the wrong protocol, so
+        # the port silently stops answering. Compared as a multiset
+        # per port number so a dual TCP+UDP pair stays clean and an
+        # added/removed port entry is not a protocol switch.
+        def _port_protocols(container):
+            grouped = {}
+            for port in container.get("ports") or []:
+                if isinstance(port, dict) and port.get("containerPort"):
+                    grouped.setdefault(port["containerPort"], []).append(
+                        port.get("protocol") or "TCP"
+                    )
+            return grouped
+
+        b_ports = _port_protocols(b)
+        for port_number, a_protos in _port_protocols(a).items():
+            b_protos = b_ports.get(port_number)
+            if not b_protos or len(b_protos) != len(a_protos):
+                continue
+            if sorted(b_protos) != sorted(a_protos):
+                F.add(
+                    "container-port-protocol-change",
+                    "medium",
+                    label,
+                    "%s container %r ports[containerPort=%s].protocol: "
+                    "%s -> %s"
+                    % (
+                        label,
+                        name,
+                        port_number,
+                        "+".join(sorted(b_protos)),
+                        "+".join(sorted(a_protos)),
+                    ),
+                    "Probes and Service traffic still speak the old "
+                    "protocol, so the port silently stops answering.",
+                    "Add a new port with the new protocol alongside "
+                    "the old one and move traffic over, or keep the "
+                    "old protocol.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
