@@ -1681,6 +1681,71 @@ def _check_pod_spec(F, before, after, label):
             "and scope that exception to the one container that "
             "needs it.",
         )
+
+    # windowsOptions identity fields (runAsUserName and the gMSA
+    # spec/name): the container value overrides the pod value per
+    # field, init containers included, same shape as hostProcess
+    # above. Any effective change fires -- added where unset,
+    # swapped, or removed where set -- because each swaps the
+    # Windows/domain identity the container runs as. A pod-level
+    # change under an unchanged container override stays clean,
+    # since the effective identity did not move.
+    def _effective_windows_identity(container_sc, pod_sc):
+        out = {}
+        for field in (
+            "runAsUserName",
+            "gmsaCredentialSpecName",
+            "gmsaCredentialSpec",
+        ):
+            for sc in (container_sc, pod_sc):
+                opts = (sc or {}).get("windowsOptions")
+                if isinstance(opts, dict) and opts.get(field) is not None:
+                    out[field] = opts.get(field)
+                    break
+        return out
+
+    windows_identity = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            # A wholly new workload has no before state to weaken.
+            continue
+        b_eff = _effective_windows_identity(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_windows_identity(
+            c.get("securityContext"), aps.get("securityContext")
+        )
+        if b_eff != a_eff:
+            changes = []
+            for field in sorted(set(b_eff) | set(a_eff)):
+                if b_eff.get(field) != a_eff.get(field):
+                    changes.append(
+                        "%s: %s -> %s"
+                        % (
+                            field,
+                            _fmt(b_eff[field]) if field in b_eff else "unset",
+                            _fmt(a_eff[field]) if field in a_eff else "removed",
+                        )
+                    )
+            windows_identity.append("%r (%s)" % (c.get("name"), ", ".join(changes)))
+    if windows_identity:
+        F.add(
+            "windows-identity-change",
+            "medium",
+            label,
+            "%s securityContext.windowsOptions identity changed "
+            "for container(s) %s" % (label, "; ".join(windows_identity)),
+            "runAsUserName and the gMSA credential spec decide which "
+            "Windows/domain identity the container runs as; swapping "
+            "or dropping them changes what the workload can reach on "
+            "the domain, easy to miss in the nested windowsOptions "
+            "block.",
+            "Confirm the new identity is the intended domain account "
+            "with the intended group memberships, or keep the "
+            "existing runAsUserName/gMSA spec.",
+        )
     # Pod group ownership: changing or dropping a set fsGroup
     # re-owns mounted volumes under the workload; adding a
     # supplemental group quietly grants group file access.
@@ -1804,6 +1869,63 @@ def _check_pod_spec(F, before, after, label):
             "%s tolerations removed" % label,
             "Pods may no longer schedule onto tainted nodes; rollout can stall Pending.",
             "Confirm the taints are gone or keep the tolerations.",
+        )
+
+    # A new toleration lets the workload schedule onto tainted
+    # nodes (GPU pools, nodes reserved for another team) with no
+    # other manifest signal. Entries compare by
+    # key/operator/value/effect; a wildcard toleration (empty key
+    # with Exists, which tolerates every taint) is just another
+    # entry by that key and fires the same way, named as wildcard
+    # in the evidence. Removing a toleration stays with
+    # tolerations-removed above / clean here.
+    def _tolerations(pod_spec_):
+        out = {}
+        for entry in pod_spec_.get("tolerations") or []:
+            if isinstance(entry, dict):
+                key = (
+                    entry.get("key") or "",
+                    entry.get("operator") or "Equal",
+                    entry.get("value") or "",
+                    entry.get("effect") or "",
+                )
+                out[key] = entry
+        return out
+
+    b_tolerations = _tolerations(bps)
+    a_tolerations = _tolerations(aps)
+    added_tolerations = sorted(set(a_tolerations) - set(b_tolerations))
+    if added_tolerations:
+
+        def _describe_toleration(key):
+            t_key, operator, value, effect = key
+            if not t_key and operator == "Exists":
+                return "wildcard (empty key, Exists%s)" % (
+                    ", effect=%s" % effect if effect else ", all effects"
+                )
+            parts = ["key=%s" % t_key, "operator=%s" % operator]
+            if value:
+                parts.append("value=%s" % value)
+            if effect:
+                parts.append("effect=%s" % effect)
+            return ", ".join(parts)
+
+        F.add(
+            "toleration-added",
+            "medium",
+            label,
+            "%s tolerations added: %s"
+            % (
+                label,
+                "; ".join(_describe_toleration(k) for k in added_tolerations),
+            ),
+            "The workload can now schedule onto nodes carrying the "
+            "tolerated taints -- GPU pools, control-plane-adjacent "
+            "nodes, or nodes reserved for another team -- with no "
+            "other manifest change showing the placement widening.",
+            "Confirm those tainted nodes are intended capacity for "
+            "this workload, and scope the toleration to the one "
+            "taint it needs instead of a wildcard.",
         )
     baff, aaff = bps.get("affinity") or {}, aps.get("affinity") or {}
     for key in ("podAntiAffinity", "nodeAffinity"):
