@@ -1871,6 +1871,20 @@ def _check_pod_spec(F, before, after, label):
             "workloads, or confirm the demotion is intended.",
         )
 
+    old_fqdn = bps.get("setHostnameAsFQDN")
+    # Removing the field restores the default short hostname.
+    new_fqdn = aps.get("setHostnameAsFQDN", False)
+    if old_fqdn is not None and old_fqdn != new_fqdn:
+        F.add(
+            "pod-hostname-fqdn-change",
+            "medium",
+            label,
+            "%s setHostnameAsFQDN: %s -> %s" % (label, old_fqdn, new_fqdn),
+            "Peers and scripts may rely on the current short or fully qualified "
+            "hostname returned inside the pod.",
+            "Check hostname consumers before rolling out the new format.",
+        )
+
     b_host = bps.get("hostname")
     a_host = aps.get("hostname")
     b_sub = bps.get("subdomain")
@@ -2236,6 +2250,18 @@ def _check_service(F, before, after, label):
             "is recreated under traffic.",
             "Keep the allocated clusterIP; create a new Service and "
             "migrate consumers explicitly if the address must change.",
+        )
+    b_ips = get(before, "spec", "clusterIPs")
+    a_ips = get(after, "spec", "clusterIPs")
+    if b_ips and b_ips != a_ips:
+        F.add(
+            "service-cluster-ips-change",
+            "high",
+            label,
+            "%s spec.clusterIPs: %s -> %s" % (label, b_ips, a_ips or "removed"),
+            "A Service address change can fail to apply or leave clients "
+            "using the previous IPv4 or IPv6 address.",
+            "Keep the allocated addresses or migrate clients to a new Service first.",
         )
     b_lbc = get(before, "spec", "loadBalancerClass")
     a_lbc = get(after, "spec", "loadBalancerClass")
