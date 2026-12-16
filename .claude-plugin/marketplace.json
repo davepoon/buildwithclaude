@@ -9047,6 +9047,35 @@
         "repo": "huytieu/COG-second-brain",
         "sha": "e4ad25dd4dafae9aa42a10e4279b16482b00ca69"
       }
+    },
+    {
+      "name": "health-vietnam",
+      "description": "5 clinical and nutrition Agent Skills (medical Q&A, lab result interpretation for HbA1c/lipids/eGFR/FIB-4, WHO Asia-Pacific nutrition & GLP-1 planning, maternal/sleep wellness, and 8-language SEA health navigation) connected to a zero-auth Streamable HTTP Remote MCP server (https://healthvietnam.com/mcp) with 5 read-only tools and 37 stateless clinical calculators. Free, CC BY 4.0, educational/informational use only.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Health Vietnam",
+        "url": "https://healthvietnam.com"
+      },
+      "homepage": "https://healthvietnam.com/en/tools",
+      "repository": "https://github.com/healthvietnam/healthvietnam.com",
+      "license": "CC-BY-4.0",
+      "keywords": [
+        "health",
+        "medical-qa",
+        "clinical-calculators",
+        "lab-results",
+        "nutrition",
+        "who-asia-pacific",
+        "multilingual",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "healthvietnam/healthvietnam.com",
+        "sha": "cb384e8cb3a7a889f04489cb3bb5f943768b107b"
+      }
     }
   ]
 }
