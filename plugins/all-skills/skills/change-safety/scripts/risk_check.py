@@ -1052,6 +1052,40 @@ def _check_containers(F, before, after, label):
                 "Keep the preStop hook, or confirm the app drains itself "
                 "on SIGTERM within the grace period.",
             )
+        # resizePolicy defaults to NotRequired. Switching or adding
+        # RestartContainer means the next in-place resize restarts the
+        # container instead of resizing live.
+        b_resize = {
+            r.get("resourceName"): r.get("restartPolicy") or "NotRequired"
+            for r in b.get("resizePolicy") or []
+            if isinstance(r, dict) and r.get("resourceName")
+        }
+        b_resize_raw = {
+            r.get("resourceName"): r.get("restartPolicy")
+            for r in b.get("resizePolicy") or []
+            if isinstance(r, dict) and r.get("resourceName")
+        }
+        for r in a.get("resizePolicy") or []:
+            if not isinstance(r, dict):
+                continue
+            res_name = r.get("resourceName")
+            if not res_name:
+                continue
+            a_pol = r.get("restartPolicy") or "NotRequired"
+            b_pol = b_resize.get(res_name, "NotRequired")
+            if a_pol == "RestartContainer" and b_pol != "RestartContainer":
+                F.add(
+                    "container-resize-policy-restart",
+                    "medium",
+                    label,
+                    "%s container %r resizePolicy[%s].restartPolicy: %s -> RestartContainer"
+                    % (label, name, res_name, b_resize_raw.get(res_name) or "(unset)"),
+                    "The next in-place resource resize restarts the container "
+                    "instead of resizing it live, dropping in-flight work the "
+                    "resize was meant to avoid interrupting.",
+                    "Keep restartPolicy: NotRequired unless the runtime cannot "
+                    "pick up the new resource limit without restarting.",
+                )
 
 
 def _check_image(F, b, a, label, name):
@@ -1996,6 +2030,32 @@ def _check_pod_spec(F, before, after, label):
                     "while the constraint still passes." % key,
                     "Confirm capacity and failure tolerance at the new "
                     "skew, or raise maxSkew in steps.",
+                )
+            b_min, a_min = bentry.get("minDomains"), aentry.get("minDomains")
+            if (
+                isinstance(b_min, int)
+                and not isinstance(b_min, bool)
+                and (
+                    a_min is None
+                    or (
+                        isinstance(a_min, int)
+                        and not isinstance(a_min, bool)
+                        and a_min < b_min
+                    )
+                )
+            ):
+                F.add(
+                    "topology-spread-min-domains-lowered",
+                    "medium",
+                    label,
+                    "%s topologySpreadConstraints[topologyKey=%s] minDomains: "
+                    "%s -> %s"
+                    % (label, key, b_min, a_min if a_min is not None else "removed"),
+                    "The minimum-domain spread guarantee weakens: pods can "
+                    "concentrate in fewer %s domains than designed, so a "
+                    "single domain failure takes out more replicas." % key,
+                    "Keep minDomains >= %s, or confirm capacity across fewer "
+                    "%s domains before lowering it." % (b_min, key),
                 )
     # terminationGracePeriodSeconds defaults to 30. Only sharp cuts
     # (to a quarter or less) fire; small trims are tuning.

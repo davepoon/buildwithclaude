@@ -47,6 +47,7 @@ one level — several mediums landing together is not a medium change.
 | `hpa-scale-up-disabled` | medium | HPA `spec.behavior.scaleUp.selectPolicy` set to `Disabled` (unset defaults to `Max`): scale-up is off entirely, so the next traffic spike queues or sheds load at the current replica count. Re-enabling stays clean. |
 | `hpa-scale-up-policy-cut` | medium | HPA `spec.behavior.scaleUp.policies` entry (matched by type and `periodSeconds`) `value` cut by 4x or more: scale-up is capped at a quarter or less of its previous rate, so a spike outruns the autoscaler. Raising the value, smaller cuts, and label changes stay clean. |
 | `container-removed`, `container-port-removed` | high | Sidecars (proxy, auth, log shipping) and declared ports have consumers that fail only after the change. |
+| `container-resize-policy-restart` | medium | Container `resizePolicy` entry for a resource moves to `RestartContainer` from `NotRequired`/unset: the next in-place resize restarts the container instead of resizing live, dropping in-flight work. Moving back to `NotRequired` and new containers stay clean. |
 | `affinity-removed`, `tolerations-removed`, `node-selector-change` | medium | Placement guarantees vanish silently: replicas pile onto one node/AZ, or pods sit Pending on tainted/wrong nodes. |
 
 ## Config and contract breaks
@@ -139,6 +140,7 @@ one level — several mediums landing together is not a medium change.
 | `topology-spread-removed` | medium | A `topologySpreadConstraints` entry (matched by `topologyKey`) deleted: replicas can pile onto one zone/node again. |
 | `topology-spread-schedule-anyway` | medium | `whenUnsatisfiable: DoNotSchedule -> ScheduleAnyway` (removal counts, it is the default): the hard spread guarantee becomes best-effort. |
 | `topology-spread-max-skew-raised` | medium | `maxSkew` raised 3x or more (1 -> 10): most replicas can land in one domain while the constraint still passes. Small raises (1 -> 2) stay clean. |
+| `topology-spread-min-domains-lowered` | medium | `topologySpreadConstraints` entry (matched by `topologyKey`) `minDomains` lowered or removed where previously set: pods can concentrate in fewer domains than designed. Raising `minDomains`, setting it where unset, and newly added constraints stay clean. |
 | `termination-grace-period-cut` | medium | `terminationGracePeriodSeconds` cut to a quarter or less (60 -> 5; unset counts as the 30s default): in-flight requests get SIGKILLed mid-drain. Small trims (60 -> 45) stay clean. |
 | `prestop-hook-removed` | medium | A container's `lifecycle.preStop` hook deleted: the drain/deregistration step before SIGTERM silently disappears. |
 | `networkpolicy-deleted`, `networkpolicy-allow-all` | high | Deleting a policy or adding an allow-all rule cancels segmentation silently; nothing breaks, which is the problem. |
