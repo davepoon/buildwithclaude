@@ -1060,6 +1060,56 @@ def _check_containers(F, before, after, label):
                     "confirm the node port is free and intended to be "
                     "reachable on every node the pod lands on.",
                 )
+        # postStart runs startup setup (migrations, cache warmup,
+        # registration). Removing it drops that step silently; swapping
+        # its target runs a different command at container start. Adding
+        # a hook where none was set is a deliberate new step and stays
+        # clean, matching prestop-hook-removed.
+        b_post = get(b, "lifecycle", "postStart")
+        a_post = get(a, "lifecycle", "postStart")
+        if b_post and not a_post:
+            F.add(
+                "poststart-hook-removed",
+                "medium",
+                label,
+                "%s container %r lifecycle.postStart hook removed" % (label, name),
+                "The startup setup that ran at container start "
+                "disappears: migrations, cache warmup, or registration "
+                "the app relied on may silently stop happening.",
+                "Keep the postStart hook, or confirm the app does this "
+                "setup itself before serving traffic.",
+            )
+        elif b_post and a_post and b_post != a_post:
+            F.add(
+                "poststart-hook-changed",
+                "medium",
+                label,
+                "%s container %r lifecycle.postStart hook changed" % (label, name),
+                "A different command or endpoint now runs at container "
+                "start; a wrong target can block startup or run setup "
+                "against the wrong place.",
+                "Run the exact new hook in staging and confirm the "
+                "container still becomes ready.",
+            )
+        # stdin/tty give the container an interactive terminal surface
+        # production workloads almost never need. stdinOnce alone is
+        # out of scope: it only closes stdin after the first attach and
+        # does nothing without stdin, which fires on its own. Turning
+        # either off stays clean.
+        for field in ("stdin", "tty"):
+            if a.get(field) is True and b.get(field) is not True:
+                F.add(
+                    "interactive-terminal-enabled",
+                    "medium",
+                    label,
+                    "%s container %r %s: %s -> true"
+                    % (label, name, field, b.get(field) if field in b else "(unset)"),
+                    "The container gains an interactive terminal surface "
+                    "that production workloads almost never need and that "
+                    "is easy to miss in the container spec.",
+                    "Leave stdin/tty unset in production unless a human "
+                    "genuinely attaches to this container.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
