@@ -9076,6 +9076,32 @@
         "repo": "healthvietnam/healthvietnam.com",
         "sha": "cb384e8cb3a7a889f04489cb3bb5f943768b107b"
       }
+    },
+    {
+      "name": "browser-cli",
+      "description": "Lets Claude Code drive the browsers you are already signed into (Chrome, Arc, Brave, Edge or Firefox) through the browser CLI: open sites, click, type, read pages, take screenshots and capture console and network traffic, each agent in its own tabs. Needs the CLI: npm install -g @phnx-labs/browser-cli.",
+      "version": "0.2.26",
+      "author": {
+        "name": "Phoenix Labs",
+        "url": "https://github.com/phnx-labs"
+      },
+      "homepage": "https://browser-cli.sh",
+      "repository": "https://github.com/phnx-labs/browser-cli",
+      "license": "Apache-2.0",
+      "keywords": [
+        "browser",
+        "chrome",
+        "cdp",
+        "automation",
+        "skill"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/phnx-labs/browser-cli.git",
+        "path": "skills/browser",
+        "sha": "b7d082a4dd12feaa2210bc0df1e72fac7b60a92f"
+      }
     }
   ]
 }
