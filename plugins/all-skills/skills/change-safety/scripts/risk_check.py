@@ -1871,6 +1871,33 @@ def _check_pod_spec(F, before, after, label):
             "workloads, or confirm the demotion is intended.",
         )
 
+    b_host = bps.get("hostname")
+    a_host = aps.get("hostname")
+    b_sub = bps.get("subdomain")
+    a_sub = aps.get("subdomain")
+    # Setting either where unset stays clean; changing or removing a
+    # set value moves the pod DNS identity peers hard-code.
+    if (b_host and a_host != b_host) or (b_sub and a_sub != b_sub):
+        F.add(
+            "pod-hostname-change",
+            "medium",
+            label,
+            "%s hostname/subdomain: %s/%s -> %s/%s"
+            % (
+                label,
+                b_host or "unset",
+                b_sub or "unset",
+                a_host or "removed",
+                a_sub or "removed",
+            ),
+            "hostname and subdomain form the pod DNS identity "
+            "(<hostname>.<subdomain>.<namespace>.svc...): changing "
+            "either silently moves every peer address StatefulSet "
+            "discovery and headless-Service consumers hard-code.",
+            "Keep hostname/subdomain stable, or migrate peer "
+            "discovery to the new DNS names before rolling this out.",
+        )
+
     # topologySpreadConstraints: match entries by topologyKey, in order
     # when a key repeats. whenUnsatisfiable defaults to ScheduleAnyway.
     def _spread_entries(ps):
@@ -2234,6 +2261,26 @@ def _check_service(F, before, after, label):
             "Create a new Service with the target IP family "
             "settings and migrate clients/DNS explicitly instead "
             "of editing it in place.",
+        )
+
+    b_lbip = get(before, "spec", "loadBalancerIP")
+    a_lbip = get(after, "spec", "loadBalancerIP")
+    # Setting it where unset stays clean; changing or removing a set
+    # address can force recreating the load balancer at a new IP.
+    if b_lbip and a_lbip != b_lbip:
+        F.add(
+            "service-load-balancer-ip-change",
+            "high",
+            label,
+            "%s spec.loadBalancerIP: %s -> %s" % (label, b_lbip, a_lbip or "removed"),
+            "The requested load-balancer address is pinned once "
+            "provisioned: changing or removing it can fail apply or "
+            "force recreating the load balancer at a new address, "
+            "breaking DNS records and client allowlists pointing at "
+            "the old one.",
+            "Keep the provisioned loadBalancerIP; create a new "
+            "Service and migrate DNS/clients explicitly if the "
+            "address must change.",
         )
 
 
