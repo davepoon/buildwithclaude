@@ -2198,6 +2198,39 @@ def _check_service(F, before, after, label):
             "Confirm the load balancer health checks and any source-IP "
             "based rules match the new policy.",
         )
+    # internalTrafficPolicy / trafficDistribution: setting either where
+    # unset stays clean; changing or removing a set value re-routes
+    # in-cluster traffic under every internal caller at once.
+    b_itp = get(before, "spec", "internalTrafficPolicy")
+    a_itp = get(after, "spec", "internalTrafficPolicy")
+    if b_itp and a_itp != b_itp:
+        F.add(
+            "service-internal-traffic-policy-change",
+            "medium",
+            label,
+            "%s spec.internalTrafficPolicy: %s -> %s"
+            % (label, b_itp, a_itp or "removed"),
+            "In-cluster traffic routing flips between Cluster and Local: "
+            "Local can blackhole callers on nodes without a local "
+            "endpoint during a rollout, and Cluster can concentrate "
+            "load differently than callers expect.",
+            "Confirm endpoint spread on every node (for Local) and that "
+            "internal callers tolerate the new routing before shipping.",
+        )
+    b_td = get(before, "spec", "trafficDistribution")
+    a_td = get(after, "spec", "trafficDistribution")
+    if b_td and a_td != b_td:
+        F.add(
+            "service-traffic-distribution-change",
+            "medium",
+            label,
+            "%s spec.trafficDistribution: %s -> %s" % (label, b_td, a_td or "removed"),
+            "In-cluster traffic is silently re-routed across zones or "
+            "nodes, changing latency and cross-zone costs for every "
+            "caller of this Service.",
+            "Confirm zone/node endpoint capacity and cross-zone cost "
+            "under the new distribution before shipping.",
+        )
     b_aff = get(before, "spec", "sessionAffinity")
     a_aff = get(after, "spec", "sessionAffinity")
     if b_aff == "ClientIP" and a_aff != "ClientIP":
