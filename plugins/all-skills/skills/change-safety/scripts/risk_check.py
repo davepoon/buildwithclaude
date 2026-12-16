@@ -3753,6 +3753,29 @@ def _check_cronjob(F, before, after, label):
             "Confirm work that old is still worth running, or keep "
             "the tighter deadline and alert on missed runs.",
         )
+    b_tz = get(before, "spec", "timeZone")
+    a_tz = get(after, "spec", "timeZone")
+    b_tz_str = b_tz.strip() if isinstance(b_tz, str) else ""
+    a_tz_str = a_tz.strip() if isinstance(a_tz, str) else ""
+    if b_tz_str and a_tz_str != b_tz_str:
+        F.add(
+            "cronjob-timezone-change",
+            "medium",
+            label,
+            "%s spec.timeZone: %s -> %s"
+            % (
+                label,
+                b_tz_str,
+                a_tz_str or "removed (falls back to kube-controller-manager timezone)",
+            ),
+            "Changing or removing spec.timeZone shifts when the schedule "
+            "fires in wall-clock terms: a nightly job can silently move "
+            "hours, land in peak traffic, or change behavior across DST "
+            "transitions with no change to the cron expression itself.",
+            "Verify the new wall-clock firing times (including DST "
+            "transitions) against downstream batch windows and traffic "
+            "peaks.",
+        )
 
 
 _FLOATING_REVISIONS = {
@@ -4035,6 +4058,94 @@ def _check_job(F, before, after, label):
             "and re-runs or loses in-flight work.",
             "Keep completionMode unchanged on an existing Job, or create "
             "a new Job/CronJob name to migrate completion tracking.",
+        )
+    # podFailurePolicy: dropping the policy, or a FailJob rule in it,
+    # sends known-fatal pod failures back to plain backoffLimit retries.
+    b_pfp = bspec.get("podFailurePolicy")
+    a_pfp = aspec.get("podFailurePolicy")
+    if isinstance(b_pfp, dict) and b_pfp:
+
+        def _failjob_rules(policy):
+            if not isinstance(policy, dict):
+                return 0
+            rules = policy.get("rules")
+            if not isinstance(rules, list):
+                return 0
+            return sum(
+                1 for r in rules if isinstance(r, dict) and r.get("action") == "FailJob"
+            )
+
+        b_fail = _failjob_rules(b_pfp)
+        a_fail = _failjob_rules(a_pfp)
+        if not isinstance(a_pfp, dict) or not a_pfp:
+            F.add(
+                "job-pod-failure-policy-weakened",
+                "medium",
+                label,
+                "%s %s.podFailurePolicy: set -> removed" % (label, path),
+                "Pods that fail for a known-fatal reason (bad image, "
+                "OOM, fatal exit code) no longer fail the job fast; "
+                "they retry until backoffLimit, burning time and "
+                "masking the real failure.",
+                "Keep podFailurePolicy, or name what else fails the "
+                "job fast on a fatal pod failure.",
+            )
+        elif a_fail < b_fail:
+            F.add(
+                "job-pod-failure-policy-weakened",
+                "medium",
+                label,
+                "%s %s.podFailurePolicy.rules: FailJob rules %d -> %d"
+                % (label, path, b_fail, a_fail),
+                "A FailJob rule was dropped: pods matching it now "
+                "retry until backoffLimit instead of failing the job "
+                "fast, burning time and masking the real failure.",
+                "Keep the FailJob rule, or confirm those failures are "
+                "genuinely transient enough to retry.",
+            )
+    # podReplacementPolicy defaults to TerminatingOrFailed when unset;
+    # leaving Failed lets a replacement start while the old pod is
+    # still terminating.
+    b_prp = bspec.get("podReplacementPolicy")
+    a_prp = aspec.get("podReplacementPolicy")
+    if b_prp == "Failed" and a_prp in (None, "TerminatingOrFailed"):
+        F.add(
+            "job-pod-replacement-policy-weakened",
+            "medium",
+            label,
+            "%s %s.podReplacementPolicy: Failed -> %s"
+            % (
+                label,
+                path,
+                a_prp or "removed (defaults to TerminatingOrFailed)",
+            ),
+            "A replacement pod now starts while the old one is still "
+            "terminating; for indexed Jobs two pods can write the "
+            "same shard or output at once.",
+            "Keep podReplacementPolicy: Failed unless overlapping "
+            "pods are safe for this job's writes.",
+        )
+    # manualSelector defaults to false when unset; turning it on makes the
+    # Job controller stop managing the pod selector.
+    b_ms = bspec.get("manualSelector")
+    a_ms = aspec.get("manualSelector")
+    if b_ms is not True and a_ms is True:
+        F.add(
+            "job-manual-selector-enabled",
+            "medium",
+            label,
+            "%s %s.manualSelector: %s -> true"
+            % (
+                label,
+                path,
+                "false" if b_ms is False else "unset (defaults to false)",
+            ),
+            "The Job controller stops managing the pod selector: pods "
+            "that do not match the hand-written selector are not counted "
+            "toward completions, so the job can hang or over-run while "
+            "looking correctly configured.",
+            "Keep manualSelector false unless you are explicitly managing "
+            "the Job selector and matching pod template labels by hand.",
         )
 
 
