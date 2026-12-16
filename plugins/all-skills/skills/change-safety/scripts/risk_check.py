@@ -1898,6 +1898,29 @@ def _check_pod_spec(F, before, after, label):
             "discovery to the new DNS names before rolling this out.",
         )
 
+    # enableServiceLinks defaults to true; flipping to false removes
+    # the injected <SVC>_SERVICE_HOST/_PORT env vars. Restoring it
+    # (false -> true/removed) or declaring true stays clean.
+    if bps.get("enableServiceLinks") is not False and (
+        aps.get("enableServiceLinks") is False
+    ):
+        F.add(
+            "service-links-disabled",
+            "medium",
+            label,
+            "%s enableServiceLinks: %s -> false"
+            % (
+                label,
+                "true" if bps.get("enableServiceLinks") is True else "unset (true)",
+            ),
+            "Service environment variables (<SVC>_SERVICE_HOST, "
+            "<SVC>_SERVICE_PORT) stop being injected into every "
+            "container: apps reading them for service discovery "
+            "lose their endpoints silently.",
+            "Keep enableServiceLinks enabled, or move consumers to "
+            "DNS-based discovery before disabling it.",
+        )
+
     # topologySpreadConstraints: match entries by topologyKey, in order
     # when a key repeats. whenUnsatisfiable defaults to ScheduleAnyway.
     def _spread_entries(ps):
@@ -2281,6 +2304,24 @@ def _check_service(F, before, after, label):
             "Keep the provisioned loadBalancerIP; create a new "
             "Service and migrate DNS/clients explicitly if the "
             "address must change.",
+        )
+
+    b_node_ports = get(before, "spec", "allocateLoadBalancerNodePorts")
+    a_node_ports = get(after, "spec", "allocateLoadBalancerNodePorts")
+    # Only an explicit true being turned off counts: setting it where
+    # unset or false -> true keeps (or restores) NodePort allocation.
+    if b_node_ports is True and a_node_ports is not True:
+        F.add(
+            "service-lb-node-ports-disabled",
+            "medium",
+            label,
+            "%s spec.allocateLoadBalancerNodePorts: true -> %s"
+            % (label, "false" if a_node_ports is False else "removed"),
+            "NodePorts stop being allocated for this LoadBalancer "
+            "Service: node-level health checks and any consumer "
+            "reaching the Service via a node port break silently.",
+            "Keep allocateLoadBalancerNodePorts: true until health "
+            "checks and node-port consumers have migrated.",
         )
 
 
