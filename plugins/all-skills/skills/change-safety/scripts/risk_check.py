@@ -6120,6 +6120,29 @@ def _flatten(obj, prefix="", out=None):
 def _check_resource_quota(F, before, after, label):
     if before.get("kind") != "ResourceQuota":
         return
+    # Dropping scopeSelector widens the quota from the scoped slice
+    # (e.g. one PriorityClass) to every pod in the namespace, so
+    # workloads it never governed can be refused at admission.
+    bsel = get(before, "spec", "scopeSelector", default=None)
+    asel = get(after, "spec", "scopeSelector", default=None)
+
+    def _sel_nonempty(sel):
+        return isinstance(sel, dict) and bool(
+            sel.get("matchExpressions") or sel.get("matchLabels")
+        )
+
+    if _sel_nonempty(bsel) and not _sel_nonempty(asel):
+        F.add(
+            "resourcequota-scope-widened",
+            "medium",
+            label,
+            "%s spec.scopeSelector: %s -> removed" % (label, bsel),
+            "The quota now governs every pod in the namespace, not "
+            "just the scoped slice: workloads it never applied to "
+            "can suddenly be refused at admission and sit Pending.",
+            "Keep the scopeSelector, or confirm the hard limits fit "
+            "the whole namespace before widening the scope.",
+        )
     bhard = get(before, "spec", "hard", default={}) or {}
     ahard = get(after, "spec", "hard", default={}) or {}
     if not isinstance(bhard, dict) or not isinstance(ahard, dict):
@@ -6264,6 +6287,33 @@ def _check_limit_range(F, before, after, label):
                     "Check current %s requests in the namespace against "
                     "the new floor and raise them first, or raise the "
                     "floor in steps." % key,
+                )
+        # maxLimitRequestRatio caps how far a limit may exceed its
+        # request; loosening it lets workloads reserve little and
+        # burst far past the envelope the namespace was sized for.
+        bratio = bentry.get("maxLimitRequestRatio") or {}
+        aratio = aentry.get("maxLimitRequestRatio") or {}
+        if isinstance(bratio, dict) and isinstance(aratio, dict):
+            for key in sorted(bratio):
+                if key not in aratio:
+                    change = "%s -> removed" % bratio[key]
+                else:
+                    bv, av = _quantity(bratio[key]), _quantity(aratio[key])
+                    if not (bv and av and bv > 0 and av >= 4 * bv):
+                        continue
+                    change = "%s -> %s (%.1fx)" % (bratio[key], aratio[key], av / bv)
+                F.add(
+                    "limitrange-ratio-raised",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].maxLimitRequestRatio.%s: %s"
+                    % (label, etype, key, change),
+                    "Containers may now burst far past their %s "
+                    "request relative to what they reserve: scheduling "
+                    "and quota envelopes sized for the old ratio no "
+                    "longer bound the burst." % key,
+                    "Keep the ratio, or raise requests so the burst "
+                    "envelope stays deliberate.",
                 )
         for field in ("default", "defaultRequest"):
             bfield = bentry.get(field) or {}
