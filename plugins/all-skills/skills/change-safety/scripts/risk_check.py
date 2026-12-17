@@ -4330,6 +4330,47 @@ def _check_pdb(F, before, after, label):
             "Keep the PDB at least as strong as your availability target.",
         )
 
+    # Tightening is the opposite risk: a budget stricter than the
+    # replicas can satisfy blocks every voluntary eviction, so drains,
+    # node upgrades and rollouts stall at runtime with nothing failing
+    # at apply time. Only compare like with like: an int against a
+    # percentage depends on the replica count, which the PDB lacks.
+    def _budget(v):
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, int):
+            return ("count", v)
+        if isinstance(v, str) and v.strip().endswith("%"):
+            p = _pct(v)
+            return ("percent", p) if p is not None else None
+        return None
+
+    tightened = []
+    bb, ab = _budget(bmin), _budget(amin)
+    if bb and ab and bb[0] == ab[0] and ab[1] > bb[1]:
+        tightened.append("minAvailable %s -> %s" % (bmin, amin))
+    bb, ab = _budget(bmax), _budget(amax)
+    if bb and ab and bb[0] == ab[0] and ab[1] < bb[1]:
+        tightened.append("maxUnavailable %s -> %s" % (bmax, amax))
+    if tightened:
+        blocks = _budget(amax) in (("count", 0), ("percent", 0.0))
+        F.add(
+            "pdb-tightened",
+            "medium",
+            label,
+            "%s spec.%s" % (label, ", spec.".join(tightened)),
+            "No voluntary eviction is allowed at all: node drains and "
+            "upgrades block on these pods until the budget is relaxed."
+            if blocks
+            else "A budget stricter than the workload's replicas can "
+            "satisfy blocks voluntary evictions: node drains, upgrades "
+            "and rollouts stall at runtime with no error at apply time.",
+            "Check the budget against the replica count (minAvailable "
+            "below replicas, maxUnavailable at least 1) before applying, "
+            "and scale the workload up first if the stricter budget is "
+            "intended.",
+        )
+
     def _selector_nonempty(sel):
         if not isinstance(sel, dict):
             return False
@@ -6110,6 +6151,31 @@ def _check_resource_quota(F, before, after, label):
                 "Confirm cluster capacity and budget at the new "
                 "ceiling, or raise it in steps.",
             )
+        # A cut is the mirror image: usage is not in the manifests, so
+        # judge by ratio. Workloads already above the new bound keep
+        # running, but replacements and new pods are refused and sit
+        # Pending, with nothing failing at apply time.
+        elif bv and bv > 0 and av is not None and 0 <= av <= bv / 4:
+            F.add(
+                "resourcequota-hard-cut",
+                "medium",
+                label,
+                "%s spec.hard.%s: %s -> %s (%s)"
+                % (
+                    label,
+                    key,
+                    bhard[key],
+                    ahard[key],
+                    "cut to zero" if av == 0 else "%.1fx lower" % (bv / av),
+                ),
+                "The namespace ceiling for %s drops at least 4x in one "
+                "change: if current usage is above the new bound, "
+                "rollouts, restarts and scale-ups are refused and new "
+                "pods stay Pending, with no error when this is applied."
+                % key,
+                "Check current usage first (kubectl describe "
+                "resourcequota) and cut in steps that stay above it.",
+            )
 
 
 def _check_limit_range(F, before, after, label):
@@ -6169,6 +6235,38 @@ def _check_limit_range(F, before, after, label):
                         "Confirm node capacity at the new ceiling, or "
                         "raise it in steps.",
                     )
+        # A raised (or new) floor is enforced at admission: every
+        # container requesting less than it is rejected at its next
+        # rollout or restart, while the LimitRange itself applies cleanly.
+        bmin = bentry.get("min") or {}
+        amin = aentry.get("min") or {}
+        if isinstance(bmin, dict) and isinstance(amin, dict):
+            for key in sorted(amin):
+                av = _quantity(amin[key])
+                if key not in bmin:
+                    if av:
+                        change = "unset -> %s (new floor)" % amin[key]
+                    else:
+                        continue
+                else:
+                    bv = _quantity(bmin[key])
+                    if not (bv and av and bv > 0 and av >= 4 * bv):
+                        continue
+                    change = "%s -> %s (%.1fx)" % (bmin[key], amin[key], av / bv)
+                F.add(
+                    "limitrange-min-raised",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].min.%s: %s"
+                    % (label, etype, key, change),
+                    "Admission now rejects every %s requesting less "
+                    "than the new %s floor: workloads below it fail at "
+                    "their next rollout or restart, not when this "
+                    "LimitRange is applied." % (etype.lower(), key),
+                    "Check current %s requests in the namespace against "
+                    "the new floor and raise them first, or raise the "
+                    "floor in steps." % key,
+                )
         for field in ("default", "defaultRequest"):
             bfield = bentry.get(field) or {}
             afield = aentry.get(field) or {}
