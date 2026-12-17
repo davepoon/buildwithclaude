@@ -2774,6 +2774,92 @@ def _check_pod_spec(F, before, after, label):
             "Confirm the new runtime class gives the isolation and "
             "compatibility the workload was placed on the old one for.",
         )
+    b_over = bps.get("overhead")
+    a_over = aps.get("overhead")
+    b_over = b_over if isinstance(b_over, dict) else {}
+    a_over = a_over if isinstance(a_over, dict) else {}
+    for res_name in sorted(a_over):
+        av = a_over[res_name]
+        aq = _quantity(av)
+        if aq is None or aq <= 0:
+            continue
+        bv = b_over.get(res_name)
+        bq = _quantity(bv) if bv is not None else None
+        if bq is None or bq <= 0:
+            F.add(
+                "pod-overhead-raised",
+                "medium",
+                label,
+                "%s overhead.%s: unset -> %s" % (label, res_name, av),
+                "Pod overhead adds extra %s charged to scheduling and "
+                "namespace quota on top of container requests, shrinking "
+                "how many pods fit per node." % res_name,
+                "Verify node capacity and namespace ResourceQuota headroom "
+                "can absorb the added pod overhead across all replicas.",
+            )
+        elif aq >= 4 * bq:
+            F.add(
+                "pod-overhead-raised",
+                "medium",
+                label,
+                "%s overhead.%s: %s -> %s (%.1fx)" % (label, res_name, bv, av, aq / bq),
+                "Pod overhead for %s jumped %.1fx, silently reducing pods "
+                "per node and risking namespace quota exhaustion."
+                % (res_name, aq / bq),
+                "Confirm node allocatable capacity and namespace "
+                "ResourceQuota headroom before rolling out the higher "
+                "overhead.",
+            )
+
+    def _claim_target(entry):
+        src = entry.get("source") if isinstance(entry.get("source"), dict) else {}
+        return (
+            entry.get("resourceClaimName") or src.get("resourceClaimName"),
+            entry.get("resourceClaimTemplateName")
+            or src.get("resourceClaimTemplateName"),
+        )
+
+    b_claims = {
+        c.get("name"): _claim_target(c)
+        for c in (bps.get("resourceClaims") or [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    a_claims = {
+        c.get("name"): _claim_target(c)
+        for c in (aps.get("resourceClaims") or [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    for cname in sorted(a_claims):
+        a_target = a_claims[cname]
+        if cname not in b_claims:
+            ref = a_target[0] or a_target[1] or "unset"
+            F.add(
+                "pod-resource-claims-change",
+                "medium",
+                label,
+                "%s resourceClaims[%s]: added (%s)" % (label, cname, ref),
+                "Adding a Dynamic Resource Allocation claim changes which "
+                "scarce devices (such as GPUs) the pod can schedule onto "
+                "and can strand pods Pending if the claim or template is "
+                "unavailable.",
+                "Verify the referenced ResourceClaim or "
+                "ResourceClaimTemplate and device capacity exist in the "
+                "target namespace/cluster.",
+            )
+        elif a_target != b_claims[cname]:
+            b_ref = b_claims[cname][0] or b_claims[cname][1] or "unset"
+            a_ref = a_target[0] or a_target[1] or "removed"
+            F.add(
+                "pod-resource-claims-change",
+                "medium",
+                label,
+                "%s resourceClaims[%s]: %s -> %s" % (label, cname, b_ref, a_ref),
+                "Retargeting or dropping a resourceClaimName / "
+                "resourceClaimTemplateName changes which scarce devices "
+                "the pod schedules onto and can strand it Pending.",
+                "Verify the updated ResourceClaim or ResourceClaimTemplate "
+                "exists and matches the workload's device requirements.",
+            )
     b_prio = bps.get("priorityClassName")
     a_prio = aps.get("priorityClassName")
     if b_prio and not a_prio:
