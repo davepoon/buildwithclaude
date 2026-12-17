@@ -4931,6 +4931,74 @@ def _check_storage_class(F, before, after, label):
             "Create a new StorageClass with the target mountOptions "
             "and migrate workloads instead of editing them in place.",
         )
+
+    # allowedTopologies is immutable like parameters: editing it
+    # fails apply or forces recreating the class, and future PVCs
+    # provision in different zones than existing volumes -- the
+    # classic way a workload ends up with a volume in a zone its
+    # pods cannot schedule into. Compared normalized: entry order,
+    # expression order, and value order carry no meaning.
+    def _topologies(value):
+        if not isinstance(value, list):
+            return None
+        entries = []
+        for entry in value:
+            if not isinstance(entry, dict):
+                return None
+            exprs = entry.get("matchLabelExpressions") or []
+            if not isinstance(exprs, list):
+                return None
+            normalized = []
+            for expr in exprs:
+                if not isinstance(expr, dict) or "key" not in expr:
+                    return None
+                values = expr.get("values") or []
+                if not isinstance(values, list):
+                    return None
+                normalized.append((str(expr["key"]), frozenset(map(str, values))))
+            entries.append(frozenset(normalized))
+        return frozenset(entries)
+
+    def _topology_summary(value):
+        parts = []
+        for entry in value or []:
+            if not isinstance(entry, dict):
+                continue
+            for expr in entry.get("matchLabelExpressions") or []:
+                if isinstance(expr, dict) and "key" in expr:
+                    parts.append(
+                        "%s in [%s]"
+                        % (
+                            expr["key"],
+                            ", ".join(sorted(map(str, expr.get("values") or []))),
+                        )
+                    )
+        return "; ".join(sorted(parts)) or "none"
+
+    b_topo_raw = before.get("allowedTopologies") or []
+    a_topo_raw = after.get("allowedTopologies") or []
+    b_topo = _topologies(b_topo_raw)
+    a_topo = _topologies(a_topo_raw)
+    if b_topo is not None and a_topo is not None and b_topo != a_topo:
+        F.add(
+            "storageclass-allowed-topologies-change",
+            "medium",
+            label,
+            "%s allowedTopologies: %s -> %s"
+            % (
+                label,
+                _topology_summary(b_topo_raw),
+                _topology_summary(a_topo_raw),
+            ),
+            "StorageClass allowedTopologies is immutable in "
+            "Kubernetes: editing it fails apply or forces recreating "
+            "the class, and future PVCs provision in different zones "
+            "than existing volumes, stranding workloads whose pods "
+            "cannot schedule where their volume landed.",
+            "Create a new StorageClass with the target "
+            "allowedTopologies and migrate workloads instead of "
+            "editing it in place.",
+        )
     b_prov = before.get("provisioner")
     a_prov = after.get("provisioner")
     if b_prov and a_prov != b_prov:
@@ -5492,6 +5560,60 @@ def _check_namespace(F, before, after, label):
             "the newer profile rejects are meant to run here "
             "before pinning the older one.",
         )
+
+    # Same pinning trap on the early-warning surface: warn-version /
+    # audit-version decide which profile revision the warn/audit
+    # checks apply, so pinning an older revision quietly drops
+    # checks added since and the surface goes blind to exactly the
+    # violations the next enforce tightening would catch. Unset
+    # means latest; only fires while the matching warn/audit level
+    # gates on both sides (adding the gate itself, privileged, or
+    # unset stays clean).
+    for mode in ("warn", "audit"):
+        mkey = "pod-security.kubernetes.io/%s" % mode
+        mvkey = "pod-security.kubernetes.io/%s-version" % mode
+        bmode = blabels.get(mkey)
+        amode = alabels.get(mkey)
+        bmver = _psa_version(blabels.get(mvkey, "latest"))
+        amver = _psa_version(alabels.get(mvkey, "latest"))
+        if (
+            bmode in ladder
+            and ladder[bmode] > 0
+            and amode in ladder
+            and ladder[amode] > 0
+            and bmver is not None
+            and amver is not None
+            and amver < bmver
+        ):
+            F.add(
+                "namespace-psa-warn-audit-version-downgraded",
+                "medium",
+                label,
+                "%s label %s: %s -> %s (%s=%s)"
+                % (
+                    label,
+                    mvkey,
+                    blabels.get(mvkey, "latest (unset)"),
+                    alabels.get(mvkey, "latest (unset)"),
+                    mode,
+                    amode,
+                ),
+                "The %s surface now applies the %s Pod Security "
+                "profile as of %s instead of %s: checks added to "
+                "the profile since then silently stop surfacing in "
+                "%s, so the next enforce tightening lands blind."
+                % (
+                    mode,
+                    amode,
+                    alabels.get(mvkey, "latest"),
+                    blabels.get(mvkey, "latest"),
+                    "kubectl warnings" if mode == "warn" else "the audit log",
+                ),
+                "Keep the newer %s-version, or confirm nobody is "
+                "watching %s output for the newer checks before "
+                "pinning the older one."
+                % (mode, "kubectl warning" if mode == "warn" else "audit"),
+            )
 
 
 def _check_networkpolicy(F, before, after, label):
