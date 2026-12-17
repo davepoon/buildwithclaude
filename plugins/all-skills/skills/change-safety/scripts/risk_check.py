@@ -6185,6 +6185,23 @@ def _check_resource_quota(F, before, after, label):
                 "Keep the scopes, or confirm the hard limits fit "
                 "the whole namespace before widening the scope.",
             )
+    elif not bscopes and isinstance(ascopes, list) and ascopes:
+        # The mirror image: a newly added scope narrows what the
+        # quota counts, so pods outside the slice stop counting
+        # against hard limits sized for the whole namespace.
+        F.add(
+            "resourcequota-scopes-added",
+            "medium",
+            label,
+            "%s spec.scopes: unset -> %s (new scope)"
+            % (label, ", ".join(str(scope) for scope in ascopes)),
+            "The quota now counts only pods inside the new scope(s): "
+            "pods outside that slice stop counting against the hard "
+            "limits, so the namespace can overshoot the bound the "
+            "quota was sized for while it applies cleanly.",
+            "Confirm the hard limits were sized for the scoped slice "
+            "only, or keep the quota unscoped.",
+        )
     bhard = get(before, "spec", "hard", default={}) or {}
     ahard = get(after, "spec", "hard", default={}) or {}
     if not isinstance(bhard, dict) or not isinstance(ahard, dict):
@@ -6356,6 +6373,21 @@ def _check_limit_range(F, before, after, label):
         bmin = bentry.get("min") or {}
         amin = aentry.get("min") or {}
         if isinstance(bmin, dict) and isinstance(amin, dict):
+            for key in sorted(set(bmin) - set(amin)):
+                F.add(
+                    "limitrange-min-removed",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].min.%s: %s -> removed"
+                    % (label, etype, key, bmin[key]),
+                    "The per-%s %s floor disappears: containers can now "
+                    "request arbitrarily little, so scheduling packs "
+                    "pods onto nodes the namespace was not sized for "
+                    "and tiny requests evade the quota math the floor "
+                    "enforced." % (etype.lower(), key),
+                    "Keep a min floor on %s; lower it deliberately "
+                    "instead of deleting it." % key,
+                )
             for key in sorted(amin):
                 av = _quantity(amin[key])
                 if key not in bmin:
