@@ -6143,6 +6143,27 @@ def _check_resource_quota(F, before, after, label):
             "Keep the scopeSelector, or confirm the hard limits fit "
             "the whole namespace before widening the scope.",
         )
+    # spec.scopes is the older narrowing mechanism: dropping a scope
+    # widens the quota to pods outside that slice the same way.
+    bscopes = get(before, "spec", "scopes", default=None)
+    ascopes = get(after, "spec", "scopes", default=None)
+    if isinstance(bscopes, list) and bscopes:
+        kept = ascopes if isinstance(ascopes, list) else []
+        dropped = [scope for scope in bscopes if scope not in kept]
+        if dropped:
+            F.add(
+                "resourcequota-scopes-widened",
+                "medium",
+                label,
+                "%s spec.scopes: dropped %s (was %s)"
+                % (label, ", ".join(str(scope) for scope in dropped), bscopes),
+                "The quota now governs pods outside the dropped "
+                "scope(s), not just that slice: workloads it never "
+                "applied to can suddenly be refused at admission "
+                "and sit Pending.",
+                "Keep the scopes, or confirm the hard limits fit "
+                "the whole namespace before widening the scope.",
+            )
     bhard = get(before, "spec", "hard", default={}) or {}
     ahard = get(after, "spec", "hard", default={}) or {}
     if not isinstance(bhard, dict) or not isinstance(ahard, dict):
@@ -6320,6 +6341,26 @@ def _check_limit_range(F, before, after, label):
             afield = aentry.get(field) or {}
             if not isinstance(bfield, dict) or not isinstance(afield, dict):
                 continue
+            # Defaults are stamped onto every container that omits
+            # resources, so a large raise inflates scheduling,
+            # quota and eviction math namespace-wide at next rollout.
+            for key in sorted(set(bfield) & set(afield)):
+                bv, av = _quantity(bfield[key]), _quantity(afield[key])
+                if bv and av and bv > 0 and av >= 4 * bv:
+                    F.add(
+                        "limitrange-default-raised",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].%s.%s: %s -> %s (%.1fx)"
+                        % (label, etype, field, key, bfield[key], afield[key], av / bv),
+                        "Every %s that omits %s now gets a default at "
+                        "least 4x larger: scheduling, quota and "
+                        "eviction math change namespace-wide, and pods "
+                        "can be pushed over quota at their next "
+                        "rollout." % (etype.lower(), key),
+                        "Check current usage and quota headroom "
+                        "first, or raise the default in steps.",
+                    )
             for key in sorted(set(bfield) - set(afield)):
                 F.add(
                     "limitrange-default-removed",
