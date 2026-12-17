@@ -6389,25 +6389,59 @@ def _check_limit_range(F, before, after, label):
         if isinstance(bratio, dict) and isinstance(aratio, dict):
             for key in sorted(bratio):
                 if key not in aratio:
-                    change = "%s -> removed" % bratio[key]
-                else:
-                    bv, av = _quantity(bratio[key]), _quantity(aratio[key])
-                    if not (bv and av and bv > 0 and av >= 4 * bv):
-                        continue
-                    change = "%s -> %s (%.1fx)" % (bratio[key], aratio[key], av / bv)
-                F.add(
-                    "limitrange-ratio-raised",
-                    "medium",
-                    label,
-                    "%s spec.limits[type=%s].maxLimitRequestRatio.%s: %s"
-                    % (label, etype, key, change),
-                    "Containers may now burst far past their %s "
-                    "request relative to what they reserve: scheduling "
-                    "and quota envelopes sized for the old ratio no "
-                    "longer bound the burst." % key,
-                    "Keep the ratio, or raise requests so the burst "
-                    "envelope stays deliberate.",
-                )
+                    F.add(
+                        "limitrange-ratio-raised",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].maxLimitRequestRatio.%s: %s -> removed"
+                        % (label, etype, key, bratio[key]),
+                        "Containers may now burst far past their %s "
+                        "request relative to what they reserve: scheduling "
+                        "and quota envelopes sized for the old ratio no "
+                        "longer bound the burst." % key,
+                        "Keep the ratio, or raise requests so the burst "
+                        "envelope stays deliberate.",
+                    )
+                    continue
+                bv, av = _quantity(bratio[key]), _quantity(aratio[key])
+                if bv and av and bv > 0 and av >= 4 * bv:
+                    F.add(
+                        "limitrange-ratio-raised",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].maxLimitRequestRatio.%s: %s -> %s (%.1fx)"
+                        % (label, etype, key, bratio[key], aratio[key], av / bv),
+                        "Containers may now burst far past their %s "
+                        "request relative to what they reserve: scheduling "
+                        "and quota envelopes sized for the old ratio no "
+                        "longer bound the burst." % key,
+                        "Keep the ratio, or raise requests so the burst "
+                        "envelope stays deliberate.",
+                    )
+                elif bv and bv > 0 and av is not None and 0 <= av <= bv / 4:
+                    F.add(
+                        "limitrange-ratio-cut",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].maxLimitRequestRatio.%s: %s -> %s (%s)"
+                        % (
+                            label,
+                            etype,
+                            key,
+                            bratio[key],
+                            aratio[key],
+                            "cut to zero" if av == 0 else "%.1fx lower" % (bv / av),
+                        ),
+                        "Admission now rejects every %s whose %s limit "
+                        "exceeds its request by more than the new, much "
+                        "tighter ratio: workloads that were valid under "
+                        "the old ratio fail at their next rollout or "
+                        "restart, while the LimitRange itself applies "
+                        "cleanly." % (etype.lower(), key),
+                        "Check current %s limit/request ratios in the "
+                        "namespace against the new bound first, or cut "
+                        "it in steps." % key,
+                    )
         for field in ("default", "defaultRequest"):
             bfield = bentry.get(field) or {}
             afield = aentry.get(field) or {}
@@ -6432,6 +6466,30 @@ def _check_limit_range(F, before, after, label):
                         "rollout." % (etype.lower(), key),
                         "Check current usage and quota headroom "
                         "first, or raise the default in steps.",
+                    )
+                elif bv and bv > 0 and av is not None and 0 <= av <= bv / 4:
+                    F.add(
+                        "limitrange-default-cut",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].%s.%s: %s -> %s (%s)"
+                        % (
+                            label,
+                            etype,
+                            field,
+                            key,
+                            bfield[key],
+                            afield[key],
+                            "cut to zero" if av == 0 else "%.1fx lower" % (bv / av),
+                        ),
+                        "Every %s that omits %s now silently gets a "
+                        "default at least 4x smaller: containers sized "
+                        "by the old default can be throttled or "
+                        "OOMKilled after their next rollout, with no "
+                        "error when this LimitRange is applied." % (etype.lower(), key),
+                        "Check which workloads rely on the %s default "
+                        "and set explicit resources on them first, or "
+                        "cut the default in steps." % key,
                     )
             for key in sorted(set(bfield) - set(afield)):
                 F.add(
