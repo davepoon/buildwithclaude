@@ -1,0 +1,10 @@
+# This is the English edition (skills/spider-web/SKILL.md).
+# The Traditional Chinese edition is in skills/spider-web-zh/.
+# Both editions use the name spider-web, so install exactly one.
+# See SKILL.md for definitions and the handoff fallback, and ../../../AGENTS.md for installation.
+interface:
+  display_name: "spider-web (English)"
+  short_description: "Build a complete network using Speed, Altitude, Depth, and Range, then hand off to grilling after branch selection."
+  default_prompt: "Use $spider-web to explore the four directions and apply the five Depth methods. Present the complete network, preserve every branch, and label hypotheses awaiting validation. Once the user selects a branch, check its granularity. If it is still a high-level strategy without an executable approach, specification, or architecture, ask in the same turn whether to expand that branch one more level or go straight to grill-me / grilling. Include your recommendation and explain why. Align on logistics and the details of the solution one question at a time. When finished, deliver the complete final draft and pause for review. Start any implementation or delegation that still needs authorization only after the user has reviewed the draft and explicitly confirmed it. External or irreversible actions still require prior or separately obtained authorization."
+policy:
+  allow_implicit_invocation: false
