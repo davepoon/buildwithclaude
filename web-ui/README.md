@@ -21,27 +21,20 @@ A modern web interface for browsing and installing Claude Code plugins, agents, 
 
 ## Local Development
 
-1. Navigate to the web-ui directory:
-   ```bash
-   cd web-ui
-   ```
+Run these commands from the repository root:
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm ci
+npm run dev
+```
 
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+Open [http://localhost:3000](http://localhost:3000). To use a different port,
+run `npm run dev -- --port 3001`.
 
 ## Building for Production
 
 ```bash
-npm run build
+npm run build --workspace web-ui
 ```
 
 
