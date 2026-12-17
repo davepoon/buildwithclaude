@@ -1974,15 +1974,6 @@ def _check_security_context(F, b, a, label, name, pod_sc=None):
             "Allows setuid binaries to gain privileges inside the container.",
             "Keep allowPrivilegeEscalation: false.",
         )
-    if asc.get("runAsUser") == 0 and bsc.get("runAsUser") != 0:
-        F.add(
-            "run-as-root",
-            "high",
-            label,
-            "%s container %r runAsUser -> 0" % (label, name),
-            "Container now runs as root.",
-            "Run as a non-root UID.",
-        )
     bcaps = set(get(bsc, "capabilities", "add", default=[]) or [])
     acaps = set(get(asc, "capabilities", "add", default=[]) or [])
     dangerous = (acaps - bcaps) & {"ALL", "SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE"}
@@ -2146,6 +2137,46 @@ def _check_pod_spec(F, before, after, label):
             "Keep runAsNonRoot: true at the pod or container "
             "level, and fix the image to run as a non-root UID "
             "instead of dropping the guard.",
+        )
+
+    # runAsUser: the container value overrides the pod value, so
+    # judge the effective UID per container (init included).
+    # Becoming 0 from a non-zero or unset effective value fires;
+    # staying 0, moving between non-zero UIDs, and a pod-level 0
+    # under an unchanged non-zero container override stay clean.
+    # A wholly new workload has no before state.
+    def _effective_user(container_sc, pod_sc):
+        for sc in (container_sc, pod_sc):
+            value = (sc or {}).get("runAsUser")
+            if isinstance(value, int) and not isinstance(value, bool):
+                return value
+        return None
+
+    root_user = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            continue
+        b_eff = _effective_user(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_user(c.get("securityContext"), aps.get("securityContext"))
+        if a_eff == 0 and b_eff != 0:
+            root_user.append(
+                "%r: %s -> 0" % (c.get("name"), b_eff if b_eff is not None else "unset")
+            )
+    if root_user:
+        F.add(
+            "run-as-root",
+            "high",
+            label,
+            "%s securityContext.runAsUser becomes root (0) "
+            "for container(s) %s" % (label, ", ".join(root_user)),
+            "The container now runs as root: a compromise starts "
+            "with full in-container privilege instead of a "
+            "dedicated UID.",
+            "Run as a non-root UID at the pod or container level.",
         )
 
     # runAsGroup: the container value overrides the pod value, so
@@ -5083,6 +5114,19 @@ def _check_rbac(F, before, after, label):
                 "%s subjects added: %s" % (label, sorted(asubj - bsubj)),
                 "New subjects inherit this binding's permissions.",
                 "Confirm each new subject should hold these permissions.",
+            )
+        if bsubj - asubj:
+            F.add(
+                "rbac-subjects-removed",
+                "medium",
+                label,
+                "%s subjects removed: %s" % (label, sorted(bsubj - asubj)),
+                "The removed subjects silently lose every "
+                "permission this binding granted; their next API "
+                "call fails with Forbidden at runtime, with no "
+                "error at apply time.",
+                "Confirm each removed subject no longer needs "
+                "these permissions, or restore it to the binding.",
             )
 
 
