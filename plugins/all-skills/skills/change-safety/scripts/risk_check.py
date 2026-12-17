@@ -6131,6 +6131,11 @@ def _check_resource_quota(F, before, after, label):
             sel.get("matchExpressions") or sel.get("matchLabels")
         )
 
+    def _sel_norm(sel):
+        if not isinstance(sel, dict):
+            return {}
+        return {k: v for k, v in sel.items() if v}
+
     if _sel_nonempty(bsel) and not _sel_nonempty(asel):
         F.add(
             "resourcequota-scope-widened",
@@ -6142,6 +6147,22 @@ def _check_resource_quota(F, before, after, label):
             "can suddenly be refused at admission and sit Pending.",
             "Keep the scopeSelector, or confirm the hard limits fit "
             "the whole namespace before widening the scope.",
+        )
+    elif (
+        _sel_nonempty(bsel)
+        and _sel_nonempty(asel)
+        and _sel_norm(bsel) != _sel_norm(asel)
+    ):
+        F.add(
+            "resourcequota-scope-changed",
+            "medium",
+            label,
+            "%s spec.scopeSelector: %s -> %s" % (label, bsel, asel),
+            "The quota moves wholesale from one scoped slice to another: "
+            "the old slice becomes unbounded while workloads in the new "
+            "slice are suddenly governed and can be refused at admission.",
+            "Keep the scopeSelector, or add a separate quota for the new "
+            "slice before retargeting the existing one.",
         )
     # spec.scopes is the older narrowing mechanism: dropping a scope
     # widens the quota to pods outside that slice the same way.
@@ -6277,6 +6298,29 @@ def _check_limit_range(F, before, after, label):
                         "sized for the old ceiling no longer hold." % (etype, key),
                         "Confirm node capacity at the new ceiling, or "
                         "raise it in steps.",
+                    )
+                elif bv and bv > 0 and av is not None and 0 <= av <= bv / 4:
+                    F.add(
+                        "limitrange-max-cut",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].max.%s: %s -> %s (%s)"
+                        % (
+                            label,
+                            etype,
+                            key,
+                            bmax[key],
+                            amax[key],
+                            "cut to zero" if av == 0 else "%.1fx lower" % (bv / av),
+                        ),
+                        "The per-%s ceiling for %s drops at least 4x in "
+                        "one change: admission rejects workloads requesting "
+                        "above the new ceiling at their next rollout or "
+                        "restart, while the LimitRange itself applies "
+                        "cleanly." % (etype.lower(), key),
+                        "Check current %s requests and limits in the "
+                        "namespace against the new ceiling first, or cut "
+                        "it in steps." % key,
                     )
         # A raised (or new) floor is enforced at admission: every
         # container requesting less than it is rejected at its next
