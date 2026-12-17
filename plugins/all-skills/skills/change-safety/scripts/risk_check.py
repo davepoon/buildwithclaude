@@ -3192,13 +3192,29 @@ def _check_pod_spec(F, before, after, label):
 
     def _volume_normalized(vol):
         # Normalize away the optional flag on secret/configMap
-        # sources: an optional-only flip is reported by the specific
-        # volume-source-optional rule below, not as a generic change.
+        # sources (plain and projected): an optional-only flip is
+        # reported by the specific volume-source-optional /
+        # projected-volume-source-optional rules below, not as a
+        # generic change.
         normalized = dict(vol)
         for kind in ("secret", "configMap"):
             source = normalized.get(kind)
             if isinstance(source, dict):
                 normalized[kind] = {k: v for k, v in source.items() if k != "optional"}
+        projected = normalized.get("projected")
+        if isinstance(projected, dict):
+            sources = []
+            for source in projected.get("sources") or []:
+                if isinstance(source, dict):
+                    source = dict(source)
+                    for kind in ("secret", "configMap"):
+                        inner = source.get(kind)
+                        if isinstance(inner, dict):
+                            source[kind] = {
+                                k: v for k, v in inner.items() if k != "optional"
+                            }
+                sources.append(source)
+            normalized["projected"] = {**projected, "sources": sources}
         return normalized
 
     for name in sorted(set(bvol) & set(avol), key=str):
@@ -3317,6 +3333,45 @@ def _check_pod_spec(F, before, after, label):
                 "Confirm the replacement source holds the same files "
                 "and values, or keep the old projected source.",
             )
+
+    # Projected source optional: same shape as volume-source-optional
+    # for sources inside a projected volume. Matched by kind + name;
+    # an optional-only flip is normalized away above so the generic
+    # volume-source-change does not double-report, while a retarget
+    # still fires it (and projected-volume-source-change).
+    def _projected_optional_sources(vol):
+        projected = vol.get("projected")
+        if not isinstance(projected, dict):
+            return {}
+        found = {}
+        for source in projected.get("sources") or []:
+            if not isinstance(source, dict):
+                continue
+            for kind in ("secret", "configMap"):
+                inner = source.get(kind)
+                if isinstance(inner, dict):
+                    found[(kind, inner.get("name"))] = bool(inner.get("optional"))
+        return found
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        b_sources = _projected_optional_sources(bvol[name])
+        a_sources = _projected_optional_sources(avol[name])
+        for (kind, source_name), b_optional in sorted(b_sources.items(), key=str):
+            if not b_optional and a_sources.get((kind, source_name)):
+                F.add(
+                    "projected-volume-source-optional",
+                    "medium",
+                    label,
+                    "%s volume %r projected %s %r became optional"
+                    % (label, name, kind, source_name),
+                    "With optional: true a missing Secret/ConfigMap is "
+                    "silently skipped, so the projected files never "
+                    "appear at the mount path and the app starts "
+                    "without those credentials or config and no "
+                    "deploy-time error.",
+                    "Keep the projected source required unless the app "
+                    "handles the missing files.",
+                )
 
     # Volume defaultMode: widening it on an existing secret /
     # configMap / projected / downwardAPI volume makes mounted
@@ -4142,6 +4197,21 @@ def _check_config_data(F, before, after, label):
     if before.get("kind") not in ("ConfigMap", "Secret"):
         return
     kind = before["kind"]
+    if before.get("immutable") is True and after.get("immutable") is not True:
+        F.add(
+            "config-immutable-removed",
+            "medium",
+            label,
+            "%s immutable: true -> %s"
+            % (label, "false" if after.get("immutable") is False else "removed"),
+            "An immutable %s cannot be edited in place, so consumers "
+            "can rely on its content never changing under them and "
+            "kubelet skips watching it; dropping the flag silently "
+            "re-enables in-place edits and watch traffic, and usually "
+            "means the manifest was regenerated without the pin." % kind,
+            "Keep immutable: true, or confirm consumers tolerate "
+            "in-place content changes before removing it.",
+        )
     for field in ("data", "stringData", "binaryData"):
         bdata = before.get(field) or {}
         adata = after.get(field) or {}
