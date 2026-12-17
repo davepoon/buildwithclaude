@@ -4197,6 +4197,28 @@ def _check_config_data(F, before, after, label):
     if before.get("kind") not in ("ConfigMap", "Secret"):
         return
     kind = before["kind"]
+    if kind == "Secret":
+        # Unset type means Opaque, so spelling Opaque out (or dropping
+        # an explicit Opaque) is clean; any other retype drops the
+        # type's validation and required-key contract.
+        b_type = before.get("type") or "Opaque"
+        a_type = after.get("type") or "Opaque"
+        if b_type != a_type:
+            F.add(
+                "secret-type-change",
+                "medium",
+                label,
+                "%s type: %s -> %s" % (label, b_type, a_type),
+                "The Secret type drives validation and how consumers "
+                "interpret its keys: a TLS secret retyped to Opaque "
+                "loses the tls.crt/tls.key pairing checks, and "
+                "bootstrap-token/service-account-token types carry "
+                "their own required-key contracts, so a silent retype "
+                "usually means a regenerated manifest dropped the "
+                "contract.",
+                "Keep the original type, or confirm every consumer "
+                "accepts the new type's key contract before applying.",
+            )
     if before.get("immutable") is True and after.get("immutable") is not True:
         F.add(
             "config-immutable-removed",
@@ -5816,6 +5838,29 @@ def _check_service_account(F, before, after, label):
                 "Keep automount off unless the workload calls the "
                 "Kubernetes API; if it does, scope the account's RBAC "
                 "to exactly those calls.",
+            )
+        b_pull = {
+            e.get("name")
+            for e in before.get("imagePullSecrets") or []
+            if isinstance(e, dict) and e.get("name")
+        }
+        a_pull = {
+            e.get("name")
+            for e in after.get("imagePullSecrets") or []
+            if isinstance(e, dict) and e.get("name")
+        }
+        for name in sorted(b_pull - a_pull):
+            F.add(
+                "serviceaccount-pull-secret-removed",
+                "medium",
+                label,
+                "%s imagePullSecrets entry %r removed" % (label, name),
+                "Pods using this account pull private images with "
+                "these credentials; dropping the entry means the next "
+                "rollout or reschedule hits ImagePullBackOff on every "
+                "private image, with no error at apply time.",
+                "Keep the pull secret on the account, or confirm every "
+                "pod using it carries its own imagePullSecrets entry.",
             )
         return
     # Pod spec wins over the ServiceAccount setting. Removing an

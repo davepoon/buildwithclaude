@@ -62,6 +62,7 @@ one level — several mediums landing together is not a medium change.
 |---|---|---|
 | `configmap-key-removed`, `secret-key-removed` | high | Consumers read keys at start or reload; a removed key is a crash or a silent default at the next restart — decoupled in time from the change that caused it. |
 | `config-immutable-removed` | medium | A matched ConfigMap/Secret went from `immutable: true` to `false`/removed: in-place edits and kubelet watch traffic are silently re-enabled, and consumers can no longer rely on the content never changing under them. `false`/unset -> `true`, unchanged objects, and newly added objects stay clean. |
+| `secret-type-change` | medium | A matched Secret's `type` changed (unset counts as `Opaque`, so unset <-> `Opaque` stays clean): the type drives validation and the required-key contract consumers rely on, e.g. `kubernetes.io/tls` retyped to `Opaque` loses the tls.crt/tls.key pairing checks. Values are never printed. |
 | `configmap-value-changed`, `secret-value-changed` | medium/high | Config rotation propagates unevenly (restart vs reload vs poll). Old and new values must both work during the overlap. Values are never printed, only key names. |
 | `env-var-removed` | high | The app reverts to its built-in default, which may point at the wrong upstream or disable a safeguard. |
 | `env-var-changed`, `env-from-removed` | medium | Same propagation problem as ConfigMap changes; env takes effect on pod restart, so the fleet runs mixed config during rollout. `envFrom` entries are matched by source kind and name, so a still-injected source is not reported as removed. |
@@ -244,6 +245,7 @@ one level — several mediums landing together is not a medium change.
 | `cronjob-timezone-change` | medium | CronJob `spec.timeZone` changed to a different value or removed where previously set (removal falls back to the kube-controller-manager timezone): wall-clock firing times shift silently across hours or DST transitions with no change to the cron expression. Setting it where unset, label changes next to an unchanged `timeZone`, and newly added CronJobs stay clean. |
 | `cronjob-history-limit-zero` / `cronjob-history-limit-cut` | medium | `successfulJobsHistoryLimit`/`failedJobsHistoryLimit` cut to 0 (every finished run and its pod logs deleted immediately) or cut 4x or more. Unset is judged against the Kubernetes defaults (3 successful / 1 failed). Raising, small cuts, unchanged limits next to a label change, and newly added CronJobs stay clean. |
 | `automount-token-enabled` | medium | `automountServiceAccountToken: false` turned true or removed, on the ServiceAccount (removal defaults to true) or the pod spec (removal inherits the account setting): every pod carries an API token a compromised container inherits. |
+| `serviceaccount-pull-secret-removed` | medium | A matched ServiceAccount lost an `imagePullSecrets` entry (matched by name): pods using the account hit ImagePullBackOff on private images at the next rollout or reschedule, with no error at apply time. Entries added, unchanged accounts, and newly added accounts stay clean. |
 
 ## App config (plain YAML, no `kind`)
 
