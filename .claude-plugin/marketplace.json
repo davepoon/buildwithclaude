@@ -9237,6 +9237,38 @@
         "repo": "RaphaelAI-OpenLab/raphael-agent-skills",
         "sha": "118591825da62546d8f594c4aa488b6ce98355e7"
       }
+    },
+    {
+      "name": "au-compliance-kit",
+      "description": "Australian Privacy Act APP 1.7-1.9 ADM disclosure, APP 8 cross-border, ATO Mod-89 ABN & s 29-70 GST invoice, and 8-state call-recording compliance audit skill for Claude Code. Works standalone with no account required, and pairs with the free au-compliance-mcp server.",
+      "version": "1.3.0",
+      "author": {
+        "name": "The AI Consultancy Australia",
+        "url": "https://theaiconsultancy.com.au"
+      },
+      "homepage": "https://theaiconsultancy.com.au/mcp-server/",
+      "repository": "https://github.com/jeremy665/au-compliance-mcp",
+      "license": "MIT",
+      "keywords": [
+        "australia",
+        "privacy-act",
+        "app-1-7",
+        "adm",
+        "abn",
+        "gst",
+        "compliance",
+        "mcp"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "jeremy665/au-compliance-mcp",
+        "sha": "b40dc8ee083e71bcccfb8493a1afdd70456773e4"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/au-privacy-adm-compliance"
+      ]
     }
   ]
 }
