@@ -6164,6 +6164,22 @@ def _check_resource_quota(F, before, after, label):
             "Keep the scopeSelector, or add a separate quota for the new "
             "slice before retargeting the existing one.",
         )
+    elif not _sel_nonempty(bsel) and _sel_nonempty(asel):
+        # The mirror image: a newly added selector narrows what the
+        # quota counts, so pods outside the slice stop counting
+        # against hard limits sized for the whole namespace.
+        F.add(
+            "resourcequota-scope-added",
+            "medium",
+            label,
+            "%s spec.scopeSelector: unset -> %s (new selector)" % (label, asel),
+            "The quota now counts only pods inside the new selector: "
+            "pods outside that slice stop counting against the hard "
+            "limits, so the namespace can overshoot the bound the "
+            "quota was sized for while it applies cleanly.",
+            "Confirm the hard limits were sized for the scoped slice "
+            "only, or keep the quota unscoped.",
+        )
     # spec.scopes is the older narrowing mechanism: dropping a scope
     # widens the quota to pods outside that slice the same way.
     bscopes = get(before, "spec", "scopes", default=None)
@@ -6184,6 +6200,29 @@ def _check_resource_quota(F, before, after, label):
                 "and sit Pending.",
                 "Keep the scopes, or confirm the hard limits fit "
                 "the whole namespace before widening the scope.",
+            )
+        added = (
+            [scope for scope in ascopes if scope not in bscopes]
+            if isinstance(ascopes, list)
+            else []
+        )
+        if added:
+            F.add(
+                "resourcequota-scopes-narrowed",
+                "medium",
+                label,
+                "%s spec.scopes: added %s (now %s)"
+                % (
+                    label,
+                    ", ".join(str(scope) for scope in added),
+                    ascopes,
+                ),
+                "Each added scope narrows what the quota counts: pods "
+                "outside the narrower slice stop counting against the "
+                "hard limits, so the namespace can overshoot the bound "
+                "the quota was sized for while it applies cleanly.",
+                "Confirm the hard limits were sized for the narrower "
+                "slice only, or keep the existing scopes.",
             )
     elif not bscopes and isinstance(ascopes, list) and ascopes:
         # The mirror image: a newly added scope narrows what the
