@@ -9350,6 +9350,34 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "giftanalyzer",
+      "description": "AI gift finder skill and remote Streamable HTTP MCP / HTTP x402 server (https://giftanalyzer.com/mcp) that analyzes public social profiles (Instagram, Pinterest, LinkedIn, X, TikTok) and curates real shoppable gifts from eBay, Etsy, Amazon, and Open Library. Includes 5 free zero-auth tools (pricing, 2026 holiday shipping cutoffs, live catalog preview, checkout, verification) and 3 paid AI tools via Stripe Checkout passes ($9+) or Base Mainnet USDC ($0.15-$0.50/call).",
+      "version": "1.0.0",
+      "author": {
+        "name": "GiftAnalyzer",
+        "url": "https://giftanalyzer.com"
+      },
+      "homepage": "https://giftanalyzer.com/mcp-server",
+      "repository": "https://github.com/theguysaccount/giftanalyzer-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "x402",
+        "gift-finder",
+        "shopping",
+        "christmas",
+        "stripe",
+        "usdc",
+        "agent-skills"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "theguysaccount/giftanalyzer-mcp",
+        "sha": "2d081a1428f5d4c0f03a732dff23200aea5c53dc"
+      }
     }
   ]
 }
