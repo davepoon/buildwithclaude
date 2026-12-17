@@ -9350,6 +9350,34 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "magic-hour",
+      "description": "23 reusable AI video, image, and audio creation workflows (image-to-video, text-to-video, face swap, lip sync, image editing, talking video, thumbnails, and ad variants) with inspectable output examples and Magic Hour MCP integration. MIT-licensed skills repo; hosted generation uses the commercial Magic Hour API/MCP service (free tier available).",
+      "version": "1.9.0",
+      "author": {
+        "name": "Magic Hour",
+        "url": "https://magichour.ai"
+      },
+      "homepage": "https://github.com/magichourhq/skills",
+      "repository": "https://github.com/magichourhq/skills",
+      "license": "MIT",
+      "keywords": [
+        "ai-media",
+        "image-generation",
+        "video-generation",
+        "creator-video",
+        "lip-sync",
+        "image-editing",
+        "mcp",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "magichourhq/skills",
+        "sha": "f42a251a39ae6421e980ca2b18cba9a40a6b7a15"
+      }
     }
   ]
 }
