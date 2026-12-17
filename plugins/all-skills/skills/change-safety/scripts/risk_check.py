@@ -674,6 +674,24 @@ def _check_strategy(F, before, after, label):
 
 def _check_rollout_timing(F, before, after, label):
     kind = before.get("kind")
+    if kind in ("Deployment", "StatefulSet", "DaemonSet"):
+        b_rev = _int_or_none(get(before, "spec", "revisionHistoryLimit"))
+        a_rev = _int_or_none(get(after, "spec", "revisionHistoryLimit"))
+        # Unset defaults to 10; setting 0 discards old revisions and disables
+        # kubectl rollout undo.
+        if a_rev == 0 and (b_rev is None or b_rev > 0):
+            F.add(
+                "revision-history-limit-zero",
+                "medium",
+                label,
+                "%s spec.revisionHistoryLimit: %s -> 0"
+                % (label, "unset (defaults to 10)" if b_rev is None else b_rev),
+                "Setting revisionHistoryLimit to 0 prunes every old "
+                "ReplicaSet/ControllerRevision, so `kubectl rollout undo` "
+                "has no previous revision to roll back to.",
+                "Keep revisionHistoryLimit at 1 or higher (default 10) "
+                "so rollback remains available during an incident.",
+            )
     if kind not in ("Deployment", "StatefulSet"):
         return
     b_min = get(before, "spec", "minReadySeconds")
@@ -716,6 +734,26 @@ def _check_rollout_timing(F, before, after, label):
             "without an event anyone alerts on.",
             "Keep progressDeadlineSeconds set; raise it if rollouts "
             "legitimately need longer, rather than removing it.",
+        )
+    # paused defaults to false when unset; pausing freezes the rollout
+    # while the manifest still applies cleanly.
+    b_paused = get(before, "spec", "paused")
+    a_paused = get(after, "spec", "paused")
+    if b_paused is not True and a_paused is True:
+        F.add(
+            "deployment-paused",
+            "medium",
+            label,
+            "%s spec.paused: %s -> true"
+            % (
+                label,
+                "false" if b_paused is False else "unset (defaults to false)",
+            ),
+            "The rollout is frozen: the manifest applies and looks "
+            "deployed, but no new pods roll out, so this change "
+            "silently never reaches production.",
+            "Unpause the Deployment, or name who resumes it and when "
+            "if the freeze is deliberate.",
         )
 
 
@@ -863,9 +901,28 @@ def _check_statefulset_identity(F, before, after, label):
         )
 
 
+# Kinds whose spec.selector is immutable and must match the pod template.
+# Other spec.selector owners (PodDisruptionBudget, ...) have mutable
+# selectors and no template; their own checks cover them.
+_SELECTOR_WORKLOAD_KINDS = {
+    "Deployment",
+    "StatefulSet",
+    "DaemonSet",
+    "ReplicaSet",
+    "ReplicationController",
+    "Job",
+}
+
+
 def _check_selector_and_labels(F, before, after, label):
     bsel, asel = get(before, "spec", "selector"), get(after, "spec", "selector")
-    if bsel is not None and asel is not None and bsel != asel:
+    kind = before.get("kind")
+    if (
+        bsel is not None
+        and asel is not None
+        and bsel != asel
+        and (kind == "Service" or kind in _SELECTOR_WORKLOAD_KINDS)
+    ):
         if before.get("kind") == "Service":
             F.add(
                 "service-selector-change",
@@ -888,7 +945,7 @@ def _check_selector_and_labels(F, before, after, label):
             )
     # After-state self-consistency: selector must match template labels.
     match = get(after, "spec", "selector", "matchLabels")
-    if isinstance(match, dict) and match:
+    if kind in _SELECTOR_WORKLOAD_KINDS and isinstance(match, dict) and match:
         labels = pod_labels(after)
         missing = {k: v for k, v in match.items() if labels.get(k) != v}
         if missing:
@@ -1003,6 +1060,313 @@ def _check_containers(F, before, after, label):
                     "confirm the node port is free and intended to be "
                     "reachable on every node the pod lands on.",
                 )
+        # postStart runs startup setup (migrations, cache warmup,
+        # registration). Removing it drops that step silently; swapping
+        # its target runs a different command at container start. Adding
+        # a hook where none was set is a deliberate new step and stays
+        # clean, matching prestop-hook-removed.
+        b_post = get(b, "lifecycle", "postStart")
+        a_post = get(a, "lifecycle", "postStart")
+        if b_post and not a_post:
+            F.add(
+                "poststart-hook-removed",
+                "medium",
+                label,
+                "%s container %r lifecycle.postStart hook removed" % (label, name),
+                "The startup setup that ran at container start "
+                "disappears: migrations, cache warmup, or registration "
+                "the app relied on may silently stop happening.",
+                "Keep the postStart hook, or confirm the app does this "
+                "setup itself before serving traffic.",
+            )
+        elif b_post and a_post and b_post != a_post:
+            F.add(
+                "poststart-hook-changed",
+                "medium",
+                label,
+                "%s container %r lifecycle.postStart hook changed" % (label, name),
+                "A different command or endpoint now runs at container "
+                "start; a wrong target can block startup or run setup "
+                "against the wrong place.",
+                "Run the exact new hook in staging and confirm the "
+                "container still becomes ready.",
+            )
+        # stdin/tty give the container an interactive terminal surface
+        # production workloads almost never need. stdinOnce alone is
+        # out of scope: it only closes stdin after the first attach and
+        # does nothing without stdin, which fires on its own. Turning
+        # either off stays clean.
+        for field in ("stdin", "tty"):
+            if a.get(field) is True and b.get(field) is not True:
+                F.add(
+                    "interactive-terminal-enabled",
+                    "medium",
+                    label,
+                    "%s container %r %s: %s -> true"
+                    % (label, name, field, b.get(field) if field in b else "(unset)"),
+                    "The container gains an interactive terminal surface "
+                    "that production workloads almost never need and that "
+                    "is easy to miss in the container spec.",
+                    "Leave stdin/tty unset in production unless a human "
+                    "genuinely attaches to this container.",
+                )
+        # workingDir decides where the process starts, so relative
+        # config/data paths resolve against it. Changing, removing, or
+        # adding one where unset all move that anchor silently; the
+        # container can crash-loop or read the wrong files.
+        b_workdir = b.get("workingDir")
+        a_workdir = a.get("workingDir")
+        if a_workdir != b_workdir:
+            F.add(
+                "working-dir-change",
+                "medium",
+                label,
+                "%s container %r workingDir: %s -> %s"
+                % (label, name, b_workdir or "(unset)", a_workdir or "(unset)"),
+                "The process starts in a different directory, so "
+                "relative config/data paths resolve somewhere else and "
+                "the container can crash-loop or read the wrong files.",
+                "Confirm every relative path the app opens still "
+                "resolves from the new workingDir, or keep the old one.",
+            )
+        # mountPropagation: Bidirectional lets mounts created inside
+        # the container propagate back to the host. Production
+        # workloads almost never need it; switching away stays clean.
+        # A newly added Bidirectional mount on an existing container
+        # fires too (matched by name/mountPath, absent before = unset).
+        b_mounts = {
+            (m.get("name"), m.get("mountPath")): m.get("mountPropagation")
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            if m.get("mountPropagation") != "Bidirectional":
+                continue
+            b_prop = b_mounts.get((m.get("name"), m.get("mountPath")))
+            if b_prop != "Bidirectional":
+                F.add(
+                    "mount-propagation-bidirectional",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].mountPropagation: "
+                    "%s -> Bidirectional"
+                    % (label, name, m.get("name"), b_prop or "(unset)"),
+                    "Mounts created inside the container now propagate "
+                    "back to the host, which production workloads "
+                    "almost never need.",
+                    "Keep mountPropagation unset/None or "
+                    "HostToContainer unless host mount propagation is "
+                    "the explicit point of this workload.",
+                )
+        # lifecycle.stopSignal decides which signal shutdown sends.
+        # Changing or removing it, or adding one where unset (which
+        # overrides the image STOPSIGNAL / SIGTERM default), can leave
+        # an app that only handles the old signal ignoring shutdown
+        # until SIGKILL after the grace period.
+        b_stop = get(b, "lifecycle", "stopSignal")
+        a_stop = get(a, "lifecycle", "stopSignal")
+        if a_stop != b_stop:
+            F.add(
+                "stop-signal-change",
+                "medium",
+                label,
+                "%s container %r lifecycle.stopSignal: %s -> %s"
+                % (label, name, b_stop or "(unset)", a_stop or "(unset)"),
+                "Shutdown now sends a different signal; an app that "
+                "only handles the old one can ignore it and get "
+                "SIGKILLed after the grace period, dropping "
+                "in-flight work.",
+                "Confirm the app handles the new signal and drains "
+                "within terminationGracePeriodSeconds, or keep the "
+                "old stopSignal.",
+            )
+        # volumeMount subPath/subPathExpr pick a subdirectory of the
+        # volume. Changing, adding, or removing one on an existing
+        # mount (matched by name/mountPath) silently points the
+        # container at different data. A wholly new mount stays
+        # clean: it is a deliberate new mount, not a retarget.
+        b_subpaths = {
+            (m.get("name"), m.get("mountPath")): (
+                m.get("subPath"),
+                m.get("subPathExpr"),
+            )
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if key not in b_subpaths:
+                continue
+            b_sub, b_expr = b_subpaths[key]
+            for field, b_val in (("subPath", b_sub), ("subPathExpr", b_expr)):
+                a_val = m.get(field)
+                if a_val != b_val:
+                    F.add(
+                        "volume-subpath-change",
+                        "medium",
+                        label,
+                        "%s container %r volumeMounts[%s].%s: %s -> %s"
+                        % (
+                            label,
+                            name,
+                            m.get("name"),
+                            field,
+                            b_val or "(unset)",
+                            a_val or "(unset)",
+                        ),
+                        "The mount now points at a different "
+                        "subdirectory of the same volume, so the "
+                        "container reads or writes different data "
+                        "with no error.",
+                        "Confirm the new subdirectory holds the data "
+                        "this container expects, or keep the old "
+                        "subPath.",
+                    )
+        # volumeMount readOnly: dropping it on an existing mount
+        # (matched by name/mountPath) lets the container write to data
+        # it could only read before, including shared config/secret
+        # volumes. A wholly new writable mount stays clean: it is a
+        # deliberate new mount, like the subPath rule above.
+        b_readonly = {
+            (m.get("name"), m.get("mountPath")): m.get("readOnly") is True
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if b_readonly.get(key) and m.get("readOnly") is not True:
+                F.add(
+                    "volume-mount-writable",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].readOnly: "
+                    "true -> %s"
+                    % (
+                        label,
+                        name,
+                        m.get("name"),
+                        "false" if m.get("readOnly") is False else "(unset)",
+                    ),
+                    "The container can now write to a volume it could "
+                    "only read before, so a bug or compromise can "
+                    "corrupt shared config/secret data.",
+                    "Keep readOnly: true unless this container "
+                    "genuinely writes to the volume.",
+                )
+
+        # volumeMount recursiveReadOnly: Enabled makes submounts under
+        # a read-only mount read-only too. Weakening it on an existing
+        # mount (matched by name/mountPath) reopens writes below the
+        # mount. Unset means Disabled (the API default), so
+        # IfPossible -> Disabled/removed and Enabled -> anything weaker
+        # fire; strengthening and wholly new mounts stay clean.
+        _recursive_rank = {"Enabled": 2, "IfPossible": 1, "Disabled": 0}
+        b_recursive = {
+            (m.get("name"), m.get("mountPath")): m.get("recursiveReadOnly")
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if key not in b_recursive:
+                continue
+            b_val = b_recursive[key]
+            a_val = m.get("recursiveReadOnly")
+            if _recursive_rank.get(b_val, 0) > _recursive_rank.get(a_val, 0):
+                F.add(
+                    "volume-mount-recursive-readonly-weakened",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].recursiveReadOnly: "
+                    "%s -> %s"
+                    % (
+                        label,
+                        name,
+                        m.get("name"),
+                        b_val,
+                        a_val or "(unset)",
+                    ),
+                    "Submounts under this read-only mount can become "
+                    "writable again, so data below the mount that was "
+                    "protected can now be modified.",
+                    "Keep recursiveReadOnly: Enabled unless writes "
+                    "below this mount are genuinely required.",
+                )
+
+        # Container port protocol: unset means TCP. Switching an
+        # existing port TCP <-> UDP (matched by containerPort) leaves
+        # probes and Service traffic speaking the wrong protocol, so
+        # the port silently stops answering. Compared as a multiset
+        # per port number so a dual TCP+UDP pair stays clean and an
+        # added/removed port entry is not a protocol switch.
+        def _port_protocols(container):
+            grouped = {}
+            for port in container.get("ports") or []:
+                if isinstance(port, dict) and port.get("containerPort"):
+                    grouped.setdefault(port["containerPort"], []).append(
+                        port.get("protocol") or "TCP"
+                    )
+            return grouped
+
+        b_ports = _port_protocols(b)
+        for port_number, a_protos in _port_protocols(a).items():
+            b_protos = b_ports.get(port_number)
+            if not b_protos or len(b_protos) != len(a_protos):
+                continue
+            if sorted(b_protos) != sorted(a_protos):
+                F.add(
+                    "container-port-protocol-change",
+                    "medium",
+                    label,
+                    "%s container %r ports[containerPort=%s].protocol: "
+                    "%s -> %s"
+                    % (
+                        label,
+                        name,
+                        port_number,
+                        "+".join(sorted(b_protos)),
+                        "+".join(sorted(a_protos)),
+                    ),
+                    "Probes and Service traffic still speak the old "
+                    "protocol, so the port silently stops answering.",
+                    "Add a new port with the new protocol alongside "
+                    "the old one and move traffic over, or keep the "
+                    "old protocol.",
+                )
+        # terminationMessagePath/Policy decide what crash evidence
+        # lands in the pod termination message, often the only trace
+        # oncall gets. Unset policy means File and unset path means
+        # /dev/termination-log, so spelling either default out stays
+        # clean; any other change to either field fires (medium for
+        # both: evidence changes, the workload itself does not).
+        b_tpolicy = b.get("terminationMessagePolicy") or "File"
+        a_tpolicy = a.get("terminationMessagePolicy") or "File"
+        b_tpath = b.get("terminationMessagePath") or "/dev/termination-log"
+        a_tpath = a.get("terminationMessagePath") or "/dev/termination-log"
+        for field, b_val, a_val in (
+            ("terminationMessagePolicy", b_tpolicy, a_tpolicy),
+            ("terminationMessagePath", b_tpath, a_tpath),
+        ):
+            if a_val != b_val:
+                F.add(
+                    "termination-message-change",
+                    "medium",
+                    label,
+                    "%s container %r %s: %s -> %s" % (label, name, field, b_val, a_val),
+                    "What lands in the pod termination message changes, "
+                    "so the crash evidence oncall reads first may move "
+                    "or stop matching what runbooks expect.",
+                    "Confirm the new termination message still carries "
+                    "the failure reason your alerts and runbooks read.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
@@ -1015,6 +1379,40 @@ def _check_containers(F, before, after, label):
                 "Keep the preStop hook, or confirm the app drains itself "
                 "on SIGTERM within the grace period.",
             )
+        # resizePolicy defaults to NotRequired. Switching or adding
+        # RestartContainer means the next in-place resize restarts the
+        # container instead of resizing live.
+        b_resize = {
+            r.get("resourceName"): r.get("restartPolicy") or "NotRequired"
+            for r in b.get("resizePolicy") or []
+            if isinstance(r, dict) and r.get("resourceName")
+        }
+        b_resize_raw = {
+            r.get("resourceName"): r.get("restartPolicy")
+            for r in b.get("resizePolicy") or []
+            if isinstance(r, dict) and r.get("resourceName")
+        }
+        for r in a.get("resizePolicy") or []:
+            if not isinstance(r, dict):
+                continue
+            res_name = r.get("resourceName")
+            if not res_name:
+                continue
+            a_pol = r.get("restartPolicy") or "NotRequired"
+            b_pol = b_resize.get(res_name, "NotRequired")
+            if a_pol == "RestartContainer" and b_pol != "RestartContainer":
+                F.add(
+                    "container-resize-policy-restart",
+                    "medium",
+                    label,
+                    "%s container %r resizePolicy[%s].restartPolicy: %s -> RestartContainer"
+                    % (label, name, res_name, b_resize_raw.get(res_name) or "(unset)"),
+                    "The next in-place resource resize restarts the container "
+                    "instead of resizing it live, dropping in-flight work the "
+                    "resize was meant to avoid interrupting.",
+                    "Keep restartPolicy: NotRequired unless the runtime cannot "
+                    "pick up the new resource limit without restarting.",
+                )
 
 
 def _check_image(F, b, a, label, name):
@@ -1094,7 +1492,52 @@ def _check_resources(F, b, a, label, name):
     for section, sev in (("limits", "high"), ("requests", "medium")):
         bsec = get(b, "resources", section, default={}) or {}
         asec = get(a, "resources", section, default={}) or {}
-        for key in sorted(set(bsec) - set(asec)):
+        # ephemeral-storage gets its own rule below: the generic
+        # cpu/memory wording (OOM/throttling) is wrong for disk, and
+        # only a removal or a 4x-or-more cut changes eviction
+        # ordering enough to flag.
+        if "ephemeral-storage" in bsec:
+            bv = _quantity(bsec["ephemeral-storage"])
+            if "ephemeral-storage" not in asec:
+                F.add(
+                    "ephemeral-storage-cut",
+                    "medium",
+                    label,
+                    "%s container %r resources.%s.ephemeral-storage: "
+                    "%s -> (removed)"
+                    % (label, name, section, bsec["ephemeral-storage"]),
+                    "Removing the ephemeral-storage %s changes eviction "
+                    "ordering under node disk pressure and, for limits, "
+                    "lets one pod fill the node disk."
+                    % ("limit" if section == "limits" else "request"),
+                    "Keep ephemeral-storage set; size it from observed "
+                    "scratch/log usage instead of deleting it.",
+                )
+            else:
+                av = _quantity(asec["ephemeral-storage"])
+                if bv and av is not None and av <= bv * 0.25:
+                    F.add(
+                        "ephemeral-storage-cut",
+                        "medium",
+                        label,
+                        "%s container %r resources.%s.ephemeral-storage: "
+                        "%s -> %s"
+                        % (
+                            label,
+                            name,
+                            section,
+                            bsec["ephemeral-storage"],
+                            asec["ephemeral-storage"],
+                        ),
+                        "ephemeral-storage %s cut by 4x or more: the pod "
+                        "moves to the front of the eviction queue under "
+                        "disk pressure, or is evicted for exceeding the "
+                        "new limit on ordinary scratch writes."
+                        % ("limit" if section == "limits" else "request"),
+                        "Check p95/p99 ephemeral usage (logs, scratch, "
+                        "image layers) before cutting this far.",
+                    )
+        for key in sorted(set(bsec) - set(asec) - {"ephemeral-storage"}):
             F.add(
                 "resource-%s-removed" % section,
                 sev,
@@ -1107,7 +1550,7 @@ def _check_resources(F, b, a, label, name):
                 else "Removing requests breaks scheduling and HPA maths.",
                 "Keep %s set; tune the value instead of deleting it." % section,
             )
-        for key in sorted(set(bsec) & set(asec)):
+        for key in sorted((set(bsec) & set(asec)) - {"ephemeral-storage"}):
             bv, av = _quantity(bsec[key]), _quantity(asec[key])
             if bv and av and av < bv * 0.5:
                 F.add(
@@ -1161,6 +1604,98 @@ def _check_probes(F, b, a, label, name):
                     "Failure detection gets much slower; bad pods stay in rotation longer.",
                     "Keep detection time (period x threshold) within your error budget.",
                 )
+            # Stretching the check interval (or delaying the first
+            # check) slows detection just as surely as raising the
+            # threshold. periodSeconds unset means 10; a 3x raise
+            # fires. initialDelaySeconds unset means 0; where set, a
+            # raise of 3x and at least 30s fires, and adding a delay
+            # of 60s or more where unset fires too. Spelling the
+            # period default out (10) and small raises stay clean.
+            bp = b[probe] if isinstance(b[probe], dict) else {}
+            ap = a[probe] if isinstance(a[probe], dict) else {}
+            for field, default in (("periodSeconds", 10), ("initialDelaySeconds", 0)):
+                bv = bp.get(field, default)
+                av = ap.get(field, default)
+                if (
+                    not isinstance(bv, int)
+                    or isinstance(bv, bool)
+                    or not isinstance(av, int)
+                    or isinstance(av, bool)
+                ):
+                    continue
+                if field == "periodSeconds":
+                    stretched = bv > 0 and av >= bv * 3
+                elif bv > 0:
+                    stretched = av >= bv * 3 and av - bv >= 30
+                else:
+                    stretched = av >= 60
+                if stretched:
+                    F.add(
+                        "probe-period-stretched",
+                        "medium",
+                        label,
+                        "%s container %r %s.%s: %ds -> %ds"
+                        % (label, name, probe, field, bv, av),
+                        "Failure detection gets much slower; bad pods "
+                        "stay in rotation (or unready pods stay out of "
+                        "it) far longer before Kubernetes reacts.",
+                        "Keep detection time (initialDelay + period x "
+                        "threshold) within your error budget.",
+                    )
+            # successThreshold (unset means 1) is how many passes a
+            # pod needs before it rejoins rotation. Only readiness is
+            # judged: the API server rejects anything but 1 on
+            # liveness/startup probes, so such a value fails the apply
+            # loudly instead of shipping. A 3x raise fires.
+            # timeoutSeconds (unset means 1, the API minimum) cut to a
+            # third or less fires, so only an explicit value of 3s or
+            # more can trip it, including removing it back to unset.
+            # Spelling either default out (1) stays clean.
+            for field, _op in (
+                ("successThreshold", "raised"),
+                ("timeoutSeconds", "cut"),
+            ):
+                if field == "successThreshold" and probe != "readinessProbe":
+                    continue
+                bv = bp.get(field, 1)
+                av = ap.get(field, 1)
+                if (
+                    not isinstance(bv, int)
+                    or isinstance(bv, bool)
+                    or not isinstance(av, int)
+                    or isinstance(av, bool)
+                    or bv <= 0
+                    or av <= 0
+                ):
+                    continue
+                if field == "successThreshold" and av >= bv * 3:
+                    F.add(
+                        "probe-success-threshold-raised",
+                        "medium",
+                        label,
+                        "%s container %r %s.successThreshold: %d -> %d"
+                        % (label, name, probe, bv, av),
+                        "A pod must now pass %d checks in a row before it "
+                        "rejoins rotation, so recovered and newly started "
+                        "pods stay out of the Service far longer and a "
+                        "rollout or recovery runs short of capacity." % av,
+                        "Keep successThreshold low (usually 1); fix the "
+                        "flapping check itself instead.",
+                    )
+                elif field == "timeoutSeconds" and av * 3 <= bv:
+                    F.add(
+                        "probe-timeout-cut",
+                        "medium",
+                        label,
+                        "%s container %r %s.timeoutSeconds: %ds -> %ds"
+                        % (label, name, probe, bv, av),
+                        "A slow-but-healthy endpoint now times out and "
+                        "counts as a failure: pods get pulled from "
+                        "rotation (readiness) or restarted (liveness/"
+                        "startup) under load, exactly when they are slowest.",
+                        "Keep timeoutSeconds above the endpoint's p99 "
+                        "latency under load.",
+                    )
 
 
 def _check_env(F, b, a, label, name):
@@ -1288,6 +1823,59 @@ def _check_confinement(F, bsc, asc, label, where, fallback_sc=None):
             )
 
 
+def _selinux_options(security_context):
+    opts = (security_context or {}).get("seLinuxOptions")
+    return opts if isinstance(opts, dict) and opts else None
+
+
+def _check_selinux(F, bsc, asc, label, where, fallback_sc=None):
+    """SELinux options, pod or container level.
+
+    Container options override pod options, so removing one level
+    while the other still sets options is not a weakening (the
+    caller passes that still-setting context as fallback_sc).
+    Adding options where none were set stays clean; changing the
+    type or level of set options fires, since either can move the
+    workload to a less confined mandatory-access-control label.
+    """
+    b_opts = _selinux_options(bsc)
+    a_opts = _selinux_options(asc)
+    if b_opts is None:
+        return
+    if a_opts is None:
+        if _selinux_options(fallback_sc) is not None:
+            return  # the other level still sets options
+        F.add(
+            "selinux-options-weakened",
+            "medium",
+            label,
+            "%s %s seLinuxOptions: set -> removed" % (label, where),
+            "The explicit SELinux label disappears and confinement "
+            "falls back to the node/runtime default, loosening "
+            "mandatory access control with no other manifest signal.",
+            "Keep seLinuxOptions explicit, or confirm the default "
+            "label on every target node is at least as confined.",
+        )
+        return
+    changed = [
+        "%s: %s -> %s" % (field, b_opts.get(field), a_opts.get(field))
+        for field in ("type", "level")
+        if b_opts.get(field) != a_opts.get(field)
+    ]
+    if changed:
+        F.add(
+            "selinux-options-weakened",
+            "medium",
+            label,
+            "%s %s seLinuxOptions %s" % (label, where, ", ".join(changed)),
+            "A type/level change can move the workload to a less "
+            "confined SELinux label while the manifest looks like a "
+            "routine tweak.",
+            "Confirm the new label is at least as confined on every "
+            "target node before shipping.",
+        )
+
+
 def _check_security_context(F, b, a, label, name, pod_sc=None):
     bsc = b.get("securityContext") or {}
     asc = a.get("securityContext") or {}
@@ -1375,6 +1963,9 @@ def _check_security_context(F, b, a, label, name, pod_sc=None):
     _check_confinement(
         F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
     )
+    _check_selinux(
+        F, bsc, asc, label, "container %r securityContext" % name, fallback_sc=pod_sc
+    )
 
 
 def _check_pod_spec(F, before, after, label):
@@ -1399,6 +1990,46 @@ def _check_pod_spec(F, before, after, label):
         "pod securityContext",
         fallback_sc=container_fallback,
     )
+    selinux_fallback = {}
+    if after_containers and all(
+        _selinux_options(c.get("securityContext")) is not None for c in after_containers
+    ):
+        selinux_fallback = {"seLinuxOptions": {"type": "container_t"}}
+    _check_selinux(
+        F,
+        bps.get("securityContext"),
+        aps.get("securityContext"),
+        label,
+        "pod securityContext",
+        fallback_sc=selinux_fallback,
+    )
+
+    # Ephemeral containers are a live-debugging tool; one appearing
+    # in a manifest ships a debug shell with the next rollout.
+    # Removal stays clean: ephemeral containers are immutable on a
+    # running pod, so dropping one from the manifest cannot kill a
+    # debugging session already attached.
+    def _ephemeral_names(pod):
+        return {
+            c.get("name")
+            for c in pod.get("ephemeralContainers") or []
+            if isinstance(c, dict) and c.get("name")
+        }
+
+    added_ephemeral = sorted(_ephemeral_names(aps) - _ephemeral_names(bps))
+    if added_ephemeral:
+        F.add(
+            "ephemeral-container-added",
+            "medium",
+            label,
+            "%s pod spec ephemeralContainers += %s"
+            % (label, ", ".join(repr(n) for n in added_ephemeral)),
+            "A debug container baked into the workload manifest "
+            "ships to production on the next rollout, often with "
+            "broader privileges or host access than the app itself.",
+            "Debug with kubectl debug against the live pod instead; "
+            "keep ephemeralContainers out of the shipped manifest.",
+        )
 
     # runAsNonRoot: the container value overrides the pod value, so
     # judge the effective setting per container. Removing the pod
@@ -1442,16 +2073,192 @@ def _check_pod_spec(F, before, after, label):
             "level, and fix the image to run as a non-root UID "
             "instead of dropping the guard.",
         )
+
+    # runAsGroup: the container value overrides the pod value, so
+    # judge the effective group per container (init included).
+    # Becoming 0 (root group) from a non-zero or unset effective
+    # value fires; staying 0, moving between non-zero groups, and
+    # a pod-level 0 under an unchanged non-zero container override
+    # stay clean. A wholly new workload has no before state.
+    def _effective_group(container_sc, pod_sc):
+        for sc in (container_sc, pod_sc):
+            value = (sc or {}).get("runAsGroup")
+            if isinstance(value, int) and not isinstance(value, bool):
+                return value
+        return None
+
+    root_group = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            continue
+        b_eff = _effective_group(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_group(c.get("securityContext"), aps.get("securityContext"))
+        if a_eff == 0 and b_eff != 0:
+            root_group.append(
+                "%r: %s -> 0" % (c.get("name"), b_eff if b_eff is not None else "unset")
+            )
+    if root_group:
+        F.add(
+            "run-as-root-group",
+            "medium",
+            label,
+            "%s securityContext.runAsGroup becomes root group (0) "
+            "for container(s) %s" % (label, ", ".join(root_group)),
+            "The process joins the root group: group-root files and "
+            "sockets the non-root UID alone could not reach become "
+            "readable/writable, widening a compromise without the "
+            "runAsUser change reviewers usually look for.",
+            "Run with a non-root group; grant access to the specific "
+            "files/sockets needed instead of group 0.",
+        )
+
+    # windowsOptions.hostProcess: the container value overrides the
+    # pod value (pod-level windowsOptions is the default for every
+    # container), so judge the effective setting per container,
+    # init containers included. Turning it on at either level
+    # fires for each container it newly applies to; an explicit
+    # container false stays clean under a pod true, and turning it
+    # off at either level stays clean.
+    def _effective_host_process(container_sc, pod_sc):
+        for sc in (container_sc, pod_sc):
+            opts = (sc or {}).get("windowsOptions")
+            if isinstance(opts, dict) and opts.get("hostProcess") is not None:
+                return opts.get("hostProcess")
+        return None
+
+    host_process = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            # A wholly new workload has no before state to weaken.
+            continue
+        # A container added to an existing workload starts from an
+        # unset container baseline; only the pod-level before value
+        # can already have applied to it.
+        b_eff = _effective_host_process(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_host_process(
+            c.get("securityContext"), aps.get("securityContext")
+        )
+        if a_eff is True and b_eff is not True:
+            host_process.append(
+                "%r: %s -> true"
+                % (c.get("name"), "false" if b_eff is False else "unset")
+            )
+    if host_process:
+        F.add(
+            "windows-host-process-enabled",
+            "high",
+            label,
+            "%s securityContext.windowsOptions.hostProcess enabled "
+            "for container(s) %s" % (label, ", ".join(host_process)),
+            "A Windows host-process container runs directly on the "
+            "host, outside normal container isolation: the Windows "
+            "equivalent of a privileged escape hatch, easy to miss "
+            "in the nested windowsOptions block.",
+            "Keep hostProcess unset/false unless the workload is "
+            "node infrastructure that must run on the Windows host, "
+            "and scope that exception to the one container that "
+            "needs it.",
+        )
+
+    # windowsOptions identity fields (runAsUserName and the gMSA
+    # spec/name): the container value overrides the pod value per
+    # field, init containers included, same shape as hostProcess
+    # above. Any effective change fires -- added where unset,
+    # swapped, or removed where set -- because each swaps the
+    # Windows/domain identity the container runs as. A pod-level
+    # change under an unchanged container override stays clean,
+    # since the effective identity did not move.
+    def _effective_windows_identity(container_sc, pod_sc):
+        out = {}
+        for field in (
+            "runAsUserName",
+            "gmsaCredentialSpecName",
+            "gmsaCredentialSpec",
+        ):
+            for sc in (container_sc, pod_sc):
+                opts = (sc or {}).get("windowsOptions")
+                if isinstance(opts, dict) and opts.get(field) is not None:
+                    out[field] = opts.get(field)
+                    break
+        return out
+
+    windows_identity = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            # A wholly new workload has no before state to weaken.
+            continue
+        b_eff = _effective_windows_identity(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_windows_identity(
+            c.get("securityContext"), aps.get("securityContext")
+        )
+        if b_eff != a_eff:
+            changes = []
+            for field in sorted(set(b_eff) | set(a_eff)):
+                if b_eff.get(field) != a_eff.get(field):
+                    changes.append(
+                        "%s: %s -> %s"
+                        % (
+                            field,
+                            _fmt(b_eff[field]) if field in b_eff else "unset",
+                            _fmt(a_eff[field]) if field in a_eff else "removed",
+                        )
+                    )
+            windows_identity.append("%r (%s)" % (c.get("name"), ", ".join(changes)))
+    if windows_identity:
+        F.add(
+            "windows-identity-change",
+            "medium",
+            label,
+            "%s securityContext.windowsOptions identity changed "
+            "for container(s) %s" % (label, "; ".join(windows_identity)),
+            "runAsUserName and the gMSA credential spec decide which "
+            "Windows/domain identity the container runs as; swapping "
+            "or dropping them changes what the workload can reach on "
+            "the domain, easy to miss in the nested windowsOptions "
+            "block.",
+            "Confirm the new identity is the intended domain account "
+            "with the intended group memberships, or keep the "
+            "existing runAsUserName/gMSA spec.",
+        )
     # Pod group ownership: changing or dropping a set fsGroup
     # re-owns mounted volumes under the workload; adding a
     # supplemental group quietly grants group file access.
-    # Adding fsGroup where unset and removing a supplemental
-    # group stay clean.
+    # Adding a non-zero fsGroup where unset and removing a
+    # supplemental group stay clean. Landing on group 0 is the
+    # root group, so it gets its own finding instead of the
+    # generic change/addition one (no double-reporting).
     b_pod_sc = bps.get("securityContext") or {}
     a_pod_sc = aps.get("securityContext") or {}
     b_fsgroup = b_pod_sc.get("fsGroup")
     a_fsgroup = a_pod_sc.get("fsGroup")
-    if b_fsgroup is not None and a_fsgroup != b_fsgroup:
+    if a_fsgroup == 0 and b_fsgroup != 0:
+        F.add(
+            "fsgroup-root-group",
+            "medium",
+            label,
+            "%s pod securityContext.fsGroup: %s -> 0"
+            % (label, b_fsgroup if b_fsgroup is not None else "unset"),
+            "Mounted volumes get group-root ownership: anything "
+            "running with the root group can read and write them, "
+            "widening access well past this workload, and the "
+            "recursive chown on first mount can stall pod start.",
+            "Use a dedicated non-zero group for the volume, or "
+            "confirm group-root ownership is intended and audit "
+            "who else carries group 0.",
+        )
+    elif b_fsgroup is not None and a_fsgroup != b_fsgroup:
         F.add(
             "fsgroup-change",
             "medium",
@@ -1466,15 +2273,52 @@ def _check_pod_spec(F, before, after, label):
             "under the new group, and expect a slow first mount "
             "while ownership is rewritten.",
         )
+    # fsGroupChangePolicy: switching to Always makes the kubelet
+    # recursively chown/chmod every file on mounted volumes at
+    # pod start. Unset defaults to OnRootMismatch, so removal and
+    # switching back stay clean; only landing on Always from
+    # OnRootMismatch/unset fires.
+    b_policy = b_pod_sc.get("fsGroupChangePolicy")
+    a_policy = a_pod_sc.get("fsGroupChangePolicy")
+    if a_policy == "Always" and b_policy != "Always":
+        F.add(
+            "fsgroup-change-policy-always",
+            "medium",
+            label,
+            "%s pod securityContext.fsGroupChangePolicy: %s -> Always"
+            % (label, b_policy if b_policy is not None else "unset"),
+            "The kubelet will recursively chown/chmod every file "
+            "on mounted volumes at pod start: on a large volume "
+            "that stalls startup for minutes and rewrites "
+            "permissions under the workload's data.",
+            "Keep OnRootMismatch (the default) unless volume "
+            "ownership is actually drifting, and expect a slow "
+            "first start on large volumes if Always is intended.",
+        )
     b_groups = set(b_pod_sc.get("supplementalGroups") or [])
     a_groups = set(a_pod_sc.get("supplementalGroups") or [])
-    if a_groups - b_groups:
+    added_groups = a_groups - b_groups
+    if 0 in added_groups:
+        F.add(
+            "supplemental-root-group-added",
+            "high",
+            label,
+            "%s pod securityContext.supplementalGroups += [0]" % label,
+            "The process joins the root group, gaining group "
+            "access to every group-root-owned file on volumes "
+            "and host paths; root-group membership is a common "
+            "stepping stone to host-level access.",
+            "Drop group 0 and grant a dedicated group scoped to "
+            "the files the workload actually needs.",
+        )
+        added_groups = added_groups - {0}
+    if added_groups:
         F.add(
             "supplemental-group-added",
             "medium",
             label,
             "%s pod securityContext.supplementalGroups += %s"
-            % (label, sorted(a_groups - b_groups)),
+            % (label, sorted(added_groups)),
             "The process gains group access to any file owned by "
             "the added group, on volumes and host paths alike, "
             "without any other manifest change showing it.",
@@ -1544,17 +2388,141 @@ def _check_pod_spec(F, before, after, label):
             "Pods may no longer schedule onto tainted nodes; rollout can stall Pending.",
             "Confirm the taints are gone or keep the tolerations.",
         )
+
+    # A new toleration lets the workload schedule onto tainted
+    # nodes (GPU pools, nodes reserved for another team) with no
+    # other manifest signal. Entries compare by
+    # key/operator/value/effect; a wildcard toleration (empty key
+    # with Exists, which tolerates every taint) is just another
+    # entry by that key and fires the same way, named as wildcard
+    # in the evidence. Removing a toleration stays with
+    # tolerations-removed above / clean here.
+    def _tolerations(pod_spec_):
+        out = {}
+        for entry in pod_spec_.get("tolerations") or []:
+            if isinstance(entry, dict):
+                key = (
+                    entry.get("key") or "",
+                    entry.get("operator") or "Equal",
+                    entry.get("value") or "",
+                    entry.get("effect") or "",
+                )
+                out[key] = entry
+        return out
+
+    b_tolerations = _tolerations(bps)
+    a_tolerations = _tolerations(aps)
+    added_tolerations = sorted(set(a_tolerations) - set(b_tolerations))
+    if added_tolerations:
+
+        def _describe_toleration(key):
+            t_key, operator, value, effect = key
+            if not t_key and operator == "Exists":
+                return "wildcard (empty key, Exists%s)" % (
+                    ", effect=%s" % effect if effect else ", all effects"
+                )
+            parts = ["key=%s" % t_key, "operator=%s" % operator]
+            if value:
+                parts.append("value=%s" % value)
+            if effect:
+                parts.append("effect=%s" % effect)
+            return ", ".join(parts)
+
+        F.add(
+            "toleration-added",
+            "medium",
+            label,
+            "%s tolerations added: %s"
+            % (
+                label,
+                "; ".join(_describe_toleration(k) for k in added_tolerations),
+            ),
+            "The workload can now schedule onto nodes carrying the "
+            "tolerated taints -- GPU pools, control-plane-adjacent "
+            "nodes, or nodes reserved for another team -- with no "
+            "other manifest change showing the placement widening.",
+            "Confirm those tainted nodes are intended capacity for "
+            "this workload, and scope the toleration to the one "
+            "taint it needs instead of a wildcard.",
+        )
     baff, aaff = bps.get("affinity") or {}, aps.get("affinity") or {}
-    for key in ("podAntiAffinity", "nodeAffinity"):
+    for key in ("podAntiAffinity", "nodeAffinity", "podAffinity"):
         if baff.get(key) and not aaff.get(key):
+            if key == "podAffinity":
+                consequence = (
+                    "The co-location guarantee disappears: pods that "
+                    "had to sit next to a cache or zone-local service "
+                    "can land anywhere, with latency or cross-zone "
+                    "traffic and no error."
+                )
+                action = (
+                    "Keep required podAffinity for anything that must "
+                    "stay co-located, or confirm placement no longer "
+                    "matters."
+                )
+            else:
+                consequence = (
+                    "Placement guarantees disappear: replicas can pile "
+                    "onto one node/AZ, so one failure takes them all."
+                )
+                action = (
+                    "Keep anti-affinity for anything that must survive a node loss."
+                )
             F.add(
                 "affinity-removed",
                 "medium",
                 label,
                 "%s affinity.%s removed" % (label, key),
-                "Placement guarantees disappear: replicas can pile onto "
-                "one node/AZ, so one failure takes them all.",
-                "Keep anti-affinity for anything that must survive a node loss.",
+                consequence,
+                action,
+            )
+
+    # Required affinity terms: dropping
+    # requiredDuringSchedulingIgnoredDuringExecution while keeping
+    # the affinity block (e.g. leaving only preferred terms) turns
+    # a hard placement guarantee into a hint. The whole-block
+    # removal is affinity-removed above, so this only fires when
+    # the key remains. Term-level edits inside a retained required
+    # block are not judged (tightening vs loosening is ambiguous
+    # from the terms alone), and adding required terms stays clean.
+    def _required_terms(block):
+        if not isinstance(block, dict):
+            return None
+        required = block.get("requiredDuringSchedulingIgnoredDuringExecution")
+        if isinstance(required, dict):
+            # nodeAffinity wraps its terms in nodeSelectorTerms.
+            terms = required.get("nodeSelectorTerms")
+            return terms if terms else None
+        return required or None
+
+    for key in ("podAntiAffinity", "nodeAffinity", "podAffinity"):
+        if (
+            _required_terms(baff.get(key))
+            and aaff.get(key)
+            and not _required_terms(aaff.get(key))
+        ):
+            if key == "podAffinity":
+                consequence = (
+                    "The hard co-location guarantee becomes a "
+                    "preference: pods may land away from the cache or "
+                    "zone-local service they had to sit next to, with "
+                    "no error."
+                )
+            else:
+                consequence = (
+                    "The hard placement guarantee becomes a "
+                    "preference: the scheduler may now pile replicas "
+                    "onto one node/AZ or place pods on nodes the "
+                    "required terms excluded, with no error."
+                )
+            F.add(
+                "affinity-required-terms-removed",
+                "medium",
+                label,
+                "%s affinity.%s required terms removed" % (label, key),
+                consequence,
+                "Keep the required terms, or confirm the workload "
+                "tolerates every placement the preferred terms allow.",
             )
     if bps.get("nodeSelector") != aps.get("nodeSelector") and bps.get("nodeSelector"):
         F.add(
@@ -1660,6 +2628,30 @@ def _check_pod_spec(F, before, after, label):
             "nothing does, the rollout stalls with no error.",
             "Confirm the controller that removes %s runs in this cluster "
             "before shipping the gate." % ", ".join(added_gates),
+        )
+
+    # readinessGates: removing a conditionType lets pods become Ready
+    # without the external readiness signal (e.g. load-balancer target
+    # group registration). Adding or keeping gates stays clean.
+    def _readiness_gates(ps):
+        return {
+            g.get("conditionType")
+            for g in ps.get("readinessGates") or []
+            if isinstance(g, dict) and g.get("conditionType")
+        }
+
+    removed_rgates = sorted(_readiness_gates(bps) - _readiness_gates(aps))
+    if removed_rgates:
+        F.add(
+            "readiness-gate-removed",
+            "medium",
+            label,
+            "%s readinessGates removed: %s" % (label, ", ".join(removed_rgates)),
+            "Pods can become Ready and receive traffic before the "
+            "external readiness condition (%s) is satisfied."
+            % ", ".join(removed_rgates),
+            "Keep the readinessGate unless the external controller "
+            "owning that condition has been retired.",
         )
     # preemptionPolicy: unset means PreemptLowerPriority.
     b_preempt = bps.get("preemptionPolicy")
@@ -1782,6 +2774,92 @@ def _check_pod_spec(F, before, after, label):
             "Confirm the new runtime class gives the isolation and "
             "compatibility the workload was placed on the old one for.",
         )
+    b_over = bps.get("overhead")
+    a_over = aps.get("overhead")
+    b_over = b_over if isinstance(b_over, dict) else {}
+    a_over = a_over if isinstance(a_over, dict) else {}
+    for res_name in sorted(a_over):
+        av = a_over[res_name]
+        aq = _quantity(av)
+        if aq is None or aq <= 0:
+            continue
+        bv = b_over.get(res_name)
+        bq = _quantity(bv) if bv is not None else None
+        if bq is None or bq <= 0:
+            F.add(
+                "pod-overhead-raised",
+                "medium",
+                label,
+                "%s overhead.%s: unset -> %s" % (label, res_name, av),
+                "Pod overhead adds extra %s charged to scheduling and "
+                "namespace quota on top of container requests, shrinking "
+                "how many pods fit per node." % res_name,
+                "Verify node capacity and namespace ResourceQuota headroom "
+                "can absorb the added pod overhead across all replicas.",
+            )
+        elif aq >= 4 * bq:
+            F.add(
+                "pod-overhead-raised",
+                "medium",
+                label,
+                "%s overhead.%s: %s -> %s (%.1fx)" % (label, res_name, bv, av, aq / bq),
+                "Pod overhead for %s jumped %.1fx, silently reducing pods "
+                "per node and risking namespace quota exhaustion."
+                % (res_name, aq / bq),
+                "Confirm node allocatable capacity and namespace "
+                "ResourceQuota headroom before rolling out the higher "
+                "overhead.",
+            )
+
+    def _claim_target(entry):
+        src = entry.get("source") if isinstance(entry.get("source"), dict) else {}
+        return (
+            entry.get("resourceClaimName") or src.get("resourceClaimName"),
+            entry.get("resourceClaimTemplateName")
+            or src.get("resourceClaimTemplateName"),
+        )
+
+    b_claims = {
+        c.get("name"): _claim_target(c)
+        for c in (bps.get("resourceClaims") or [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    a_claims = {
+        c.get("name"): _claim_target(c)
+        for c in (aps.get("resourceClaims") or [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    for cname in sorted(a_claims):
+        a_target = a_claims[cname]
+        if cname not in b_claims:
+            ref = a_target[0] or a_target[1] or "unset"
+            F.add(
+                "pod-resource-claims-change",
+                "medium",
+                label,
+                "%s resourceClaims[%s]: added (%s)" % (label, cname, ref),
+                "Adding a Dynamic Resource Allocation claim changes which "
+                "scarce devices (such as GPUs) the pod can schedule onto "
+                "and can strand pods Pending if the claim or template is "
+                "unavailable.",
+                "Verify the referenced ResourceClaim or "
+                "ResourceClaimTemplate and device capacity exist in the "
+                "target namespace/cluster.",
+            )
+        elif a_target != b_claims[cname]:
+            b_ref = b_claims[cname][0] or b_claims[cname][1] or "unset"
+            a_ref = a_target[0] or a_target[1] or "removed"
+            F.add(
+                "pod-resource-claims-change",
+                "medium",
+                label,
+                "%s resourceClaims[%s]: %s -> %s" % (label, cname, b_ref, a_ref),
+                "Retargeting or dropping a resourceClaimName / "
+                "resourceClaimTemplateName changes which scarce devices "
+                "the pod schedules onto and can strand it Pending.",
+                "Verify the updated ResourceClaim or ResourceClaimTemplate "
+                "exists and matches the workload's device requirements.",
+            )
     b_prio = bps.get("priorityClassName")
     a_prio = aps.get("priorityClassName")
     if b_prio and not a_prio:
@@ -1808,6 +2886,70 @@ def _check_pod_spec(F, before, after, label):
             "preemption and eviction behaviour change under node pressure.",
             "Keep system-critical classes for node/cluster-critical "
             "workloads, or confirm the demotion is intended.",
+        )
+
+    old_fqdn = bps.get("setHostnameAsFQDN")
+    # Removing the field restores the default short hostname.
+    new_fqdn = aps.get("setHostnameAsFQDN", False)
+    if old_fqdn is not None and old_fqdn != new_fqdn:
+        F.add(
+            "pod-hostname-fqdn-change",
+            "medium",
+            label,
+            "%s setHostnameAsFQDN: %s -> %s" % (label, old_fqdn, new_fqdn),
+            "Peers and scripts may rely on the current short or fully qualified "
+            "hostname returned inside the pod.",
+            "Check hostname consumers before rolling out the new format.",
+        )
+
+    b_host = bps.get("hostname")
+    a_host = aps.get("hostname")
+    b_sub = bps.get("subdomain")
+    a_sub = aps.get("subdomain")
+    # Setting either where unset stays clean; changing or removing a
+    # set value moves the pod DNS identity peers hard-code.
+    if (b_host and a_host != b_host) or (b_sub and a_sub != b_sub):
+        F.add(
+            "pod-hostname-change",
+            "medium",
+            label,
+            "%s hostname/subdomain: %s/%s -> %s/%s"
+            % (
+                label,
+                b_host or "unset",
+                b_sub or "unset",
+                a_host or "removed",
+                a_sub or "removed",
+            ),
+            "hostname and subdomain form the pod DNS identity "
+            "(<hostname>.<subdomain>.<namespace>.svc...): changing "
+            "either silently moves every peer address StatefulSet "
+            "discovery and headless-Service consumers hard-code.",
+            "Keep hostname/subdomain stable, or migrate peer "
+            "discovery to the new DNS names before rolling this out.",
+        )
+
+    # enableServiceLinks defaults to true; flipping to false removes
+    # the injected <SVC>_SERVICE_HOST/_PORT env vars. Restoring it
+    # (false -> true/removed) or declaring true stays clean.
+    if bps.get("enableServiceLinks") is not False and (
+        aps.get("enableServiceLinks") is False
+    ):
+        F.add(
+            "service-links-disabled",
+            "medium",
+            label,
+            "%s enableServiceLinks: %s -> false"
+            % (
+                label,
+                "true" if bps.get("enableServiceLinks") is True else "unset (true)",
+            ),
+            "Service environment variables (<SVC>_SERVICE_HOST, "
+            "<SVC>_SERVICE_PORT) stop being injected into every "
+            "container: apps reading them for service discovery "
+            "lose their endpoints silently.",
+            "Keep enableServiceLinks enabled, or move consumers to "
+            "DNS-based discovery before disabling it.",
         )
 
     # topologySpreadConstraints: match entries by topologyKey, in order
@@ -1872,6 +3014,32 @@ def _check_pod_spec(F, before, after, label):
                     "Confirm capacity and failure tolerance at the new "
                     "skew, or raise maxSkew in steps.",
                 )
+            b_min, a_min = bentry.get("minDomains"), aentry.get("minDomains")
+            if (
+                isinstance(b_min, int)
+                and not isinstance(b_min, bool)
+                and (
+                    a_min is None
+                    or (
+                        isinstance(a_min, int)
+                        and not isinstance(a_min, bool)
+                        and a_min < b_min
+                    )
+                )
+            ):
+                F.add(
+                    "topology-spread-min-domains-lowered",
+                    "medium",
+                    label,
+                    "%s topologySpreadConstraints[topologyKey=%s] minDomains: "
+                    "%s -> %s"
+                    % (label, key, b_min, a_min if a_min is not None else "removed"),
+                    "The minimum-domain spread guarantee weakens: pods can "
+                    "concentrate in fewer %s domains than designed, so a "
+                    "single domain failure takes out more replicas." % key,
+                    "Keep minDomains >= %s, or confirm capacity across fewer "
+                    "%s domains before lowering it." % (b_min, key),
+                )
     # terminationGracePeriodSeconds defaults to 30. Only sharp cuts
     # (to a quarter or less) fire; small trims are tuning.
     b_grace = bps.get("terminationGracePeriodSeconds")
@@ -1927,6 +3095,270 @@ def _check_pod_spec(F, before, after, label):
                 "Volume now points somewhere else; the app may start empty "
                 "or read another tenant's data.",
                 "Verify the new source holds the expected data before rollout.",
+            )
+
+    # Projected volume sources: the generic volume-source-change
+    # above says the volume changed; this names the source identity
+    # that vanished. Swapping a secret/configMap name or dropping a
+    # source silently changes the files read at the same mount path.
+    # An added source or a wholly new projected volume stays clean
+    # (deliberate new files, like a new mount); items-only path
+    # remaps inside an unchanged source are out of scope here.
+    def _projected_identities(vol):
+        projected = vol.get("projected")
+        if not isinstance(projected, dict):
+            return None
+        identities = []
+        for source in projected.get("sources") or []:
+            if not isinstance(source, dict):
+                continue
+            if isinstance(source.get("secret"), dict):
+                identities.append("secret/%s" % source["secret"].get("name"))
+            elif isinstance(source.get("configMap"), dict):
+                identities.append("configMap/%s" % source["configMap"].get("name"))
+            elif isinstance(source.get("serviceAccountToken"), dict):
+                token = source["serviceAccountToken"]
+                identities.append(
+                    "serviceAccountToken/%s/%s"
+                    % (token.get("path"), token.get("audience") or "(default)")
+                )
+            elif isinstance(source.get("downwardAPI"), dict):
+                paths = sorted(
+                    str(
+                        (item.get("fieldRef") or {}).get("fieldPath")
+                        or (item.get("resourceFieldRef") or {}).get("resource")
+                        or item.get("path")
+                    )
+                    for item in source["downwardAPI"].get("items") or []
+                    if isinstance(item, dict)
+                )
+                identities.append("downwardAPI/%s" % "+".join(paths))
+            elif isinstance(source.get("clusterTrustBundle"), dict):
+                identities.append(
+                    "clusterTrustBundle/%s" % source["clusterTrustBundle"].get("name")
+                )
+            else:
+                identities.append("+".join(sorted(source)) or "(empty)")
+        return identities
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        b_ids = _projected_identities(bvol[name])
+        if b_ids is None:
+            continue
+        a_ids = _projected_identities(avol[name]) or []
+        remaining = list(a_ids)
+        for identity in b_ids:
+            if identity in remaining:
+                remaining.remove(identity)
+                continue
+            F.add(
+                "projected-volume-source-change",
+                "medium",
+                label,
+                "%s volume %r projected source %s removed or replaced"
+                % (label, name, identity),
+                "Files projected from that source disappear or now come "
+                "from somewhere else at the same mount path, so the "
+                "container reads different config or credentials with "
+                "no error.",
+                "Confirm the replacement source holds the same files "
+                "and values, or keep the old projected source.",
+            )
+
+    # Volume defaultMode: widening it on an existing secret /
+    # configMap / projected / downwardAPI volume makes mounted
+    # files readable or writable by more of the pod. Unset means
+    # 0644, so adding a wider mode fires and removing a narrower
+    # one fires (it reverts to 0644); narrowing and spelling 0644
+    # out stay clean. The source kind must match on both sides --
+    # a kind swap is already volume-source-change. Values above
+    # 0777 whose decimal digits are all octal digits (644, 777)
+    # are read as the octal mode the author meant, since the YAML
+    # parser hands 0644 over as the integer 644.
+    def _default_mode(source):
+        if not isinstance(source, dict) or "defaultMode" not in source:
+            return 0o644
+        value = source["defaultMode"]
+        if isinstance(value, str):
+            text = value.strip().lower()
+            try:
+                return int(text, 8) if text.startswith("0o") else int(text, 8)
+            except ValueError:
+                return None
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            return None
+        if value > 0o777 and all(ch in "01234567" for ch in str(value)):
+            return int(str(value), 8)
+        return value
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        for kind in ("secret", "configMap", "projected", "downwardAPI"):
+            if kind not in bvol[name] or kind not in avol[name]:
+                continue
+            bmode = _default_mode(bvol[name][kind])
+            amode = _default_mode(avol[name][kind])
+            if bmode is None or amode is None:
+                continue
+            if amode & ~bmode:
+                F.add(
+                    "volume-default-mode-widened",
+                    "medium",
+                    label,
+                    "%s volume %r %s.defaultMode: %04o -> %04o"
+                    % (label, name, kind, bmode, amode),
+                    "Mounted files gain permission bits; credentials "
+                    "or config become readable or writable by every "
+                    "process in the pod.",
+                    "Keep the narrowest mode the container user needs "
+                    "(0400 for secrets it only reads).",
+                )
+    # emptyDir sizeLimit: removing it (or raising it 4x or more) on
+    # an existing emptyDir volume lets a runaway writer fill the node
+    # disk and evict neighbours. Only judged when both sides stay
+    # emptyDir -- a kind swap is already volume-source-change, and a
+    # medium change ("" <-> Memory) is not judged here. Lowering the
+    # limit, a small raise, and a wholly new volume stay clean.
+    for name in sorted(set(bvol) & set(avol), key=str):
+        if "emptyDir" not in bvol[name] or "emptyDir" not in avol[name]:
+            continue
+        # `emptyDir:` with no fields parses as None, meaning {}.
+        b_ed = bvol[name].get("emptyDir") or {}
+        a_ed = avol[name].get("emptyDir") or {}
+        if not isinstance(b_ed, dict) or not isinstance(a_ed, dict):
+            continue
+        if "sizeLimit" not in b_ed:
+            continue
+        b_limit = _quantity(b_ed.get("sizeLimit"))
+        if "sizeLimit" not in a_ed:
+            F.add(
+                "emptydir-sizelimit-removed",
+                "medium",
+                label,
+                "%s volume %r emptyDir.sizeLimit: %s -> removed"
+                % (label, name, b_ed.get("sizeLimit")),
+                "The scratch volume is now unbounded: a runaway writer "
+                "fills the node disk and evicts neighbouring pods "
+                "instead of hitting its own limit.",
+                "Keep a sizeLimit sized to the scratch the app "
+                "actually needs, or move the data to a PVC.",
+            )
+            continue
+        a_limit = _quantity(a_ed.get("sizeLimit"))
+        if b_limit and a_limit and a_limit >= 4 * b_limit:
+            F.add(
+                "emptydir-sizelimit-removed",
+                "medium",
+                label,
+                "%s volume %r emptyDir.sizeLimit: %s -> %s"
+                % (label, name, b_ed.get("sizeLimit"), a_ed.get("sizeLimit")),
+                "The scratch limit is raised 4x or more: a runaway "
+                "writer can now fill far more of the node disk and "
+                "evict neighbouring pods before its own limit bites.",
+                "Raise the limit only as far as measured scratch "
+                "usage requires, or move the data to a PVC.",
+            )
+
+    # hostPath volumes: an existing volume gaining a hostPath source,
+    # or an existing hostPath retargeted to another node path (or a
+    # changed type, e.g. Directory -> DirectoryOrCreate), silently
+    # gives the container node filesystem access it did not have. A
+    # wholly new hostPath volume stays clean (deliberate new mount,
+    # like a new volumeMount); removing hostPath stays clean here
+    # (the generic volume-source-change still names the swap).
+    for name in sorted(set(bvol) & set(avol), key=str):
+        b_hp = bvol[name].get("hostPath")
+        a_hp = avol[name].get("hostPath")
+        if "hostPath" not in avol[name]:
+            continue
+        a_hp = a_hp or {}
+        if not isinstance(a_hp, dict):
+            continue
+        if "hostPath" not in bvol[name] or not isinstance(b_hp or {}, dict):
+            F.add(
+                "hostpath-volume-added",
+                "high",
+                label,
+                "%s volume %r gains hostPath %s" % (label, name, a_hp.get("path")),
+                "The container now reads and writes the node "
+                "filesystem at that path: node credentials, other "
+                "pods' data, and host config are within reach.",
+                "Use a PVC or emptyDir unless node access is the "
+                "point; if it is, mount readOnly and scope the path.",
+            )
+        elif (b_hp.get("path"), b_hp.get("type")) != (
+            a_hp.get("path"),
+            a_hp.get("type"),
+        ):
+            F.add(
+                "hostpath-volume-added",
+                "high",
+                label,
+                "%s volume %r hostPath: %s (%s) -> %s (%s)"
+                % (
+                    label,
+                    name,
+                    b_hp.get("path"),
+                    b_hp.get("type") or "unset",
+                    a_hp.get("path"),
+                    a_hp.get("type") or "unset",
+                ),
+                "The volume now points at a different place on the "
+                "node filesystem: the container reads and writes "
+                "host data it never touched before.",
+                "Confirm the new node path holds what the app "
+                "expects and that the wider host access is intended.",
+            )
+    # CSI volumes: an existing volume gaining a csi source, or an
+    # existing csi volume whose driver/volumeHandle changes,
+    # silently points the container at a different underlying
+    # volume at the same mount path. A wholly new CSI volume stays
+    # clean (deliberate new mount), and removing the csi source
+    # stays clean here (the generic volume-source-change still
+    # names the swap). readOnly flips and volumeAttributes changes
+    # are not judged by this rule for the same reason.
+    for name in sorted(set(bvol) & set(avol), key=str):
+        if "csi" not in avol[name]:
+            continue
+        a_csi = avol[name].get("csi") or {}
+        if not isinstance(a_csi, dict):
+            continue
+        if "csi" not in bvol[name] or not isinstance(bvol[name].get("csi") or {}, dict):
+            F.add(
+                "csi-volume-retargeted",
+                "high",
+                label,
+                "%s volume %r gains csi driver %s handle %s"
+                % (label, name, a_csi.get("driver"), a_csi.get("volumeHandle")),
+                "The mount now reads and writes a CSI volume it "
+                "never touched: different data, possibly another "
+                "tenant's, with no error at the same path.",
+                "Confirm the CSI volume holds the expected data "
+                "and that the driver can provision/attach it here.",
+            )
+            continue
+        b_csi = bvol[name].get("csi") or {}
+        if (b_csi.get("driver"), b_csi.get("volumeHandle")) != (
+            a_csi.get("driver"),
+            a_csi.get("volumeHandle"),
+        ):
+            F.add(
+                "csi-volume-retargeted",
+                "high",
+                label,
+                "%s volume %r csi: %s/%s -> %s/%s"
+                % (
+                    label,
+                    name,
+                    b_csi.get("driver"),
+                    b_csi.get("volumeHandle"),
+                    a_csi.get("driver"),
+                    a_csi.get("volumeHandle"),
+                ),
+                "The volume now points at a different underlying "
+                "CSI volume: the app may start empty or read "
+                "another tenant's data at the same mount path.",
+                "Verify the new driver/handle holds the expected "
+                "data before rollout, and snapshot the old volume.",
             )
     bmounts = {
         (c.get("name"), m.get("mountPath"))
@@ -2007,6 +3439,20 @@ def _check_service(F, before, after, label):
             "Service becomes reachable from outside the cluster.",
             "Confirm this exposure is intended and firewalled.",
         )
+    if bt in ("LoadBalancer", "NodePort") and at not in (
+        "LoadBalancer",
+        "NodePort",
+    ):
+        F.add(
+            "service-exposure-removed",
+            "medium",
+            label,
+            "%s spec.type: %s -> %s" % (label, bt, at),
+            "The external endpoint is deleted: external clients and "
+            "DNS records pointing at the load balancer or node ports "
+            "break immediately.",
+            "Keep the exposed type until external clients and DNS have migrated.",
+        )
     # Source allowlist: flag its removal, or any after range that no
     # before range already covers (a /32 replaced by /0, or a new range
     # added). Dropping or tightening a range narrows access and stays clean.
@@ -2024,6 +3470,35 @@ def _check_service(F, before, after, label):
             "The load balancer's source allowlist is opened up: clients "
             "outside the old ranges can now reach the Service.",
             "Keep the allowlist; add only the specific ranges that need access.",
+        )
+
+    # externalIPs: adding any new external IP exposes the Service on that
+    # address. Removing entries or leaving externalIPs unchanged stays clean.
+    def _external_ips(doc):
+        value = get(doc, "spec", "externalIPs", default=[]) or []
+        if isinstance(value, str):
+            # A bare scalar is malformed YAML for this field; treat it as
+            # the one address it names instead of iterating characters.
+            value = [value]
+        if not isinstance(value, list):
+            return set()
+        return {str(ip) for ip in value if ip}
+
+    b_ext_ips = _external_ips(before)
+    a_ext_ips = _external_ips(after)
+    added_ext_ips = sorted(a_ext_ips - b_ext_ips)
+    if added_ext_ips:
+        F.add(
+            "service-external-ips-added",
+            "high",
+            label,
+            "%s spec.externalIPs added: %s" % (label, ", ".join(added_ext_ips)),
+            "Adding externalIPs routes traffic destined for %s straight to "
+            "this Service, bypassing LoadBalancer/Ingress controls and "
+            "risking traffic interception if the IP is not owned."
+            % ", ".join(added_ext_ips),
+            "Expose the Service via LoadBalancer or Ingress instead, or "
+            "confirm every added IP is owned and intended for this Service.",
         )
     # externalTrafficPolicy: unset means Cluster, so removing an explicit
     # Cluster is a no-op. Either real change is flagged.
@@ -2044,6 +3519,106 @@ def _check_service(F, before, after, label):
             "Confirm the load balancer health checks and any source-IP "
             "based rules match the new policy.",
         )
+    # internalTrafficPolicy / trafficDistribution: setting either where
+    # unset stays clean; changing or removing a set value re-routes
+    # in-cluster traffic under every internal caller at once.
+    b_itp = get(before, "spec", "internalTrafficPolicy")
+    a_itp = get(after, "spec", "internalTrafficPolicy")
+    if b_itp and a_itp != b_itp:
+        F.add(
+            "service-internal-traffic-policy-change",
+            "medium",
+            label,
+            "%s spec.internalTrafficPolicy: %s -> %s"
+            % (label, b_itp, a_itp or "removed"),
+            "In-cluster traffic routing flips between Cluster and Local: "
+            "Local can blackhole callers on nodes without a local "
+            "endpoint during a rollout, and Cluster can concentrate "
+            "load differently than callers expect.",
+            "Confirm endpoint spread on every node (for Local) and that "
+            "internal callers tolerate the new routing before shipping.",
+        )
+    b_td = get(before, "spec", "trafficDistribution")
+    a_td = get(after, "spec", "trafficDistribution")
+    if b_td and a_td != b_td:
+        F.add(
+            "service-traffic-distribution-change",
+            "medium",
+            label,
+            "%s spec.trafficDistribution: %s -> %s" % (label, b_td, a_td or "removed"),
+            "In-cluster traffic is silently re-routed across zones or "
+            "nodes, changing latency and cross-zone costs for every "
+            "caller of this Service.",
+            "Confirm zone/node endpoint capacity and cross-zone cost "
+            "under the new distribution before shipping.",
+        )
+    # sessionAffinityConfig.clientIP.timeoutSeconds: cutting the sticky
+    # timeout by 4x or more expires client affinity far sooner than
+    # clients expect. Raising it, smaller cuts, and setting it where
+    # unset stay clean.
+    b_timeout = _int_or_none(
+        get(before, "spec", "sessionAffinityConfig", "clientIP", "timeoutSeconds")
+    )
+    a_timeout = _int_or_none(
+        get(after, "spec", "sessionAffinityConfig", "clientIP", "timeoutSeconds")
+    )
+    if b_timeout and a_timeout is not None and a_timeout * 4 <= b_timeout:
+        F.add(
+            "service-session-affinity-timeout-cut",
+            "medium",
+            label,
+            "%s spec.sessionAffinityConfig.clientIP.timeoutSeconds: %s -> %s"
+            % (label, b_timeout, a_timeout),
+            "Sticky-session affinity expires at least 4x sooner, so "
+            "clients that reconnect after a short idle gap land on a "
+            "different pod and lose in-pod sessions and local caches.",
+            "Keep the timeout, or confirm clients tolerate losing "
+            "affinity after the shorter idle gap before shipping.",
+        )
+    # ports[].appProtocol: changing or removing it on a named port
+    # changes how load balancers and service meshes interpret the
+    # protocol. Setting it where unset, and newly added ports, stay
+    # clean.
+    for name in sorted(set(bports) & set(aports), key=str):
+        if not isinstance(name, str):
+            continue
+        b_proto = bports[name].get("appProtocol")
+        a_proto = aports[name].get("appProtocol")
+        if b_proto and a_proto != b_proto:
+            F.add(
+                "service-port-app-protocol-change",
+                "medium",
+                label,
+                "%s spec.ports[%s].appProtocol: %s -> %s"
+                % (label, name, b_proto, a_proto or "removed"),
+                "Load balancers and service meshes interpret this "
+                "port's protocol differently, which can break TLS "
+                "passthrough, HTTP/2 negotiation, or health checks "
+                "without any port number changing.",
+                "Confirm the load balancer / mesh configuration "
+                "matches the new appProtocol before shipping.",
+            )
+    # ports[].protocol: unset counts as TCP, so removing an explicit
+    # TCP (or setting TCP where unset) is a no-op, while any effective
+    # transport change on a named port breaks existing clients.
+    for name in sorted(set(bports) & set(aports), key=str):
+        if not isinstance(name, str):
+            continue
+        b_proto = bports[name].get("protocol") or "TCP"
+        a_proto = aports[name].get("protocol") or "TCP"
+        if b_proto != a_proto:
+            F.add(
+                "service-port-protocol-change",
+                "medium",
+                label,
+                "%s spec.ports[%s].protocol: %s -> %s"
+                % (label, name, b_proto, a_proto),
+                "The transport clients must use changes without any "
+                "port number changing, breaking every existing client "
+                "speaking the old protocol.",
+                "Add a new port with the new protocol alongside the "
+                "old, migrate clients, then remove the old port.",
+            )
     b_aff = get(before, "spec", "sessionAffinity")
     a_aff = get(after, "spec", "sessionAffinity")
     if b_aff == "ClientIP" and a_aff != "ClientIP":
@@ -2074,6 +3649,126 @@ def _check_service(F, before, after, label):
             "rollout and no pod change to roll back.",
             "Confirm the new host serves the same contract, or point "
             "a new Service name at it and migrate clients explicitly.",
+        )
+    b_ip = get(before, "spec", "clusterIP")
+    a_ip = get(after, "spec", "clusterIP")
+    # Setting it where unset (pinning the allocated address) stays
+    # clean. Any change where it was set is flagged, including
+    # headless transitions: "None" -> IP replaces per-pod DNS with a
+    # virtual IP, and IP -> "None" removes the virtual IP consumers
+    # pinned. Removal reallocates a new address.
+    if b_ip and a_ip != b_ip:
+        F.add(
+            "service-cluster-ip-change",
+            "high",
+            label,
+            "%s spec.clusterIP: %s -> %s" % (label, b_ip, a_ip or "removed"),
+            "The cluster IP is baked into kube-proxy rules, "
+            "NetworkPolicies, firewall allowlists, and sometimes "
+            "hard-coded client config; changing it breaks every "
+            "consumer that pinned the old address, and the field is "
+            "immutable in practice so the apply fails or the Service "
+            "is recreated under traffic.",
+            "Keep the allocated clusterIP; create a new Service and "
+            "migrate consumers explicitly if the address must change.",
+        )
+    b_ips = get(before, "spec", "clusterIPs")
+    a_ips = get(after, "spec", "clusterIPs")
+    if b_ips and b_ips != a_ips:
+        F.add(
+            "service-cluster-ips-change",
+            "high",
+            label,
+            "%s spec.clusterIPs: %s -> %s" % (label, b_ips, a_ips or "removed"),
+            "A Service address change can fail to apply or leave clients "
+            "using the previous IPv4 or IPv6 address.",
+            "Keep the allocated addresses or migrate clients to a new Service first.",
+        )
+    b_lbc = get(before, "spec", "loadBalancerClass")
+    a_lbc = get(after, "spec", "loadBalancerClass")
+    # Setting it where unset stays clean; changing or removing it
+    # swaps the provisioning implementation under a live Service.
+    if b_lbc and a_lbc != b_lbc:
+        F.add(
+            "service-load-balancer-class-change",
+            "high",
+            label,
+            "%s spec.loadBalancerClass: %s -> %s" % (label, b_lbc, a_lbc or "removed"),
+            "loadBalancerClass selects which load-balancer "
+            "implementation provisions this Service and is immutable "
+            "after creation: changing or removing it fails apply or "
+            "forces recreating the Service, dropping the existing "
+            "load balancer and its address.",
+            "Create a new Service with the target loadBalancerClass "
+            "and migrate clients/DNS explicitly instead of editing "
+            "it in place.",
+        )
+    b_pol = get(before, "spec", "ipFamilyPolicy")
+    a_pol = get(after, "spec", "ipFamilyPolicy")
+    b_fams = get(before, "spec", "ipFamilies")
+    a_fams = get(after, "spec", "ipFamilies")
+    # Setting either field where unset stays clean; changing or
+    # removing a set value flips single-stack/dual-stack behaviour
+    # under live clients.
+    if (b_pol and a_pol != b_pol) or (b_fams and a_fams != b_fams):
+        F.add(
+            "service-ip-family-change",
+            "high",
+            label,
+            "%s spec.ipFamilyPolicy/ipFamilies: %s/%s -> %s/%s"
+            % (
+                label,
+                b_pol or "unset",
+                b_fams or "unset",
+                a_pol or "removed",
+                a_fams or "removed",
+            ),
+            "IP family fields are immutable after creation in "
+            "practice: changing or removing them fails apply or "
+            "forces recreating the Service, and a single-stack to "
+            "dual-stack flip (or the reverse) can break clients "
+            "that only resolve one address family.",
+            "Create a new Service with the target IP family "
+            "settings and migrate clients/DNS explicitly instead "
+            "of editing it in place.",
+        )
+
+    b_lbip = get(before, "spec", "loadBalancerIP")
+    a_lbip = get(after, "spec", "loadBalancerIP")
+    # Setting it where unset stays clean; changing or removing a set
+    # address can force recreating the load balancer at a new IP.
+    if b_lbip and a_lbip != b_lbip:
+        F.add(
+            "service-load-balancer-ip-change",
+            "high",
+            label,
+            "%s spec.loadBalancerIP: %s -> %s" % (label, b_lbip, a_lbip or "removed"),
+            "The requested load-balancer address is pinned once "
+            "provisioned: changing or removing it can fail apply or "
+            "force recreating the load balancer at a new address, "
+            "breaking DNS records and client allowlists pointing at "
+            "the old one.",
+            "Keep the provisioned loadBalancerIP; create a new "
+            "Service and migrate DNS/clients explicitly if the "
+            "address must change.",
+        )
+
+    b_node_ports = get(before, "spec", "allocateLoadBalancerNodePorts")
+    a_node_ports = get(after, "spec", "allocateLoadBalancerNodePorts")
+    # Only an explicit true being turned off counts: setting it where
+    # unset or false -> true keeps (or restores) NodePort allocation.
+    if b_node_ports is True and a_node_ports is not True:
+        F.add(
+            "service-lb-node-ports-disabled",
+            "medium",
+            label,
+            "%s spec.allocateLoadBalancerNodePorts: true -> %s"
+            % (label, "false" if a_node_ports is False else "removed"),
+            "NodePorts stop being allocated for this LoadBalancer "
+            "Service: node-level health checks and any consumer "
+            "reaching the Service via a node port break silently.",
+            "Keep allocateLoadBalancerNodePorts: true until health "
+            "checks and node-port consumers have migrated.",
         )
 
 
@@ -2166,6 +3861,56 @@ def _check_ingress(F, before, after, label):
             "TLS termination disappears: plaintext or broken HTTPS.",
             "Keep TLS configured for every host.",
         )
+    elif get(before, "spec", "tls") and get(after, "spec", "tls"):
+        # Match TLS entries by their hosts. Adding a secretName where
+        # unset, or a whole new entry alongside existing ones, stays
+        # clean. Changing or removing a set secretName serves a
+        # different certificate, or the controller default. The whole
+        # spec.tls block disappearing is ingress-tls-removed above, so
+        # it is not reported again here.
+        def _tls_by_hosts(res):
+            out = {}
+            for entry in get(res, "spec", "tls", default=[]) or []:
+                if isinstance(entry, dict):
+                    hosts = tuple(sorted(entry.get("hosts") or []))
+                    out.setdefault(hosts, []).append(entry)
+            return out
+
+        b_tls, a_tls = _tls_by_hosts(before), _tls_by_hosts(after)
+        problems = []
+        for hosts in sorted(b_tls):
+            a_entries = a_tls.get(hosts) or []
+            for idx, b_entry in enumerate(b_tls[hosts]):
+                b_secret = b_entry.get("secretName")
+                if not b_secret:
+                    continue
+                a_secret = (
+                    a_entries[idx].get("secretName") if idx < len(a_entries) else None
+                )
+                if a_secret != b_secret:
+                    problems.append(
+                        "spec.tls[hosts=%s].secretName: %s -> %s"
+                        % (
+                            ",".join(hosts) or "(none)",
+                            b_secret,
+                            a_secret or "removed",
+                        )
+                    )
+        if problems:
+            F.add(
+                "ingress-tls-secret-change",
+                "high",
+                label,
+                "%s %s" % (label, "; ".join(problems)),
+                "The host is served a different certificate than before "
+                "(wrong SANs, expired, or another tenant's), or falls "
+                "back to the controller's default certificate when "
+                "secretName is removed: HTTPS breaks or silently "
+                "downgrades while the Ingress still looks TLS-configured.",
+                "Keep the existing secretName, or confirm the new "
+                "Secret holds a valid certificate for every host on "
+                "the entry before shipping.",
+            )
     # ingressClassName picks the controller. Pinning a class where none
     # was set is left alone; changing or removing a set class is flagged.
     b_cls = get(before, "spec", "ingressClassName")
@@ -2307,6 +4052,36 @@ def _check_pdb(F, before, after, label):
             "Keep the PDB at least as strong as your availability target.",
         )
 
+    def _selector_nonempty(sel):
+        if not isinstance(sel, dict):
+            return False
+        return bool(sel.get("matchLabels")) or bool(sel.get("matchExpressions"))
+
+    bsel = get(before, "spec", "selector")
+    asel = get(after, "spec", "selector")
+    if _selector_nonempty(bsel) and not _selector_nonempty(asel):
+        if isinstance(asel, dict):
+            effect = (
+                "An empty selector selects every pod in the namespace: "
+                "node drains then block on, or are governed by, a budget "
+                "meant for one workload."
+            )
+        else:
+            effect = (
+                "A removed/null PDB selector selects no pods at all: the "
+                "budget silently stops protecting the workload it was "
+                "written for."
+            )
+        F.add(
+            "pdb-selector-widened",
+            "high",
+            label,
+            "%s spec.selector emptied/removed (was %s)" % (label, _fmt(bsel)),
+            effect,
+            "Keep the selector scoped to the intended pods, or make the "
+            "namespace-wide (or removed) budget its own reviewed change.",
+        )
+
     b_policy = get(before, "spec", "unhealthyPodEvictionPolicy")
     a_policy = get(after, "spec", "unhealthyPodEvictionPolicy")
     # Unset defaults to IfHealthyBudget.
@@ -2329,6 +4104,35 @@ def _check_pdb(F, before, after, label):
 def _check_hpa(F, before, after, label):
     if before.get("kind") != "HorizontalPodAutoscaler":
         return
+    b_target = get(before, "spec", "scaleTargetRef")
+    a_target = get(after, "spec", "scaleTargetRef")
+    if isinstance(b_target, dict):
+        changed = [
+            "%s %s -> %s"
+            % (
+                field,
+                b_target.get(field),
+                a_target.get(field) if isinstance(a_target, dict) else None,
+            )
+            for field in ("apiVersion", "kind", "name")
+            if b_target.get(field) is not None
+            and (
+                not isinstance(a_target, dict)
+                or a_target.get(field) != b_target.get(field)
+            )
+        ]
+        if changed:
+            F.add(
+                "hpa-scale-target-change",
+                "high",
+                label,
+                "%s spec.scaleTargetRef changed: %s" % (label, ", ".join(changed)),
+                "Autoscaling silently moves to a different workload: the "
+                "old target stops scaling under load and the new one is "
+                "scaled by metrics and bounds tuned for something else.",
+                "Repoint the HPA in its own reviewed change, with bounds "
+                "and metrics re-derived for the new target.",
+            )
     for field in ("minReplicas", "maxReplicas"):
         b, a = get(before, "spec", field), get(after, "spec", field)
         if not isinstance(b, int) or not isinstance(a, int) or b == a:
@@ -2506,16 +4310,112 @@ def _check_pvc(F, before, after, label):
                 "it is needed (e.g. ReadWriteMany -> ReadWriteOnce).",
                 "Confirm every consumer's mount mode still works.",
             )
-    if get(before, "spec", "volumeClaimTemplates") and get(
-        before, "spec", "volumeClaimTemplates"
-    ) != get(after, "spec", "volumeClaimTemplates"):
+        b_mode = get(before, "spec", "volumeMode")
+        a_mode = get(after, "spec", "volumeMode")
+        # Setting it where unset (explicit Filesystem, the default)
+        # stays clean; changing or removing it where set is flagged.
+        if b_mode and a_mode != b_mode:
+            F.add(
+                "pvc-volume-mode-change",
+                "high",
+                label,
+                "%s spec.volumeMode: %s -> %s" % (label, b_mode, a_mode or "removed"),
+                "volumeMode is immutable after creation and decides "
+                "whether the volume is presented to pods as a "
+                "filesystem or a raw block device: an in-place edit "
+                "fails apply or forces recreating the claim, which "
+                "can mean data loss if the old claim is deleted first.",
+                "Create a new PVC with the target volumeMode and "
+                "migrate the data explicitly; do not edit in place.",
+            )
+        for field in ("dataSource", "dataSourceRef"):
+            b_src = get(before, "spec", field)
+            a_src = get(after, "spec", field)
+            # Setting it where unset stays clean; changing or
+            # removing it where set repoints the clone/restore
+            # origin of the claim's data.
+            if b_src and a_src != b_src:
+                F.add(
+                    "pvc-data-source-change",
+                    "high",
+                    label,
+                    "%s spec.%s: %s -> %s"
+                    % (
+                        label,
+                        field,
+                        b_src.get("name", b_src) if isinstance(b_src, dict) else b_src,
+                        (a_src.get("name", a_src) if isinstance(a_src, dict) else a_src)
+                        or "removed",
+                    ),
+                    "The data source a claim was cloned or restored "
+                    "from is immutable after creation: editing it "
+                    "fails apply or forces recreating the claim, "
+                    "and a recreated claim cloned from a different "
+                    "source silently starts from different data.",
+                    "Create a new PVC with the target data source "
+                    "and verify its contents explicitly; do not "
+                    "edit the existing claim in place.",
+                )
+    # volumeClaimTemplates are immutable on an existing StatefulSet:
+    # any change -- retargeting storageClassName/accessModes,
+    # shrinking (or growing) requested storage, adding a template
+    # (including the first one), or removing one -- is rejected by
+    # the API or wedges the rollout, so all of it fires critical.
+    # The evidence names the template and what changed, matched by
+    # metadata.name, so the reviewer sees shrink vs grow vs retarget
+    # instead of a bare "changed". A newly added StatefulSet is not
+    # paired, so its templates stay clean.
+    b_templates = get(before, "spec", "volumeClaimTemplates") or []
+    a_templates = get(after, "spec", "volumeClaimTemplates") or []
+    if (b_templates or a_templates) and b_templates != a_templates:
+
+        def _by_name(templates):
+            named = {}
+            for i, tpl in enumerate(templates):
+                if isinstance(tpl, dict):
+                    named[get(tpl, "metadata", "name") or "#%d" % i] = tpl
+            return named
+
+        b_named, a_named = _by_name(b_templates), _by_name(a_templates)
+        details = []
+        for name in sorted(set(b_named) | set(a_named)):
+            b_tpl, a_tpl = b_named.get(name), a_named.get(name)
+            if b_tpl is None:
+                details.append("template %s added" % name)
+                continue
+            if a_tpl is None:
+                details.append("template %s removed" % name)
+                continue
+            if b_tpl == a_tpl:
+                continue
+            changes = []
+            for field in ("storageClassName", "accessModes"):
+                b_val, a_val = get(b_tpl, "spec", field), get(a_tpl, "spec", field)
+                if b_val != a_val:
+                    changes.append("%s %s -> %s" % (field, _fmt(b_val), _fmt(a_val)))
+            b_store = get(b_tpl, "spec", "resources", "requests", "storage")
+            a_store = get(a_tpl, "spec", "resources", "requests", "storage")
+            if b_store != a_store:
+                b_q, a_q = _quantity(b_store), _quantity(a_store)
+                if b_q is not None and a_q is not None and a_q < b_q:
+                    changes.append("storage shrinks %s -> %s" % (b_store, a_store))
+                elif b_q is not None and a_q is not None and a_q > b_q:
+                    changes.append("storage grows %s -> %s" % (b_store, a_store))
+                else:
+                    changes.append("storage %s -> %s" % (b_store, a_store))
+            details.append(
+                "template %s: %s" % (name, "; ".join(changes) if changes else "changed")
+            )
         F.add(
             "volume-claim-template-change",
             "critical",
             label,
-            "%s spec.volumeClaimTemplates changed" % label,
+            "%s spec.volumeClaimTemplates changed (%s)"
+            % (label, "; ".join(details) or "templates changed"),
             "volumeClaimTemplates are immutable on a StatefulSet; this "
-            "needs a recreate-and-migrate, with data at stake.",
+            "needs a recreate-and-migrate, with data at stake. A "
+            "storage shrink additionally cannot be satisfied by the "
+            "existing PVCs at all.",
             "Plan a StatefulSet recreation with an explicit data migration.",
         )
 
@@ -2559,6 +4459,99 @@ def _check_storage_class(F, before, after, label):
             "before it is needed.",
             "Keep allowVolumeExpansion enabled unless the provisioner "
             "cannot resize and the limitation is documented.",
+        )
+    b_prov = before.get("provisioner")
+    a_prov = after.get("provisioner")
+    if b_prov and a_prov != b_prov:
+        F.add(
+            "storageclass-provisioner-change",
+            "high",
+            label,
+            "%s provisioner: %s -> %s" % (label, b_prov, a_prov or "removed"),
+            "StorageClass provisioner is immutable in Kubernetes: "
+            "changing or removing it fails apply or forces recreating "
+            "the class with a different storage driver for future PVCs.",
+            "Create a new StorageClass for the target provisioner and "
+            "migrate workloads instead of editing provisioner in place.",
+        )
+
+
+def _check_persistent_volume(F, before, after, label):
+    if before.get("kind") != "PersistentVolume":
+        return
+    b_policy = get(before, "spec", "persistentVolumeReclaimPolicy")
+    a_policy = get(after, "spec", "persistentVolumeReclaimPolicy")
+    # Unset defaults to Delete, so removing Retain is the same flip
+    # as on a StorageClass. Returning to Retain stays clean.
+    if b_policy == "Retain" and a_policy != "Retain":
+        F.add(
+            "persistent-volume-reclaim-policy-delete",
+            "high",
+            label,
+            "%s spec.persistentVolumeReclaimPolicy: Retain -> %s"
+            % (label, a_policy or "unset (defaults to Delete)"),
+            "The next PVC deletion now destroys this specific volume "
+            "and its data instead of retaining it for recovery; a "
+            "hand-provisioned volume is often protected with Retain "
+            "precisely because someone already learned that lesson.",
+            "Keep Retain unless destroying this volume with its "
+            "claim is the conscious choice and backups cover the data.",
+        )
+
+
+def _check_priority_class(F, before, after, label):
+    if before.get("kind") != "PriorityClass":
+        return
+    b_value, a_value = before.get("value"), after.get("value")
+    if (
+        isinstance(b_value, int)
+        and not isinstance(b_value, bool)
+        and isinstance(a_value, int)
+        and not isinstance(a_value, bool)
+        and a_value < b_value
+    ):
+        F.add(
+            "priorityclass-value-lowered",
+            "medium",
+            label,
+            "%s value: %s -> %s" % (label, b_value, a_value),
+            "Every pod using this class is demoted in preemption and "
+            "eviction fights at once, with no change to any workload "
+            "manifest to explain why they start losing.",
+            "Keep the value, or confirm every workload on this class "
+            "should rank below the classes it used to outrank.",
+        )
+    # preemptionPolicy: unset means PreemptLowerPriority. Returning
+    # to it from Never stays clean.
+    b_preempt = before.get("preemptionPolicy")
+    if after.get("preemptionPolicy") == "Never" and b_preempt != "Never":
+        F.add(
+            "priorityclass-preemption-policy-never",
+            "medium",
+            label,
+            "%s preemptionPolicy: %s -> Never" % (label, b_preempt or "unset"),
+            "Pods on this class can no longer preempt lower-priority "
+            "pods, so under node pressure their new pods may stay "
+            "Pending even though the class value did not change.",
+            "Keep PreemptLowerPriority unless pods on this class must "
+            "never evict others, and confirm there is spare capacity.",
+        )
+    # globalDefault: unset means false. Removing it stays clean.
+    if after.get("globalDefault") is True and before.get("globalDefault") is not True:
+        F.add(
+            "priorityclass-global-default-enabled",
+            "medium",
+            label,
+            "%s globalDefault: %s -> true"
+            % (
+                label,
+                "false" if before.get("globalDefault") is False else "unset",
+            ),
+            "This class suddenly applies to every pod in the cluster "
+            "that does not name one, re-ranking scheduling, preemption "
+            "and eviction for workloads nobody edited.",
+            "Keep globalDefault off unless this class is meant to be "
+            "the cluster-wide default for pods without a class.",
         )
 
 
@@ -2629,6 +4622,132 @@ def _check_deletion_protection(F, before, after, label):
             "that reconciles by owner stops seeing it.",
             "Keep the ownerReference (and blockOwnerDeletion) unless "
             "orphaning this object is the conscious choice.",
+        )
+
+
+def _check_admission_webhooks(F, before, after, label):
+    if before.get("kind") not in (
+        "MutatingWebhookConfiguration",
+        "ValidatingWebhookConfiguration",
+    ):
+        return
+    b_hooks = [h for h in (before.get("webhooks") or []) if isinstance(h, dict)]
+    a_by_name = {
+        h["name"]: h
+        for h in (after.get("webhooks") or [])
+        if isinstance(h, dict) and h.get("name")
+    }
+    policy_problems = []
+    selector_problems = []
+    for b_hook in b_hooks:
+        name = b_hook.get("name")
+        a_hook = a_by_name.get(name)
+        if a_hook is None:
+            continue
+        # Unset failurePolicy defaults to Ignore, so removing an
+        # explicit Fail weakens enforcement the same way.
+        if b_hook.get("failurePolicy") == "Fail" and (
+            a_hook.get("failurePolicy") != "Fail"
+        ):
+            policy_problems.append(
+                "%s failurePolicy: Fail -> %s"
+                % (
+                    name,
+                    a_hook.get("failurePolicy") or "unset (defaults to Ignore)",
+                )
+            )
+        for field in ("namespaceSelector", "objectSelector"):
+            b_labels = get(b_hook, field, "matchLabels") or {}
+            a_labels = get(a_hook, field, "matchLabels") or {}
+            if b_labels and not a_labels:
+                selector_problems.append(
+                    "%s %s.matchLabels: %s -> empty" % (name, field, _fmt(b_labels))
+                )
+    if policy_problems:
+        F.add(
+            "webhook-failure-policy-weakened",
+            "high",
+            label,
+            "%s webhooks: %s" % (label, "; ".join(policy_problems)),
+            "The webhook now silently stops enforcing whenever it "
+            "errors or times out: the policy control still looks "
+            "present in the configuration but no longer blocks "
+            "anything when it matters.",
+            "Keep failurePolicy: Fail for enforcement webhooks, or "
+            "make the fail-open choice explicit and alert on webhook "
+            "errors so the gap is visible.",
+        )
+    if selector_problems:
+        F.add(
+            "webhook-selector-widened",
+            "medium",
+            label,
+            "%s webhooks: %s" % (label, "; ".join(selector_problems)),
+            "Dropping the selector labels widens the webhook to "
+            "every namespace/object in scope: workloads that were "
+            "never subject to it can now be mutated, rejected, or "
+            "slowed by it.",
+            "Keep the selector labels, or widen in stages while "
+            "watching webhook latency and rejection rates.",
+        )
+
+
+def _check_apiservice(F, before, after, label):
+    if before.get("kind") != "APIService":
+        return
+    backend_problems = []
+    for field in ("name", "namespace"):
+        b_val = get(before, "spec", "service", field)
+        a_val = get(after, "spec", "service", field)
+        if b_val and a_val != b_val:
+            backend_problems.append(
+                "spec.service.%s: %s -> %s" % (field, b_val, a_val or "removed")
+            )
+    if backend_problems:
+        F.add(
+            "apiservice-backend-change",
+            "high",
+            label,
+            "%s %s" % (label, "; ".join(backend_problems)),
+            "The aggregated API group is now served by a different "
+            "backend Service (or none): kubectl and controllers "
+            "using this API surface hit a different implementation "
+            "with no rollout to roll back.",
+            "Confirm the new backend serves the same API contract, "
+            "or register a new version and migrate clients first.",
+        )
+    # Rotating caBundle (changed but present) stays clean; removing
+    # it leaves the aggregator unable to verify the backend.
+    if get(before, "spec", "caBundle") and not get(after, "spec", "caBundle"):
+        F.add(
+            "apiservice-cabundle-removed",
+            "medium",
+            label,
+            "%s spec.caBundle removed" % label,
+            "The aggregator can no longer verify the backend's "
+            "serving certificate, so requests to this API group "
+            "fail TLS verification or fall back to unverified "
+            "connections depending on configuration.",
+            "Keep caBundle set; rotate it by replacing the value, not by removing it.",
+        )
+    gv_problems = []
+    for field in ("group", "version"):
+        b_val = get(before, "spec", field)
+        a_val = get(after, "spec", field)
+        if b_val and a_val != b_val:
+            gv_problems.append("spec.%s: %s -> %s" % (field, b_val, a_val or "removed"))
+    if gv_problems:
+        F.add(
+            "apiservice-group-version-change",
+            "high",
+            label,
+            "%s %s" % (label, "; ".join(gv_problems)),
+            "The APIService now claims a different API "
+            "group/version: clients of the old group/version lose "
+            "their endpoint, and the new one may shadow another "
+            "registration.",
+            "Register the new group/version as its own APIService "
+            "and migrate clients before removing the old one.",
         )
 
 
@@ -2725,6 +4844,27 @@ def _check_networkpolicy(F, before, after, label):
                 "An allow-all rule quietly cancels the policy's protection.",
                 "Scope peers to the namespaces/pods that need access.",
             )
+
+    def _selector_nonempty(sel):
+        if not isinstance(sel, dict):
+            return False
+        return bool(sel.get("matchLabels")) or bool(sel.get("matchExpressions"))
+
+    bsel = get(before, "spec", "podSelector")
+    asel = get(after, "spec", "podSelector")
+    if _selector_nonempty(bsel) and not _selector_nonempty(asel):
+        F.add(
+            "networkpolicy-pod-selector-widened",
+            "high",
+            label,
+            "%s spec.podSelector emptied/removed (was %s)" % (label, _fmt(bsel)),
+            "An empty podSelector selects every pod in the namespace: "
+            "a policy written for one workload suddenly governs its "
+            "neighbours too, and the breakage lands on services this "
+            "change never mentioned.",
+            "Keep the selector scoped to the intended pods, or split "
+            "the namespace-wide policy into its own reviewed change.",
+        )
     btypes = set(get(before, "spec", "policyTypes", default=[]) or [])
     atypes = set(get(after, "spec", "policyTypes", default=[]) or [])
     if btypes - atypes:
@@ -2884,6 +5024,54 @@ def _check_cronjob(F, before, after, label):
             "writes interleaving.",
             "Confirm the job is idempotent and safe to run concurrently, "
             "or keep Forbid/Replace.",
+        )
+    b_start = _int_field(before.get("spec") or {}, "startingDeadlineSeconds")
+    a_start = _int_field(after.get("spec") or {}, "startingDeadlineSeconds")
+    if b_start is not None and a_start is None:
+        F.add(
+            "cronjob-starting-deadline-removed",
+            "medium",
+            label,
+            "%s spec.startingDeadlineSeconds: %d -> removed" % (label, b_start),
+            "Without a starting deadline a missed run can start "
+            "arbitrarily late, doing stale work long after its window "
+            "(and colliding with the next scheduled run).",
+            "Keep a starting deadline sized to how stale the work can "
+            "be before it should be skipped instead.",
+        )
+    elif b_start and a_start and b_start >= 1 and a_start >= 4 * b_start:
+        F.add(
+            "cronjob-starting-deadline-blowup",
+            "medium",
+            label,
+            "%s spec.startingDeadlineSeconds: %d -> %d" % (label, b_start, a_start),
+            "A missed run may now start %dx later than before, doing "
+            "stale work well outside its intended window." % (a_start // b_start),
+            "Confirm work that old is still worth running, or keep "
+            "the tighter deadline and alert on missed runs.",
+        )
+    b_tz = get(before, "spec", "timeZone")
+    a_tz = get(after, "spec", "timeZone")
+    b_tz_str = b_tz.strip() if isinstance(b_tz, str) else ""
+    a_tz_str = a_tz.strip() if isinstance(a_tz, str) else ""
+    if b_tz_str and a_tz_str != b_tz_str:
+        F.add(
+            "cronjob-timezone-change",
+            "medium",
+            label,
+            "%s spec.timeZone: %s -> %s"
+            % (
+                label,
+                b_tz_str,
+                a_tz_str or "removed (falls back to kube-controller-manager timezone)",
+            ),
+            "Changing or removing spec.timeZone shifts when the schedule "
+            "fires in wall-clock terms: a nightly job can silently move "
+            "hours, land in peak traffic, or change behavior across DST "
+            "transitions with no change to the cron expression itself.",
+            "Verify the new wall-clock firing times (including DST "
+            "transitions) against downstream batch windows and traffic "
+            "peaks.",
         )
 
 
@@ -3126,6 +5314,231 @@ def _check_job(F, before, after, label):
             "Confirm the longer bound is for genuinely longer work, "
             "not to stop deadline kills from surfacing a hang.",
         )
+    b_ttl = _int_field(bspec, "ttlSecondsAfterFinished")
+    a_ttl = _int_field(aspec, "ttlSecondsAfterFinished")
+    if (
+        a_ttl is not None
+        and a_ttl >= 0
+        and (b_ttl is None or (b_ttl >= 1 and a_ttl * 4 <= b_ttl and a_ttl < b_ttl))
+    ):
+        F.add(
+            "job-ttl-after-finished-cut",
+            "medium",
+            label,
+            "%s %s.ttlSecondsAfterFinished: %s -> %d"
+            % (label, path, "unset" if b_ttl is None else b_ttl, a_ttl),
+            "Finished Jobs are now deleted far sooner, taking their "
+            "logs and status with them before anyone debugs a failure.",
+            "Keep the TTL long enough to debug a failed run, or ship "
+            "job logs somewhere durable before shortening it.",
+        )
+    # completionMode defaults to NonIndexed when unset.
+    b_cm_raw = bspec.get("completionMode")
+    a_cm_raw = aspec.get("completionMode")
+    b_cm = b_cm_raw or "NonIndexed"
+    a_cm = a_cm_raw or "NonIndexed"
+    if b_cm != a_cm and {b_cm, a_cm} == {"Indexed", "NonIndexed"}:
+        F.add(
+            "job-completion-mode-change",
+            "medium",
+            label,
+            "%s %s.completionMode: %s -> %s"
+            % (
+                label,
+                path,
+                b_cm_raw or "unset (defaults to NonIndexed)",
+                a_cm_raw or "unset (defaults to NonIndexed)",
+            ),
+            "Switching completionMode between Indexed and NonIndexed "
+            "changes how completions are tracked; the field is immutable "
+            "on an existing Job, so apply fails or recreates the Job "
+            "and re-runs or loses in-flight work.",
+            "Keep completionMode unchanged on an existing Job, or create "
+            "a new Job/CronJob name to migrate completion tracking.",
+        )
+    # podFailurePolicy: dropping the policy, or a FailJob rule in it,
+    # sends known-fatal pod failures back to plain backoffLimit retries.
+    b_pfp = bspec.get("podFailurePolicy")
+    a_pfp = aspec.get("podFailurePolicy")
+    if isinstance(b_pfp, dict) and b_pfp:
+
+        def _failjob_rules(policy):
+            if not isinstance(policy, dict):
+                return 0
+            rules = policy.get("rules")
+            if not isinstance(rules, list):
+                return 0
+            return sum(
+                1 for r in rules if isinstance(r, dict) and r.get("action") == "FailJob"
+            )
+
+        b_fail = _failjob_rules(b_pfp)
+        a_fail = _failjob_rules(a_pfp)
+        if not isinstance(a_pfp, dict) or not a_pfp:
+            F.add(
+                "job-pod-failure-policy-weakened",
+                "medium",
+                label,
+                "%s %s.podFailurePolicy: set -> removed" % (label, path),
+                "Pods that fail for a known-fatal reason (bad image, "
+                "OOM, fatal exit code) no longer fail the job fast; "
+                "they retry until backoffLimit, burning time and "
+                "masking the real failure.",
+                "Keep podFailurePolicy, or name what else fails the "
+                "job fast on a fatal pod failure.",
+            )
+        elif a_fail < b_fail:
+            F.add(
+                "job-pod-failure-policy-weakened",
+                "medium",
+                label,
+                "%s %s.podFailurePolicy.rules: FailJob rules %d -> %d"
+                % (label, path, b_fail, a_fail),
+                "A FailJob rule was dropped: pods matching it now "
+                "retry until backoffLimit instead of failing the job "
+                "fast, burning time and masking the real failure.",
+                "Keep the FailJob rule, or confirm those failures are "
+                "genuinely transient enough to retry.",
+            )
+    # podReplacementPolicy defaults to TerminatingOrFailed when unset;
+    # leaving Failed lets a replacement start while the old pod is
+    # still terminating.
+    b_prp = bspec.get("podReplacementPolicy")
+    a_prp = aspec.get("podReplacementPolicy")
+    if b_prp == "Failed" and a_prp in (None, "TerminatingOrFailed"):
+        F.add(
+            "job-pod-replacement-policy-weakened",
+            "medium",
+            label,
+            "%s %s.podReplacementPolicy: Failed -> %s"
+            % (
+                label,
+                path,
+                a_prp or "removed (defaults to TerminatingOrFailed)",
+            ),
+            "A replacement pod now starts while the old one is still "
+            "terminating; for indexed Jobs two pods can write the "
+            "same shard or output at once.",
+            "Keep podReplacementPolicy: Failed unless overlapping "
+            "pods are safe for this job's writes.",
+        )
+    # manualSelector defaults to false when unset; turning it on makes the
+    # Job controller stop managing the pod selector.
+    b_ms = bspec.get("manualSelector")
+    a_ms = aspec.get("manualSelector")
+    if b_ms is not True and a_ms is True:
+        F.add(
+            "job-manual-selector-enabled",
+            "medium",
+            label,
+            "%s %s.manualSelector: %s -> true"
+            % (
+                label,
+                path,
+                "false" if b_ms is False else "unset (defaults to false)",
+            ),
+            "The Job controller stops managing the pod selector: pods "
+            "that do not match the hand-written selector are not counted "
+            "toward completions, so the job can hang or over-run while "
+            "looking correctly configured.",
+            "Keep manualSelector false unless you are explicitly managing "
+            "the Job selector and matching pod template labels by hand.",
+        )
+    # successPolicy: dropping the policy, or rules in it, makes an
+    # indexed Job wait for every index instead of succeeding early.
+    b_sp = bspec.get("successPolicy")
+    a_sp = aspec.get("successPolicy")
+    if isinstance(b_sp, dict) and b_sp:
+
+        def _success_rules(policy):
+            if not isinstance(policy, dict):
+                return 0
+            rules_list = policy.get("rules")
+            return len(rules_list) if isinstance(rules_list, list) else 0
+
+        b_rules = _success_rules(b_sp)
+        a_rules = _success_rules(a_sp)
+        if not isinstance(a_sp, dict) or not a_sp:
+            F.add(
+                "job-success-policy-weakened",
+                "medium",
+                label,
+                "%s %s.successPolicy: set -> removed" % (label, path),
+                "An indexed Job that used to succeed early on a subset "
+                "of indexes now waits for every index, so one slow or "
+                "stuck index holds the whole job open.",
+                "Keep successPolicy, or confirm every index must "
+                "succeed before the job counts as done.",
+            )
+        elif a_rules < b_rules:
+            F.add(
+                "job-success-policy-weakened",
+                "medium",
+                label,
+                "%s %s.successPolicy.rules: %d -> %d" % (label, path, b_rules, a_rules),
+                "A successPolicy rule was dropped: indexes that used "
+                "to satisfy the job early no longer do, so one slow "
+                "or stuck index can hold the whole job open.",
+                "Keep the successPolicy rule, or confirm the stricter "
+                "completion bar is intended.",
+            )
+    # suspend defaults to false when unset; suspending a Job deletes
+    # its active pods and starts no new ones.
+    b_susp = bspec.get("suspend")
+    a_susp = aspec.get("suspend")
+    if b_susp is not True and a_susp is True:
+        F.add(
+            "job-suspended",
+            "medium",
+            label,
+            "%s %s.suspend: %s -> true"
+            % (
+                label,
+                path,
+                "false" if b_susp is False else "unset (defaults to false)",
+            ),
+            "The Job is suspended: active pods are deleted and no "
+            "new pods start, so the work silently stops while the "
+            "manifest looks deployed.",
+            "Unsuspend the Job, or name who resumes it and when "
+            "if the pause is deliberate.",
+        )
+    # Indexed-Job failure limits: raising either, or removing it
+    # (falls back to the overall backoffLimit), lets a broken shard
+    # burn compute far longer before the Job is marked failed.
+    for field in ("backoffLimitPerIndex", "maxFailedIndexes"):
+        b_val = _int_field(bspec, field)
+        a_val = _int_field(aspec, field)
+        if b_val is None:
+            continue
+        if field not in aspec:
+            F.add(
+                "job-index-failure-limit-raised",
+                "medium",
+                label,
+                "%s %s.%s: %d -> removed" % (label, path, field, b_val),
+                "The per-index failure limit is gone, so failing "
+                "indexes fall back to the overall backoffLimit: a "
+                "broken shard retries far longer and the failure "
+                "signal arrives late.",
+                "Keep the indexed failure limit, or confirm the "
+                "overall backoffLimit is the intended bound.",
+            )
+        elif a_val is not None and (
+            (b_val >= 1 and a_val >= 4 * b_val) or (b_val == 0 and a_val > 0)
+        ):
+            F.add(
+                "job-index-failure-limit-raised",
+                "medium",
+                label,
+                "%s %s.%s: %d -> %d" % (label, path, field, b_val, a_val),
+                "Failing indexes now retry far longer, or far more "
+                "indexes may fail, before the Job is marked failed: "
+                "a broken shard burns compute and delays the "
+                "failure signal.",
+                "Keep the indexed failure limit deliberate: confirm "
+                "the failures are transient enough to justify it.",
+            )
 
 
 def _check_service_account(F, before, after, label):
@@ -3572,6 +5985,76 @@ def _check_app_config(F, before, after, label):
                 )
         if (
             numeric
+            and bv > 0
+            and av > 0
+            and av != bv
+            and leaf
+            in ("shard_count", "num_shards", "total_shards", "shards", "shard_total")
+        ):
+            F.add(
+                "shard-count-change",
+                "high",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "Shard count is usually baked into key hashing and data "
+                "placement: changing it rehashes keys, moves data, and "
+                "can strand or duplicate records unless the store "
+                "supports online resharding and the migration is "
+                "already running.",
+                "Treat as a data migration with dual-write/backfill and "
+                "a read cutover, not a config tweak.",
+            )
+        if (
+            numeric
+            and bv > 0
+            and av > 0
+            and av != bv
+            and leaf
+            in (
+                "partition_count",
+                "num_partitions",
+                "total_partitions",
+                "partitions",
+            )
+        ):
+            F.add(
+                "partition-count-change",
+                "high" if av < bv else "medium",
+                label,
+                "%s %s: %s -> %s" % (label, key, bv, av),
+                "Partition count drives key-to-partition hashing and "
+                "consumer parallelism: raising it rehashes keys and "
+                "breaks per-key ordering for existing keys; lowering "
+                "it is unsupported in most log/queue systems and can "
+                "strand data.",
+                "Confirm the system supports the change online, plan "
+                "for ordering/rebalance effects, and stage it.",
+            )
+        if (
+            numeric
+            and bv > 0
+            and ("autoscal" in key_l or "scaling" in key_l)
+            and "target" in leaf
+            and "replica" not in leaf
+            and "count" not in leaf
+        ):
+            points = (av - bv) * 100 if bv <= 1 and av <= 1 else av - bv
+            if points >= 20:
+                F.add(
+                    "autoscaler-target-raised",
+                    "high" if points >= 40 else "medium",
+                    label,
+                    "%s %s: %s -> %s" % (label, key, bv, av),
+                    "Raising the autoscaler utilization target by 20+ "
+                    "points runs the same traffic on far fewer "
+                    "replicas with far less headroom: queueing delay "
+                    "climbs long before saturation, and scale-out "
+                    "starts only once latency is already hurt.",
+                    "Raise in small steps while watching p95/p99 "
+                    "latency and saturation, not just replica count.",
+                )
+        if (
+            numeric
             and 0 <= bv <= 100
             and 0 <= av <= 100
             and (
@@ -3641,7 +6124,11 @@ def compare_pair(F, before, after):
     _check_hpa(F, before, after, label)
     _check_pvc(F, before, after, label)
     _check_storage_class(F, before, after, label)
+    _check_persistent_volume(F, before, after, label)
+    _check_priority_class(F, before, after, label)
     _check_deletion_protection(F, before, after, label)
+    _check_admission_webhooks(F, before, after, label)
+    _check_apiservice(F, before, after, label)
     _check_rbac(F, before, after, label)
     _check_networkpolicy(F, before, after, label)
     _check_cronjob(F, before, after, label)
