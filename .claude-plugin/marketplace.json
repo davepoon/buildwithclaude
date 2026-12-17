@@ -9350,6 +9350,35 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "radar-agent-tools",
+      "description": "Hosted Streamable-HTTP MCP server with 1,100+ deterministic B2B, compliance and data tools: EU VAT/VIES, IBAN/SEPA, XRechnung e-invoice, HS codes, KYB/sanctions/LEI, SEC EDGAR, FX, crypto/DeFi, FDA and CVE/OSV. Free 100-call trial key, $5 prepaid pass or x402 USDC per call.",
+      "version": "1.0.0",
+      "author": {
+        "name": "RadarBG",
+        "url": "https://radarbg.com"
+      },
+      "homepage": "https://radarbg.com/mcp",
+      "repository": "https://github.com/Radarbg/radar-agent-tools-plugin",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "x402",
+        "eu-vat",
+        "kyb",
+        "compliance",
+        "finance",
+        "crypto",
+        "e-invoice",
+        "b2b"
+      ],
+      "category": "business-tools",
+      "source": {
+        "source": "github",
+        "repo": "Radarbg/radar-agent-tools-plugin",
+        "sha": "c1d6eb38f44731c7ffc348da5e70104369ee9e7d"
+      }
     }
   ]
 }
