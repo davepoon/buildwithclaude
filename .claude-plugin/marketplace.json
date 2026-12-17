@@ -9350,6 +9350,33 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "rush-cloud",
+      "description": "Hand a task to a Rush cloud agent and get back a pull request, a report, files or an answer, with a record of what it did. Connects the hosted Rush MCP server (https://api.phoenix.so/mcp, Streamable HTTP, OAuth sign-in or a Rush API key) and adds six skills: get started, hand off a task, fix a bug, review a PR, run tasks in parallel, and save a reusable agent. Needs a Rush account (free $1 of usage to start).",
+      "version": "1.2.7",
+      "author": {
+        "name": "Phoenix Horizon, Inc.",
+        "url": "https://phoenix.so"
+      },
+      "homepage": "https://getrush.ai/docs/concepts/mcp-server/",
+      "repository": "https://github.com/phnx-labs/rush-mcp",
+      "license": "MIT",
+      "keywords": [
+        "cloud-agents",
+        "mcp",
+        "code-review",
+        "pull-requests",
+        "background-tasks",
+        "skills"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/phnx-labs/rush-mcp.git",
+        "path": "plugins/rush-cloud",
+        "sha": "f1f3df0d8b6b9d9413f683869fb8fb4eb5f4084f"
+      }
     }
   ]
 }
