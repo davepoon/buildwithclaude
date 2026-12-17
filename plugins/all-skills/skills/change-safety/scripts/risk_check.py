@@ -1729,12 +1729,53 @@ def _check_env(F, b, a, label, name):
             "default, which may point at the wrong place or disable a safeguard.",
             "Confirm the code no longer reads %s, or keep it set." % key,
         )
+
+    def _value_from(entry):
+        # Normalize away the optional flag on secret/configMap key
+        # refs: an optional-only flip is reported by the specific
+        # env-valuefrom-optional rule below, not as a generic change.
+        value_from = entry.get("valueFrom")
+        if not isinstance(value_from, dict):
+            return value_from
+        normalized = dict(value_from)
+        for kind in ("secretKeyRef", "configMapKeyRef"):
+            ref = normalized.get(kind)
+            if isinstance(ref, dict):
+                normalized[kind] = {k: v for k, v in ref.items() if k != "optional"}
+        return normalized
+
     changed = [
         k
         for k in sorted(set(benv) & set(aenv))
         if benv[k].get("value") != aenv[k].get("value")
-        or benv[k].get("valueFrom") != aenv[k].get("valueFrom")
+        or _value_from(benv[k]) != _value_from(aenv[k])
     ]
+    for key in sorted(set(benv) & set(aenv)):
+        bfrom = benv[key].get("valueFrom") or {}
+        afrom = aenv[key].get("valueFrom") or {}
+        if not isinstance(bfrom, dict) or not isinstance(afrom, dict):
+            continue
+        for kind in ("secretKeyRef", "configMapKeyRef"):
+            bref, aref = bfrom.get(kind), afrom.get(kind)
+            if not isinstance(bref, dict) or not isinstance(aref, dict):
+                continue
+            if (
+                bref.get("name") == aref.get("name")
+                and bref.get("key") == aref.get("key")
+                and not bref.get("optional")
+                and aref.get("optional")
+            ):
+                F.add(
+                    "env-valuefrom-optional",
+                    "medium",
+                    label,
+                    "%s container %r env %s %s %r key %r became optional"
+                    % (label, name, key, kind, aref.get("name"), aref.get("key")),
+                    "With optional: true a missing Secret/ConfigMap key "
+                    "is silently skipped and the container starts without "
+                    "that value instead of failing to start.",
+                    "Keep the key required unless the app handles the missing value.",
+                )
     secret_re = re.compile(
         r"(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY|CREDENTIAL)",
         re.IGNORECASE,
@@ -3148,8 +3189,43 @@ def _check_pod_spec(F, before, after, label):
             "on it may be lost.",
             "Confirm the data is migrated or disposable.",
         )
+
+    def _volume_normalized(vol):
+        # Normalize away the optional flag on secret/configMap
+        # sources: an optional-only flip is reported by the specific
+        # volume-source-optional rule below, not as a generic change.
+        normalized = dict(vol)
+        for kind in ("secret", "configMap"):
+            source = normalized.get(kind)
+            if isinstance(source, dict):
+                normalized[kind] = {k: v for k, v in source.items() if k != "optional"}
+        return normalized
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        for kind, name_field in (("secret", "secretName"), ("configMap", "name")):
+            bsource, asource = bvol[name].get(kind), avol[name].get(kind)
+            if not isinstance(bsource, dict) or not isinstance(asource, dict):
+                continue
+            if (
+                bsource.get(name_field) == asource.get(name_field)
+                and not bsource.get("optional")
+                and asource.get("optional")
+            ):
+                F.add(
+                    "volume-source-optional",
+                    "medium",
+                    label,
+                    "%s volume %r %s %r became optional"
+                    % (label, name, kind, asource.get(name_field)),
+                    "With optional: true a missing Secret/ConfigMap is "
+                    "silently skipped and the pod starts with an empty "
+                    "mount instead of failing, so the app runs with "
+                    "missing credentials or config and no deploy-time "
+                    "error.",
+                    "Keep the source required unless the app handles the empty mount.",
+                )
     for name in sorted(set(bvol) & set(avol)):
-        if bvol[name] != avol[name]:
+        if _volume_normalized(bvol[name]) != _volume_normalized(avol[name]):
             sev = (
                 "high"
                 if (
