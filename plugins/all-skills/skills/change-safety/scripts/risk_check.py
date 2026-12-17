@@ -6171,8 +6171,7 @@ def _check_resource_quota(F, before, after, label):
                 "The namespace ceiling for %s drops at least 4x in one "
                 "change: if current usage is above the new bound, "
                 "rollouts, restarts and scale-ups are refused and new "
-                "pods stay Pending, with no error when this is applied."
-                % key,
+                "pods stay Pending, with no error when this is applied." % key,
                 "Check current usage first (kubectl describe "
                 "resourcequota) and cut in steps that stay above it.",
             )
@@ -6257,8 +6256,7 @@ def _check_limit_range(F, before, after, label):
                     "limitrange-min-raised",
                     "medium",
                     label,
-                    "%s spec.limits[type=%s].min.%s: %s"
-                    % (label, etype, key, change),
+                    "%s spec.limits[type=%s].min.%s: %s" % (label, etype, key, change),
                     "Admission now rejects every %s requesting less "
                     "than the new %s floor: workloads below it fail at "
                     "their next rollout or restart, not when this "
