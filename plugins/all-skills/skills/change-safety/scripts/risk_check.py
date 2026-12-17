@@ -2655,7 +2655,8 @@ def _check_pod_spec(F, before, after, label):
         )
     # preemptionPolicy: unset means PreemptLowerPriority.
     b_preempt = bps.get("preemptionPolicy")
-    if aps.get("preemptionPolicy") == "Never" and b_preempt != "Never":
+    a_preempt = aps.get("preemptionPolicy")
+    if a_preempt == "Never" and b_preempt != "Never":
         F.add(
             "preemption-policy-never",
             "medium",
@@ -2665,6 +2666,18 @@ def _check_pod_spec(F, before, after, label):
             "node pressure its new pods may stay Pending.",
             "Keep the default PreemptLowerPriority unless the workload must "
             "never evict others, and confirm there is spare capacity.",
+        )
+    elif b_preempt == "Never" and a_preempt != "Never":
+        F.add(
+            "preemption-policy-preempt-lower-priority",
+            "medium",
+            label,
+            "%s preemptionPolicy: Never -> %s" % (label, a_preempt or "unset"),
+            "The workload can now preempt and evict lower-priority pods "
+            "under node pressure, widening its blast radius onto co-located "
+            "services.",
+            "Keep preemptionPolicy: Never unless this workload is meant to "
+            "evict lower-priority pods, and review co-located PriorityClasses.",
         )
     # dnsPolicy: unset means ClusterFirst. Only flag leaving the
     # ClusterFirst family; removing an explicit ClusterFirst is a no-op.
@@ -2860,6 +2873,37 @@ def _check_pod_spec(F, before, after, label):
                 "Verify the updated ResourceClaim or ResourceClaimTemplate "
                 "exists and matches the workload's device requirements.",
             )
+    # Pod-spec activeDeadlineSeconds: removing it or raising it 4x+ allows
+    # wedged pods to hold node resources far longer than intended.
+    b_pod_dead = _int_field(bps, "activeDeadlineSeconds")
+    a_pod_dead = _int_field(aps, "activeDeadlineSeconds")
+    if b_pod_dead is not None and a_pod_dead is None:
+        F.add(
+            "pod-active-deadline-relaxed",
+            "medium",
+            label,
+            "%s pod activeDeadlineSeconds: %d -> removed" % (label, b_pod_dead),
+            "Pods that were force-terminated after a deadline can now run "
+            "indefinitely, holding node resources if they wedge.",
+            "Keep pod activeDeadlineSeconds set, or confirm another mechanism "
+            "bounds stuck pods.",
+        )
+    elif (
+        b_pod_dead is not None
+        and a_pod_dead is not None
+        and b_pod_dead >= 1
+        and a_pod_dead >= 4 * b_pod_dead
+    ):
+        F.add(
+            "pod-active-deadline-relaxed",
+            "medium",
+            label,
+            "%s pod activeDeadlineSeconds: %d -> %d" % (label, b_pod_dead, a_pod_dead),
+            "Pods can now run %dx longer before being force-killed, extending "
+            "how long a stuck pod holds resources." % (a_pod_dead // b_pod_dead),
+            "Confirm the longer deadline is intentional for legitimate work "
+            "rather than masking hung pods.",
+        )
     b_prio = bps.get("priorityClassName")
     a_prio = aps.get("priorityClassName")
     if b_prio and not a_prio:
