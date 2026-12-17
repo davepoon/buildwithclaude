@@ -2235,13 +2235,30 @@ def _check_pod_spec(F, before, after, label):
     # Pod group ownership: changing or dropping a set fsGroup
     # re-owns mounted volumes under the workload; adding a
     # supplemental group quietly grants group file access.
-    # Adding fsGroup where unset and removing a supplemental
-    # group stay clean.
+    # Adding a non-zero fsGroup where unset and removing a
+    # supplemental group stay clean. Landing on group 0 is the
+    # root group, so it gets its own finding instead of the
+    # generic change/addition one (no double-reporting).
     b_pod_sc = bps.get("securityContext") or {}
     a_pod_sc = aps.get("securityContext") or {}
     b_fsgroup = b_pod_sc.get("fsGroup")
     a_fsgroup = a_pod_sc.get("fsGroup")
-    if b_fsgroup is not None and a_fsgroup != b_fsgroup:
+    if a_fsgroup == 0 and b_fsgroup != 0:
+        F.add(
+            "fsgroup-root-group",
+            "medium",
+            label,
+            "%s pod securityContext.fsGroup: %s -> 0"
+            % (label, b_fsgroup if b_fsgroup is not None else "unset"),
+            "Mounted volumes get group-root ownership: anything "
+            "running with the root group can read and write them, "
+            "widening access well past this workload, and the "
+            "recursive chown on first mount can stall pod start.",
+            "Use a dedicated non-zero group for the volume, or "
+            "confirm group-root ownership is intended and audit "
+            "who else carries group 0.",
+        )
+    elif b_fsgroup is not None and a_fsgroup != b_fsgroup:
         F.add(
             "fsgroup-change",
             "medium",
@@ -2280,13 +2297,28 @@ def _check_pod_spec(F, before, after, label):
         )
     b_groups = set(b_pod_sc.get("supplementalGroups") or [])
     a_groups = set(a_pod_sc.get("supplementalGroups") or [])
-    if a_groups - b_groups:
+    added_groups = a_groups - b_groups
+    if 0 in added_groups:
+        F.add(
+            "supplemental-root-group-added",
+            "high",
+            label,
+            "%s pod securityContext.supplementalGroups += [0]" % label,
+            "The process joins the root group, gaining group "
+            "access to every group-root-owned file on volumes "
+            "and host paths; root-group membership is a common "
+            "stepping stone to host-level access.",
+            "Drop group 0 and grant a dedicated group scoped to "
+            "the files the workload actually needs.",
+        )
+        added_groups = added_groups - {0}
+    if added_groups:
         F.add(
             "supplemental-group-added",
             "medium",
             label,
             "%s pod securityContext.supplementalGroups += %s"
-            % (label, sorted(a_groups - b_groups)),
+            % (label, sorted(added_groups)),
             "The process gains group access to any file owned by "
             "the added group, on volumes and host paths alike, "
             "without any other manifest change showing it.",
