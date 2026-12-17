@@ -1654,5 +1654,19 @@
       "/plugin marketplace add SebasJavela14/claude-code-themes",
       "/plugin install ambient-themes@ambient-themes"
     ]
+  },
+  {
+    "slug": "zeetabit-ascii-splash",
+    "name": "ASCII Splash",
+    "author": "zeetabit",
+    "repo": "zeetabit/ascii-splash",
+    "kind": "terminal",
+    "appearance": "both",
+    "description": "An animated ASCII scene (digital rain, snowfall, aurora cabin or Acropolis dusk) as the welcome screen or the full-window terminal background in fullscreen mode.",
+    "preview": "https://raw.githubusercontent.com/zeetabit/ascii-splash/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add zeetabit/ascii-splash",
+      "/plugin install ascii-splash@ascii-splash"
+    ]
   }
 ]
