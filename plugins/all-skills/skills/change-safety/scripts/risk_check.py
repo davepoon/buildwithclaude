@@ -1698,6 +1698,24 @@ def _check_probes(F, b, a, label, name):
                     )
 
 
+def _env_from_sources(entries):
+    """Map envFrom entries by source kind and name.
+
+    An entry is a configMapRef or secretRef (plus an optional prefix);
+    formatting the whole entry would report a still-injected source as
+    removed when only its optional flag changed.
+    """
+    sources = {}
+    for entry in entries or []:
+        if not isinstance(entry, dict):
+            continue
+        for kind in ("configMapRef", "secretRef"):
+            ref = entry.get(kind)
+            if isinstance(ref, dict) and ref.get("name"):
+                sources[(kind, ref["name"])] = ref
+    return sources
+
+
 def _check_env(F, b, a, label, name):
     benv = {e.get("name"): e for e in b.get("env") or [] if isinstance(e, dict)}
     aenv = {e.get("name"): e for e in a.get("env") or [] if isinstance(e, dict)}
@@ -1757,17 +1775,32 @@ def _check_env(F, b, a, label, name):
             "restart and is easy to fat-finger.",
             "Read each new value in full; canary like a deploy.",
         )
-    bfrom = {_fmt(e) for e in b.get("envFrom") or []}
-    afrom = {_fmt(e) for e in a.get("envFrom") or []}
-    if bfrom - afrom:
+    bfrom = _env_from_sources(b.get("envFrom"))
+    afrom = _env_from_sources(a.get("envFrom"))
+    for source in sorted(set(bfrom) - set(afrom)):
         F.add(
             "env-from-removed",
             "medium",
             label,
-            "%s container %r envFrom source removed" % (label, name),
+            "%s container %r envFrom source %s %r removed"
+            % (label, name, source[0], source[1]),
             "A whole ConfigMap/Secret stops being injected as env vars.",
             "Confirm every key it provided is unused or provided elsewhere.",
         )
+    for source in sorted(set(bfrom) & set(afrom)):
+        if not bfrom[source].get("optional") and afrom[source].get("optional"):
+            F.add(
+                "env-from-optional",
+                "medium",
+                label,
+                "%s container %r envFrom source %s %r became optional"
+                % (label, name, source[0], source[1]),
+                "With optional: true a missing ConfigMap/Secret is silently "
+                "skipped and the pod starts without its configuration instead "
+                "of failing to start.",
+                "Keep the source required unless the app handles the missing "
+                "configuration.",
+            )
 
 
 _CONFINEMENT_PROFILES = (
@@ -5094,6 +5127,38 @@ def _check_cronjob(F, before, after, label):
             "Confirm work that old is still worth running, or keep "
             "the tighter deadline and alert on missed runs.",
         )
+    # Unset means the Kubernetes defaults: 3 successful / 1 failed runs kept.
+    for field_name, default in (
+        ("successfulJobsHistoryLimit", 3),
+        ("failedJobsHistoryLimit", 1),
+    ):
+        b_limit = _int_field(before.get("spec") or {}, field_name)
+        a_limit = _int_field(after.get("spec") or {}, field_name)
+        b_eff = default if b_limit is None else b_limit
+        a_eff = default if a_limit is None else a_limit
+        if a_eff == 0 and b_eff > 0:
+            F.add(
+                "cronjob-history-limit-zero",
+                "medium",
+                label,
+                "%s spec.%s: %d -> 0" % (label, field_name, b_eff),
+                "With the history limit at 0 every finished run (and its pod "
+                "logs) is deleted immediately: a failing nightly job leaves "
+                "nothing to debug.",
+                "Keep at least a few runs, or ship the logs somewhere "
+                "durable before they are deleted.",
+            )
+        elif b_eff > 0 and a_eff > 0 and b_eff >= 4 * a_eff:
+            F.add(
+                "cronjob-history-limit-cut",
+                "medium",
+                label,
+                "%s spec.%s: %d -> %d" % (label, field_name, b_eff, a_eff),
+                "Run history is cut %dx: fewer past runs (and their logs) "
+                "remain to debug a failure." % (b_eff // a_eff),
+                "Confirm the retained runs still cover a failure "
+                "investigation, or keep the higher limit.",
+            )
     b_tz = get(before, "spec", "timeZone")
     a_tz = get(after, "spec", "timeZone")
     b_tz_str = b_tz.strip() if isinstance(b_tz, str) else ""
