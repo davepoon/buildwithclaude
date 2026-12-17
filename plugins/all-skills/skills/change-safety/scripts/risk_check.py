@@ -4513,6 +4513,34 @@ def _check_hpa(F, before, after, label):
             "Keep the stabilization window at 60s or more (300s is the "
             "default) unless the workload is known to tolerate flapping.",
         )
+    b_up_window = _int_or_none(
+        get(before, "spec", "behavior", "scaleUp", "stabilizationWindowSeconds")
+    )
+    a_up_window = _int_or_none(
+        get(after, "spec", "behavior", "scaleUp", "stabilizationWindowSeconds")
+    )
+    # Unset defaults to 0s for scaleUp: no delay before reacting.
+    b_up_effective = 0 if b_up_window is None else b_up_window
+    a_up_effective = 0 if a_up_window is None else a_up_window
+    if a_up_effective >= 300 and a_up_effective - b_up_effective >= 300:
+        F.add(
+            "hpa-scale-up-stabilization-raised",
+            "medium",
+            label,
+            "%s spec.behavior.scaleUp.stabilizationWindowSeconds: %s -> %d"
+            % (
+                label,
+                b_up_window if b_up_window is not None else "unset (defaults to 0)",
+                a_up_effective,
+            ),
+            "The autoscaler now waits at least five minutes longer "
+            "before scaling up: a traffic spike queues or sheds load "
+            "at the current replica count while the window runs, "
+            "with no error at apply time.",
+            "Keep the scale-up stabilization window near 0 unless "
+            "flapping is proven, or raise it in steps under load "
+            "testing.",
+        )
     b_select = get(before, "spec", "behavior", "scaleUp", "selectPolicy")
     a_select = get(after, "spec", "behavior", "scaleUp", "selectPolicy")
     # Unset defaults to Max.
@@ -4778,6 +4806,39 @@ def _check_storage_class(F, before, after, label):
             "before it is needed.",
             "Keep allowVolumeExpansion enabled unless the provisioner "
             "cannot resize and the limitation is documented.",
+        )
+    b_params = before.get("parameters") or {}
+    a_params = after.get("parameters") or {}
+    if (
+        isinstance(b_params, dict)
+        and isinstance(a_params, dict)
+        and b_params != a_params
+    ):
+        changed = sorted(
+            key
+            for key in set(b_params) | set(a_params)
+            if b_params.get(key) != a_params.get(key)
+        )
+        F.add(
+            "storageclass-parameters-change",
+            "medium",
+            label,
+            "%s parameters changed: %s"
+            % (
+                label,
+                ", ".join(
+                    "%s: %s -> %s"
+                    % (key, b_params.get(key, "unset"), a_params.get(key, "removed"))
+                    for key in changed
+                ),
+            ),
+            "StorageClass parameters are immutable in Kubernetes: "
+            "editing them fails apply or forces recreating the class, "
+            "and future PVCs silently get different performance or "
+            "durability characteristics than existing volumes.",
+            "Create a new StorageClass with the target parameters "
+            "and migrate workloads instead of editing parameters "
+            "in place.",
         )
     b_prov = before.get("provisioner")
     a_prov = after.get("provisioner")
