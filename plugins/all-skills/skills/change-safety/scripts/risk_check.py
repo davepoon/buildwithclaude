@@ -2327,16 +2327,35 @@ def _check_pod_spec(F, before, after, label):
             "taint it needs instead of a wildcard.",
         )
     baff, aaff = bps.get("affinity") or {}, aps.get("affinity") or {}
-    for key in ("podAntiAffinity", "nodeAffinity"):
+    for key in ("podAntiAffinity", "nodeAffinity", "podAffinity"):
         if baff.get(key) and not aaff.get(key):
+            if key == "podAffinity":
+                consequence = (
+                    "The co-location guarantee disappears: pods that "
+                    "had to sit next to a cache or zone-local service "
+                    "can land anywhere, with latency or cross-zone "
+                    "traffic and no error."
+                )
+                action = (
+                    "Keep required podAffinity for anything that must "
+                    "stay co-located, or confirm placement no longer "
+                    "matters."
+                )
+            else:
+                consequence = (
+                    "Placement guarantees disappear: replicas can pile "
+                    "onto one node/AZ, so one failure takes them all."
+                )
+                action = (
+                    "Keep anti-affinity for anything that must survive a node loss."
+                )
             F.add(
                 "affinity-removed",
                 "medium",
                 label,
                 "%s affinity.%s removed" % (label, key),
-                "Placement guarantees disappear: replicas can pile onto "
-                "one node/AZ, so one failure takes them all.",
-                "Keep anti-affinity for anything that must survive a node loss.",
+                consequence,
+                action,
             )
 
     # Required affinity terms: dropping
@@ -2357,21 +2376,32 @@ def _check_pod_spec(F, before, after, label):
             return terms if terms else None
         return required or None
 
-    for key in ("podAntiAffinity", "nodeAffinity"):
+    for key in ("podAntiAffinity", "nodeAffinity", "podAffinity"):
         if (
             _required_terms(baff.get(key))
             and aaff.get(key)
             and not _required_terms(aaff.get(key))
         ):
+            if key == "podAffinity":
+                consequence = (
+                    "The hard co-location guarantee becomes a "
+                    "preference: pods may land away from the cache or "
+                    "zone-local service they had to sit next to, with "
+                    "no error."
+                )
+            else:
+                consequence = (
+                    "The hard placement guarantee becomes a "
+                    "preference: the scheduler may now pile replicas "
+                    "onto one node/AZ or place pods on nodes the "
+                    "required terms excluded, with no error."
+                )
             F.add(
                 "affinity-required-terms-removed",
                 "medium",
                 label,
                 "%s affinity.%s required terms removed" % (label, key),
-                "The hard placement guarantee becomes a preference: "
-                "the scheduler may now pile replicas onto one "
-                "node/AZ or place pods on nodes the required terms "
-                "excluded, with no error.",
+                consequence,
                 "Keep the required terms, or confirm the workload "
                 "tolerates every placement the preferred terms allow.",
             )
@@ -4121,16 +4151,66 @@ def _check_pvc(F, before, after, label):
                     "and verify its contents explicitly; do not "
                     "edit the existing claim in place.",
                 )
-    if get(before, "spec", "volumeClaimTemplates") and get(
-        before, "spec", "volumeClaimTemplates"
-    ) != get(after, "spec", "volumeClaimTemplates"):
+    # volumeClaimTemplates are immutable on an existing StatefulSet:
+    # any change -- retargeting storageClassName/accessModes,
+    # shrinking (or growing) requested storage, adding a template
+    # (including the first one), or removing one -- is rejected by
+    # the API or wedges the rollout, so all of it fires critical.
+    # The evidence names the template and what changed, matched by
+    # metadata.name, so the reviewer sees shrink vs grow vs retarget
+    # instead of a bare "changed". A newly added StatefulSet is not
+    # paired, so its templates stay clean.
+    b_templates = get(before, "spec", "volumeClaimTemplates") or []
+    a_templates = get(after, "spec", "volumeClaimTemplates") or []
+    if (b_templates or a_templates) and b_templates != a_templates:
+
+        def _by_name(templates):
+            named = {}
+            for i, tpl in enumerate(templates):
+                if isinstance(tpl, dict):
+                    named[get(tpl, "metadata", "name") or "#%d" % i] = tpl
+            return named
+
+        b_named, a_named = _by_name(b_templates), _by_name(a_templates)
+        details = []
+        for name in sorted(set(b_named) | set(a_named)):
+            b_tpl, a_tpl = b_named.get(name), a_named.get(name)
+            if b_tpl is None:
+                details.append("template %s added" % name)
+                continue
+            if a_tpl is None:
+                details.append("template %s removed" % name)
+                continue
+            if b_tpl == a_tpl:
+                continue
+            changes = []
+            for field in ("storageClassName", "accessModes"):
+                b_val, a_val = get(b_tpl, "spec", field), get(a_tpl, "spec", field)
+                if b_val != a_val:
+                    changes.append("%s %s -> %s" % (field, _fmt(b_val), _fmt(a_val)))
+            b_store = get(b_tpl, "spec", "resources", "requests", "storage")
+            a_store = get(a_tpl, "spec", "resources", "requests", "storage")
+            if b_store != a_store:
+                b_q, a_q = _quantity(b_store), _quantity(a_store)
+                if b_q is not None and a_q is not None and a_q < b_q:
+                    changes.append("storage shrinks %s -> %s" % (b_store, a_store))
+                elif b_q is not None and a_q is not None and a_q > b_q:
+                    changes.append("storage grows %s -> %s" % (b_store, a_store))
+                else:
+                    changes.append("storage %s -> %s" % (b_store, a_store))
+            details.append(
+                "template %s: %s" % (name, "; ".join(changes) if changes else "changed")
+            )
         F.add(
             "volume-claim-template-change",
             "critical",
             label,
-            "%s spec.volumeClaimTemplates changed" % label,
+            "%s spec.volumeClaimTemplates changed (%s)"
+            % (label, "; ".join(details) or "templates changed"),
             "volumeClaimTemplates are immutable on a StatefulSet; this "
-            "needs a recreate-and-migrate, with data at stake.",
+            "needs a recreate-and-migrate, with data at stake. A "
+            "storage shrink additionally cannot be satisfied by the "
+            "existing PVCs at all.",
             "Plan a StatefulSet recreation with an explicit data migration.",
         )
 
