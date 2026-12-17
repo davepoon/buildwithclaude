@@ -9350,6 +9350,33 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "simreceipt",
+      "description": "Before/after receipts for UI changes in the iOS Simulator: snaps the Simulator before and after a change and produces a before|after|changes PNG, a GIF and a markdown summary for your PR. Exits 3 with a NO VISIBLE CHANGE warning when the fix never reached the screen. One skill; no hooks, no MCP servers.",
+      "version": "0.1.0",
+      "author": {
+        "name": "miguelangelxramirez",
+        "url": "https://github.com/miguelangelxramirez"
+      },
+      "homepage": "https://github.com/miguelangelxramirez/simreceipt",
+      "repository": "https://github.com/miguelangelxramirez/simreceipt",
+      "license": "MIT",
+      "keywords": [
+        "ios",
+        "xcode",
+        "swiftui",
+        "simulator",
+        "screenshots",
+        "before-after",
+        "pull-request"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "miguelangelxramirez/simreceipt",
+        "sha": "31b78191b7c3397a0e5a98c886fda95dc54dd761"
+      }
     }
   ]
 }
