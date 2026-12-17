@@ -5044,6 +5044,35 @@ def _check_rbac(F, before, after, label):
                 "Binding cluster-admin hands over the whole cluster.",
                 "Bind a scoped Role instead; cluster-admin is break-glass only.",
             )
+        bkind = get(before, "roleRef", "kind")
+        akind = get(after, "roleRef", "kind")
+        # roleRef is immutable: a diff that repoints it either fails at
+        # apply or is a delete-and-recreate handing every subject a
+        # different permission set. The cluster-admin case already
+        # fires critical above, so don't double-report it.
+        if (bkind, brole) != (akind, arole) and not (
+            arole == "cluster-admin" and brole != "cluster-admin"
+        ):
+            F.add(
+                "rolebinding-roleref-change",
+                "high",
+                label,
+                "%s roleRef: %s/%s -> %s/%s"
+                % (
+                    label,
+                    bkind or "unset",
+                    brole or "unset",
+                    akind or "removed",
+                    arole or "removed",
+                ),
+                "roleRef is immutable in the API server, so this diff "
+                "either fails at apply or is part of a "
+                "delete-and-recreate that silently re-points every "
+                "subject at a different permission set.",
+                "Keep the existing roleRef, or recreate the binding "
+                "deliberately and confirm every subject should hold "
+                "the new role's permissions.",
+            )
         bsubj = {_fmt(s) for s in before.get("subjects") or []}
         asubj = {_fmt(s) for s in after.get("subjects") or []}
         if asubj - bsubj:
@@ -5072,6 +5101,35 @@ def _netpol_allow_all(res, direction):
                 if peer == {}:
                     return True
     return False
+
+
+def _check_namespace(F, before, after, label):
+    if before.get("kind") != "Namespace":
+        return
+    ladder = {"privileged": 0, "baseline": 1, "restricted": 2}
+    key = "pod-security.kubernetes.io/enforce"
+    blevel = (get(before, "metadata", "labels", default={}) or {}).get(key)
+    alevel = (get(after, "metadata", "labels", default={}) or {}).get(key)
+    # Only a known enforce level can weaken: moving down the ladder,
+    # or dropping the label where it gated admission. Strengthening,
+    # adding the label where unset, and privileged -> removed (no
+    # gate either way) stay clean.
+    if blevel in ladder and ladder[blevel] > 0:
+        if alevel is None or (alevel in ladder and ladder[alevel] < ladder[blevel]):
+            F.add(
+                "namespace-psa-enforce-weakened",
+                "high",
+                label,
+                "%s label %s: %s -> %s" % (label, key, blevel, alevel or "removed"),
+                "The enforce label is the Pod Security admission gate "
+                "for the whole namespace: weakening or dropping it "
+                "silently lets privileged/host-namespace pods schedule "
+                "where the %s profile used to reject them, with no "
+                "error at apply time." % blevel,
+                "Keep the enforce level, or confirm every workload in "
+                "the namespace is meant to run without the %s profile "
+                "before weakening it." % blevel,
+            )
 
 
 def _check_networkpolicy(F, before, after, label):
@@ -6430,6 +6488,7 @@ def compare_pair(F, before, after):
     _check_admission_webhooks(F, before, after, label)
     _check_apiservice(F, before, after, label)
     _check_rbac(F, before, after, label)
+    _check_namespace(F, before, after, label)
     _check_networkpolicy(F, before, after, label)
     _check_cronjob(F, before, after, label)
     _check_job(F, before, after, label)
