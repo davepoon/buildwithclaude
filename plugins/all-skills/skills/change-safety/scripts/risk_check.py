@@ -1260,6 +1260,47 @@ def _check_containers(F, before, after, label):
                     "genuinely writes to the volume.",
                 )
 
+        # volumeMount recursiveReadOnly: Enabled makes submounts under
+        # a read-only mount read-only too. Weakening it on an existing
+        # mount (matched by name/mountPath) reopens writes below the
+        # mount. Unset means Disabled (the API default), so
+        # IfPossible -> Disabled/removed and Enabled -> anything weaker
+        # fire; strengthening and wholly new mounts stay clean.
+        _recursive_rank = {"Enabled": 2, "IfPossible": 1, "Disabled": 0}
+        b_recursive = {
+            (m.get("name"), m.get("mountPath")): m.get("recursiveReadOnly")
+            for m in b.get("volumeMounts") or []
+            if isinstance(m, dict)
+        }
+        for m in a.get("volumeMounts") or []:
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("name"), m.get("mountPath"))
+            if key not in b_recursive:
+                continue
+            b_val = b_recursive[key]
+            a_val = m.get("recursiveReadOnly")
+            if _recursive_rank.get(b_val, 0) > _recursive_rank.get(a_val, 0):
+                F.add(
+                    "volume-mount-recursive-readonly-weakened",
+                    "medium",
+                    label,
+                    "%s container %r volumeMounts[%s].recursiveReadOnly: "
+                    "%s -> %s"
+                    % (
+                        label,
+                        name,
+                        m.get("name"),
+                        b_val,
+                        a_val or "(unset)",
+                    ),
+                    "Submounts under this read-only mount can become "
+                    "writable again, so data below the mount that was "
+                    "protected can now be modified.",
+                    "Keep recursiveReadOnly: Enabled unless writes "
+                    "below this mount are genuinely required.",
+                )
+
         # Container port protocol: unset means TCP. Switching an
         # existing port TCP <-> UDP (matched by containerPort) leaves
         # probes and Service traffic speaking the wrong protocol, so
@@ -1555,6 +1596,60 @@ def _check_probes(F, b, a, label, name):
                         "it) far longer before Kubernetes reacts.",
                         "Keep detection time (initialDelay + period x "
                         "threshold) within your error budget.",
+                    )
+            # successThreshold (unset means 1) is how many passes a
+            # pod needs before it rejoins rotation. Only readiness is
+            # judged: the API server rejects anything but 1 on
+            # liveness/startup probes, so such a value fails the apply
+            # loudly instead of shipping. A 3x raise fires.
+            # timeoutSeconds (unset means 1, the API minimum) cut to a
+            # third or less fires, so only an explicit value of 3s or
+            # more can trip it, including removing it back to unset.
+            # Spelling either default out (1) stays clean.
+            for field, _op in (
+                ("successThreshold", "raised"),
+                ("timeoutSeconds", "cut"),
+            ):
+                if field == "successThreshold" and probe != "readinessProbe":
+                    continue
+                bv = bp.get(field, 1)
+                av = ap.get(field, 1)
+                if (
+                    not isinstance(bv, int)
+                    or isinstance(bv, bool)
+                    or not isinstance(av, int)
+                    or isinstance(av, bool)
+                    or bv <= 0
+                    or av <= 0
+                ):
+                    continue
+                if field == "successThreshold" and av >= bv * 3:
+                    F.add(
+                        "probe-success-threshold-raised",
+                        "medium",
+                        label,
+                        "%s container %r %s.successThreshold: %d -> %d"
+                        % (label, name, probe, bv, av),
+                        "A pod must now pass %d checks in a row before it "
+                        "rejoins rotation, so recovered and newly started "
+                        "pods stay out of the Service far longer and a "
+                        "rollout or recovery runs short of capacity." % av,
+                        "Keep successThreshold low (usually 1); fix the "
+                        "flapping check itself instead.",
+                    )
+                elif field == "timeoutSeconds" and av * 3 <= bv:
+                    F.add(
+                        "probe-timeout-cut",
+                        "medium",
+                        label,
+                        "%s container %r %s.timeoutSeconds: %ds -> %ds"
+                        % (label, name, probe, bv, av),
+                        "A slow-but-healthy endpoint now times out and "
+                        "counts as a failure: pods get pulled from "
+                        "rotation (readiness) or restarted (liveness/"
+                        "startup) under load, exactly when they are slowest.",
+                        "Keep timeoutSeconds above the endpoint's p99 "
+                        "latency under load.",
                     )
 
 
@@ -2243,6 +2338,43 @@ def _check_pod_spec(F, before, after, label):
                 "one node/AZ, so one failure takes them all.",
                 "Keep anti-affinity for anything that must survive a node loss.",
             )
+
+    # Required affinity terms: dropping
+    # requiredDuringSchedulingIgnoredDuringExecution while keeping
+    # the affinity block (e.g. leaving only preferred terms) turns
+    # a hard placement guarantee into a hint. The whole-block
+    # removal is affinity-removed above, so this only fires when
+    # the key remains. Term-level edits inside a retained required
+    # block are not judged (tightening vs loosening is ambiguous
+    # from the terms alone), and adding required terms stays clean.
+    def _required_terms(block):
+        if not isinstance(block, dict):
+            return None
+        required = block.get("requiredDuringSchedulingIgnoredDuringExecution")
+        if isinstance(required, dict):
+            # nodeAffinity wraps its terms in nodeSelectorTerms.
+            terms = required.get("nodeSelectorTerms")
+            return terms if terms else None
+        return required or None
+
+    for key in ("podAntiAffinity", "nodeAffinity"):
+        if (
+            _required_terms(baff.get(key))
+            and aaff.get(key)
+            and not _required_terms(aaff.get(key))
+        ):
+            F.add(
+                "affinity-required-terms-removed",
+                "medium",
+                label,
+                "%s affinity.%s required terms removed" % (label, key),
+                "The hard placement guarantee becomes a preference: "
+                "the scheduler may now pile replicas onto one "
+                "node/AZ or place pods on nodes the required terms "
+                "excluded, with no error.",
+                "Keep the required terms, or confirm the workload "
+                "tolerates every placement the preferred terms allow.",
+            )
     if bps.get("nodeSelector") != aps.get("nodeSelector") and bps.get("nodeSelector"):
         F.add(
             "node-selector-change",
@@ -2845,6 +2977,154 @@ def _check_pod_spec(F, before, after, label):
                     "Keep the narrowest mode the container user needs "
                     "(0400 for secrets it only reads).",
                 )
+    # emptyDir sizeLimit: removing it (or raising it 4x or more) on
+    # an existing emptyDir volume lets a runaway writer fill the node
+    # disk and evict neighbours. Only judged when both sides stay
+    # emptyDir -- a kind swap is already volume-source-change, and a
+    # medium change ("" <-> Memory) is not judged here. Lowering the
+    # limit, a small raise, and a wholly new volume stay clean.
+    for name in sorted(set(bvol) & set(avol), key=str):
+        if "emptyDir" not in bvol[name] or "emptyDir" not in avol[name]:
+            continue
+        # `emptyDir:` with no fields parses as None, meaning {}.
+        b_ed = bvol[name].get("emptyDir") or {}
+        a_ed = avol[name].get("emptyDir") or {}
+        if not isinstance(b_ed, dict) or not isinstance(a_ed, dict):
+            continue
+        if "sizeLimit" not in b_ed:
+            continue
+        b_limit = _quantity(b_ed.get("sizeLimit"))
+        if "sizeLimit" not in a_ed:
+            F.add(
+                "emptydir-sizelimit-removed",
+                "medium",
+                label,
+                "%s volume %r emptyDir.sizeLimit: %s -> removed"
+                % (label, name, b_ed.get("sizeLimit")),
+                "The scratch volume is now unbounded: a runaway writer "
+                "fills the node disk and evicts neighbouring pods "
+                "instead of hitting its own limit.",
+                "Keep a sizeLimit sized to the scratch the app "
+                "actually needs, or move the data to a PVC.",
+            )
+            continue
+        a_limit = _quantity(a_ed.get("sizeLimit"))
+        if b_limit and a_limit and a_limit >= 4 * b_limit:
+            F.add(
+                "emptydir-sizelimit-removed",
+                "medium",
+                label,
+                "%s volume %r emptyDir.sizeLimit: %s -> %s"
+                % (label, name, b_ed.get("sizeLimit"), a_ed.get("sizeLimit")),
+                "The scratch limit is raised 4x or more: a runaway "
+                "writer can now fill far more of the node disk and "
+                "evict neighbouring pods before its own limit bites.",
+                "Raise the limit only as far as measured scratch "
+                "usage requires, or move the data to a PVC.",
+            )
+
+    # hostPath volumes: an existing volume gaining a hostPath source,
+    # or an existing hostPath retargeted to another node path (or a
+    # changed type, e.g. Directory -> DirectoryOrCreate), silently
+    # gives the container node filesystem access it did not have. A
+    # wholly new hostPath volume stays clean (deliberate new mount,
+    # like a new volumeMount); removing hostPath stays clean here
+    # (the generic volume-source-change still names the swap).
+    for name in sorted(set(bvol) & set(avol), key=str):
+        b_hp = bvol[name].get("hostPath")
+        a_hp = avol[name].get("hostPath")
+        if "hostPath" not in avol[name]:
+            continue
+        a_hp = a_hp or {}
+        if not isinstance(a_hp, dict):
+            continue
+        if "hostPath" not in bvol[name] or not isinstance(b_hp or {}, dict):
+            F.add(
+                "hostpath-volume-added",
+                "high",
+                label,
+                "%s volume %r gains hostPath %s" % (label, name, a_hp.get("path")),
+                "The container now reads and writes the node "
+                "filesystem at that path: node credentials, other "
+                "pods' data, and host config are within reach.",
+                "Use a PVC or emptyDir unless node access is the "
+                "point; if it is, mount readOnly and scope the path.",
+            )
+        elif (b_hp.get("path"), b_hp.get("type")) != (
+            a_hp.get("path"),
+            a_hp.get("type"),
+        ):
+            F.add(
+                "hostpath-volume-added",
+                "high",
+                label,
+                "%s volume %r hostPath: %s (%s) -> %s (%s)"
+                % (
+                    label,
+                    name,
+                    b_hp.get("path"),
+                    b_hp.get("type") or "unset",
+                    a_hp.get("path"),
+                    a_hp.get("type") or "unset",
+                ),
+                "The volume now points at a different place on the "
+                "node filesystem: the container reads and writes "
+                "host data it never touched before.",
+                "Confirm the new node path holds what the app "
+                "expects and that the wider host access is intended.",
+            )
+    # CSI volumes: an existing volume gaining a csi source, or an
+    # existing csi volume whose driver/volumeHandle changes,
+    # silently points the container at a different underlying
+    # volume at the same mount path. A wholly new CSI volume stays
+    # clean (deliberate new mount), and removing the csi source
+    # stays clean here (the generic volume-source-change still
+    # names the swap). readOnly flips and volumeAttributes changes
+    # are not judged by this rule for the same reason.
+    for name in sorted(set(bvol) & set(avol), key=str):
+        if "csi" not in avol[name]:
+            continue
+        a_csi = avol[name].get("csi") or {}
+        if not isinstance(a_csi, dict):
+            continue
+        if "csi" not in bvol[name] or not isinstance(bvol[name].get("csi") or {}, dict):
+            F.add(
+                "csi-volume-retargeted",
+                "high",
+                label,
+                "%s volume %r gains csi driver %s handle %s"
+                % (label, name, a_csi.get("driver"), a_csi.get("volumeHandle")),
+                "The mount now reads and writes a CSI volume it "
+                "never touched: different data, possibly another "
+                "tenant's, with no error at the same path.",
+                "Confirm the CSI volume holds the expected data "
+                "and that the driver can provision/attach it here.",
+            )
+            continue
+        b_csi = bvol[name].get("csi") or {}
+        if (b_csi.get("driver"), b_csi.get("volumeHandle")) != (
+            a_csi.get("driver"),
+            a_csi.get("volumeHandle"),
+        ):
+            F.add(
+                "csi-volume-retargeted",
+                "high",
+                label,
+                "%s volume %r csi: %s/%s -> %s/%s"
+                % (
+                    label,
+                    name,
+                    b_csi.get("driver"),
+                    b_csi.get("volumeHandle"),
+                    a_csi.get("driver"),
+                    a_csi.get("volumeHandle"),
+                ),
+                "The volume now points at a different underlying "
+                "CSI volume: the app may start empty or read "
+                "another tenant's data at the same mount path.",
+                "Verify the new driver/handle holds the expected "
+                "data before rollout, and snapshot the old volume.",
+            )
     bmounts = {
         (c.get("name"), m.get("mountPath"))
         for c in containers(before)
