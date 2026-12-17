@@ -4840,6 +4840,41 @@ def _check_storage_class(F, before, after, label):
             "and migrate workloads instead of editing parameters "
             "in place.",
         )
+    # Unset defaults to Immediate. volumeBindingMode is immutable:
+    # editing it fails apply or forces recreating the class, and the
+    # two modes fail differently -- Immediate can bind a volume in a
+    # zone no pod can schedule into, WaitForFirstConsumer leaves
+    # PVCs Pending until a pod consumes them.
+    b_mode = before.get("volumeBindingMode") or "Immediate"
+    a_mode = after.get("volumeBindingMode") or "Immediate"
+    if b_mode != a_mode:
+        F.add(
+            "storageclass-volume-binding-mode-change",
+            "medium",
+            label,
+            "%s volumeBindingMode: %s -> %s"
+            % (
+                label,
+                before.get("volumeBindingMode") or "unset (defaults to Immediate)",
+                after.get("volumeBindingMode") or "unset (defaults to Immediate)",
+            ),
+            "volumeBindingMode is immutable in Kubernetes: editing "
+            "it fails apply or forces recreating the class, and "
+            "future PVCs bind under different rules than existing "
+            "volumes -- %s."
+            % (
+                "Immediate binding can provision a volume in a zone "
+                "the consuming pod cannot schedule into, leaving it "
+                "Pending with the volume stranded"
+                if a_mode == "Immediate"
+                else "WaitForFirstConsumer leaves PVCs Pending until "
+                "a pod first consumes them, breaking anything that "
+                "expects pre-provisioned claims"
+            ),
+            "Create a new StorageClass with the target "
+            "volumeBindingMode and migrate workloads instead of "
+            "editing it in place.",
+        )
     b_prov = before.get("provisioner")
     a_prov = after.get("provisioner")
     if b_prov and a_prov != b_prov:
@@ -5309,6 +5344,40 @@ def _check_namespace(F, before, after, label):
                 "the namespace is meant to run without the %s profile "
                 "before weakening it." % blevel,
             )
+
+    # Warn/audit are the early-warning surface teams watch before
+    # tightening enforce: weakening or dropping them stops violations
+    # surfacing in kubectl warnings and audit logs, so the next
+    # enforce tightening lands blind. Same ladder as enforce;
+    # privileged warns on nothing, so dropping it stays clean.
+    blabels_all = get(before, "metadata", "labels", default={}) or {}
+    alabels_all = get(after, "metadata", "labels", default={}) or {}
+    for mode in ("warn", "audit"):
+        mkey = "pod-security.kubernetes.io/%s" % mode
+        bmode = blabels_all.get(mkey)
+        amode = alabels_all.get(mkey)
+        if bmode in ladder and ladder[bmode] > 0:
+            if amode is None or (amode in ladder and ladder[amode] < ladder[bmode]):
+                F.add(
+                    "namespace-psa-warn-audit-weakened",
+                    "medium",
+                    label,
+                    "%s label %s: %s -> %s" % (label, mkey, bmode, amode or "removed"),
+                    "The %s label is the early-warning surface for Pod "
+                    "Security in this namespace: weakening or dropping "
+                    "it means %s-profile violations stop surfacing in "
+                    "%s, so the next enforce tightening lands blind "
+                    "while this change applies cleanly."
+                    % (
+                        mode,
+                        bmode,
+                        "kubectl warnings" if mode == "warn" else "the audit log",
+                    ),
+                    "Keep the %s level until enforce matches it, or "
+                    "confirm nobody is watching %s output before "
+                    "weakening it."
+                    % (mode, "kubectl warning" if mode == "warn" else "audit"),
+                )
 
     # The enforce-version label pins which Pod Security profile
     # revision admission applies; pinning an older version quietly
@@ -6454,6 +6523,26 @@ def _check_limit_range(F, before, after, label):
             "Keep the %s entry; tune its values instead of deleting "
             "the guardrail." % etype,
         )
+    # Mirror image: a wholly new entry type starts governing objects
+    # that were previously unbounded, so admission can reject them at
+    # their next create or rollout while this applies cleanly. A
+    # wholly new LimitRange (no before entries) stays clean.
+    if bent:
+        for etype in sorted(set(aent) - set(bent)):
+            F.add(
+                "limitrange-entry-added",
+                "medium",
+                label,
+                "%s spec.limits entry type=%s added" % (label, etype),
+                "New %s objects in the namespace are now governed by "
+                "this entry where none applied before: admission "
+                "rejects objects above its ceiling at their next "
+                "create or rollout, while the LimitRange itself "
+                "applies cleanly." % etype,
+                "Check current %s usage in the namespace against the "
+                "new entry first, or start with a higher bound and "
+                "tighten in steps." % etype,
+            )
     for etype in sorted(set(bent) & set(aent)):
         bentry, aentry = bent[etype], aent[etype]
         bmax = bentry.get("max") or {}
