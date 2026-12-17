@@ -9269,6 +9269,33 @@
       "skills": [
         "./skills/au-privacy-adm-compliance"
       ]
+    },
+    {
+      "name": "b2bsearch",
+      "description": "B2B lead generation from chat: count a segment for free, then pull people with work emails, decision makers by company domain, company lists with funding and job postings as hiring signals. Runs on Apify Actors, including B2B Leads Finder, paid per row on your own Apify account. Setup needs an Apify account: sign in through Apify's hosted MCP server, Actors listed at https://apify.com/b2bsearch.",
+      "version": "1.4.0",
+      "author": {
+        "name": "b2bsearch",
+        "url": "https://apify.com/b2bsearch"
+      },
+      "homepage": "https://apify.com/b2bsearch",
+      "repository": "https://github.com/keyvwin/b2bsearch-plugin",
+      "license": "MIT",
+      "keywords": [
+        "b2b",
+        "leads",
+        "prospecting",
+        "email-finder",
+        "apify",
+        "mcp",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "keyvwin/b2bsearch-plugin",
+        "sha": "fd72b9477972014e2af387e93eb6a51c5d9722cf"
+      }
     }
   ]
 }
