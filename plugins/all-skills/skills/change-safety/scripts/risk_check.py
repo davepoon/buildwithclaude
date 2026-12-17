@@ -5249,6 +5249,64 @@ def _check_namespace(F, before, after, label):
                 "before weakening it." % blevel,
             )
 
+    # The enforce-version label pins which Pod Security profile
+    # revision admission applies; pinning an older version quietly
+    # drops checks added since, even at the same enforce level.
+    # Unset means latest, so removing the label is an upgrade and
+    # newly pinning an older version where unset is a downgrade.
+    # Changes where enforce gates nothing on either side
+    # (privileged or unset) stay clean: adding the gate itself is
+    # a strengthening even with an older version pin.
+    vkey = "pod-security.kubernetes.io/enforce-version"
+    blabels = get(before, "metadata", "labels", default={}) or {}
+    alabels = get(after, "metadata", "labels", default={}) or {}
+
+    def _psa_version(value):
+        if value == "latest":
+            return (10**9, 10**9)
+        if isinstance(value, str) and value.startswith("v"):
+            parts = value[1:].split(".")
+            if len(parts) == 2 and all(part.isdigit() for part in parts):
+                return (int(parts[0]), int(parts[1]))
+        return None
+
+    bver = _psa_version(blabels.get(vkey, "latest"))
+    aver = _psa_version(alabels.get(vkey, "latest"))
+    if (
+        blevel in ladder
+        and ladder[blevel] > 0
+        and alevel in ladder
+        and ladder[alevel] > 0
+        and bver is not None
+        and aver is not None
+        and aver < bver
+    ):
+        F.add(
+            "namespace-psa-enforce-version-downgraded",
+            "medium",
+            label,
+            "%s label %s: %s -> %s (enforce=%s)"
+            % (
+                label,
+                vkey,
+                blabels.get(vkey, "latest (unset)"),
+                alabels.get(vkey, "latest (unset)"),
+                alevel,
+            ),
+            "Admission now applies the %s Pod Security profile as "
+            "of %s instead of %s: checks added to the profile since "
+            "then silently stop rejecting pods in this namespace, "
+            "with no error at apply time."
+            % (
+                alevel,
+                alabels.get(vkey, "latest"),
+                blabels.get(vkey, "latest"),
+            ),
+            "Keep the newer enforce-version, or confirm the pods "
+            "the newer profile rejects are meant to run here "
+            "before pinning the older one.",
+        )
+
 
 def _check_networkpolicy(F, before, after, label):
     if before.get("kind") != "NetworkPolicy":
@@ -6452,6 +6510,32 @@ def _check_limit_range(F, before, after, label):
                     "the new floor and raise them first, or raise the "
                     "floor in steps." % key,
                 )
+            for key in sorted(set(bmin) & set(amin)):
+                bv, av = _quantity(bmin[key]), _quantity(amin[key])
+                if bv and bv > 0 and av is not None and 0 <= av <= bv / 4:
+                    F.add(
+                        "limitrange-min-cut",
+                        "medium",
+                        label,
+                        "%s spec.limits[type=%s].min.%s: %s -> %s (%s)"
+                        % (
+                            label,
+                            etype,
+                            key,
+                            bmin[key],
+                            amin[key],
+                            "cut to zero" if av == 0 else "%.1fx lower" % (bv / av),
+                        ),
+                        "The per-%s %s floor drops at least 4x in one "
+                        "change: containers can now request far less "
+                        "than the namespace was sized for, so "
+                        "scheduling packs pods onto nodes and tiny "
+                        "requests evade the quota math the old floor "
+                        "enforced, with no error at apply time." % (etype.lower(), key),
+                        "Keep the min floor, or lower it in steps "
+                        "after confirming scheduling density and "
+                        "quota math still hold at the new floor.",
+                    )
         # maxLimitRequestRatio caps how far a limit may exceed its
         # request; loosening it lets workloads reserve little and
         # burst far past the envelope the namespace was sized for.
