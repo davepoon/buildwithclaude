@@ -6240,6 +6240,19 @@ def _check_resource_quota(F, before, after, label):
                 "Check current usage first (kubectl describe "
                 "resourcequota) and cut in steps that stay above it.",
             )
+    for key in sorted(set(ahard) - set(bhard)):
+        F.add(
+            "resourcequota-hard-added",
+            "medium",
+            label,
+            "%s spec.hard.%s: unset -> %s (new bound)" % (label, key, ahard[key]),
+            "The namespace now enforces a hard bound on %s where none "
+            "existed: if current usage is already above it, rollouts, "
+            "restarts and scale-ups are refused and new pods stay "
+            "Pending, with no error when this is applied." % key,
+            "Check current %s usage first (kubectl describe "
+            "resourcequota) and start above it before tightening." % key,
+        )
 
 
 def _check_limit_range(F, before, after, label):
@@ -6322,6 +6335,21 @@ def _check_limit_range(F, before, after, label):
                         "namespace against the new ceiling first, or cut "
                         "it in steps." % key,
                     )
+            for key in sorted(set(amax) - set(bmax)):
+                F.add(
+                    "limitrange-max-added",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].max.%s: unset -> %s (new ceiling)"
+                    % (label, etype, key, amax[key]),
+                    "Admission now enforces a per-%s %s ceiling where "
+                    "none existed: workloads requesting above it are "
+                    "rejected at their next rollout or restart, while "
+                    "the LimitRange itself applies cleanly." % (etype.lower(), key),
+                    "Check current %s requests and limits in the "
+                    "namespace against the new ceiling first, or start "
+                    "with a higher bound and tighten in steps." % key,
+                )
         # A raised (or new) floor is enforced at admission: every
         # container requesting less than it is rejected at its next
         # rollout or restart, while the LimitRange itself applies cleanly.
