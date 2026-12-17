@@ -1300,6 +1300,32 @@ def _check_containers(F, before, after, label):
                     "the old one and move traffic over, or keep the "
                     "old protocol.",
                 )
+        # terminationMessagePath/Policy decide what crash evidence
+        # lands in the pod termination message, often the only trace
+        # oncall gets. Unset policy means File and unset path means
+        # /dev/termination-log, so spelling either default out stays
+        # clean; any other change to either field fires (medium for
+        # both: evidence changes, the workload itself does not).
+        b_tpolicy = b.get("terminationMessagePolicy") or "File"
+        a_tpolicy = a.get("terminationMessagePolicy") or "File"
+        b_tpath = b.get("terminationMessagePath") or "/dev/termination-log"
+        a_tpath = a.get("terminationMessagePath") or "/dev/termination-log"
+        for field, b_val, a_val in (
+            ("terminationMessagePolicy", b_tpolicy, a_tpolicy),
+            ("terminationMessagePath", b_tpath, a_tpath),
+        ):
+            if a_val != b_val:
+                F.add(
+                    "termination-message-change",
+                    "medium",
+                    label,
+                    "%s container %r %s: %s -> %s" % (label, name, field, b_val, a_val),
+                    "What lands in the pod termination message changes, "
+                    "so the crash evidence oncall reads first may move "
+                    "or stop matching what runbooks expect.",
+                    "Confirm the new termination message still carries "
+                    "the failure reason your alerts and runbooks read.",
+                )
         if get(b, "lifecycle", "preStop") and not get(a, "lifecycle", "preStop"):
             F.add(
                 "prestop-hook-removed",
@@ -1492,6 +1518,44 @@ def _check_probes(F, b, a, label, name):
                     "Failure detection gets much slower; bad pods stay in rotation longer.",
                     "Keep detection time (period x threshold) within your error budget.",
                 )
+            # Stretching the check interval (or delaying the first
+            # check) slows detection just as surely as raising the
+            # threshold. periodSeconds unset means 10; a 3x raise
+            # fires. initialDelaySeconds unset means 0; where set, a
+            # raise of 3x and at least 30s fires, and adding a delay
+            # of 60s or more where unset fires too. Spelling the
+            # period default out (10) and small raises stay clean.
+            bp = b[probe] if isinstance(b[probe], dict) else {}
+            ap = a[probe] if isinstance(a[probe], dict) else {}
+            for field, default in (("periodSeconds", 10), ("initialDelaySeconds", 0)):
+                bv = bp.get(field, default)
+                av = ap.get(field, default)
+                if (
+                    not isinstance(bv, int)
+                    or isinstance(bv, bool)
+                    or not isinstance(av, int)
+                    or isinstance(av, bool)
+                ):
+                    continue
+                if field == "periodSeconds":
+                    stretched = bv > 0 and av >= bv * 3
+                elif bv > 0:
+                    stretched = av >= bv * 3 and av - bv >= 30
+                else:
+                    stretched = av >= 60
+                if stretched:
+                    F.add(
+                        "probe-period-stretched",
+                        "medium",
+                        label,
+                        "%s container %r %s.%s: %ds -> %ds"
+                        % (label, name, probe, field, bv, av),
+                        "Failure detection gets much slower; bad pods "
+                        "stay in rotation (or unready pods stay out of "
+                        "it) far longer before Kubernetes reacts.",
+                        "Keep detection time (initialDelay + period x "
+                        "threshold) within your error budget.",
+                    )
 
 
 def _check_env(F, b, a, label, name):
@@ -2665,6 +2729,122 @@ def _check_pod_spec(F, before, after, label):
                 "or read another tenant's data.",
                 "Verify the new source holds the expected data before rollout.",
             )
+
+    # Projected volume sources: the generic volume-source-change
+    # above says the volume changed; this names the source identity
+    # that vanished. Swapping a secret/configMap name or dropping a
+    # source silently changes the files read at the same mount path.
+    # An added source or a wholly new projected volume stays clean
+    # (deliberate new files, like a new mount); items-only path
+    # remaps inside an unchanged source are out of scope here.
+    def _projected_identities(vol):
+        projected = vol.get("projected")
+        if not isinstance(projected, dict):
+            return None
+        identities = []
+        for source in projected.get("sources") or []:
+            if not isinstance(source, dict):
+                continue
+            if isinstance(source.get("secret"), dict):
+                identities.append("secret/%s" % source["secret"].get("name"))
+            elif isinstance(source.get("configMap"), dict):
+                identities.append("configMap/%s" % source["configMap"].get("name"))
+            elif isinstance(source.get("serviceAccountToken"), dict):
+                token = source["serviceAccountToken"]
+                identities.append(
+                    "serviceAccountToken/%s/%s"
+                    % (token.get("path"), token.get("audience") or "(default)")
+                )
+            elif isinstance(source.get("downwardAPI"), dict):
+                paths = sorted(
+                    str(
+                        (item.get("fieldRef") or {}).get("fieldPath")
+                        or (item.get("resourceFieldRef") or {}).get("resource")
+                        or item.get("path")
+                    )
+                    for item in source["downwardAPI"].get("items") or []
+                    if isinstance(item, dict)
+                )
+                identities.append("downwardAPI/%s" % "+".join(paths))
+            elif isinstance(source.get("clusterTrustBundle"), dict):
+                identities.append(
+                    "clusterTrustBundle/%s" % source["clusterTrustBundle"].get("name")
+                )
+            else:
+                identities.append("+".join(sorted(source)) or "(empty)")
+        return identities
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        b_ids = _projected_identities(bvol[name])
+        if b_ids is None:
+            continue
+        a_ids = _projected_identities(avol[name]) or []
+        remaining = list(a_ids)
+        for identity in b_ids:
+            if identity in remaining:
+                remaining.remove(identity)
+                continue
+            F.add(
+                "projected-volume-source-change",
+                "medium",
+                label,
+                "%s volume %r projected source %s removed or replaced"
+                % (label, name, identity),
+                "Files projected from that source disappear or now come "
+                "from somewhere else at the same mount path, so the "
+                "container reads different config or credentials with "
+                "no error.",
+                "Confirm the replacement source holds the same files "
+                "and values, or keep the old projected source.",
+            )
+
+    # Volume defaultMode: widening it on an existing secret /
+    # configMap / projected / downwardAPI volume makes mounted
+    # files readable or writable by more of the pod. Unset means
+    # 0644, so adding a wider mode fires and removing a narrower
+    # one fires (it reverts to 0644); narrowing and spelling 0644
+    # out stay clean. The source kind must match on both sides --
+    # a kind swap is already volume-source-change. Values above
+    # 0777 whose decimal digits are all octal digits (644, 777)
+    # are read as the octal mode the author meant, since the YAML
+    # parser hands 0644 over as the integer 644.
+    def _default_mode(source):
+        if not isinstance(source, dict) or "defaultMode" not in source:
+            return 0o644
+        value = source["defaultMode"]
+        if isinstance(value, str):
+            text = value.strip().lower()
+            try:
+                return int(text, 8) if text.startswith("0o") else int(text, 8)
+            except ValueError:
+                return None
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            return None
+        if value > 0o777 and all(ch in "01234567" for ch in str(value)):
+            return int(str(value), 8)
+        return value
+
+    for name in sorted(set(bvol) & set(avol), key=str):
+        for kind in ("secret", "configMap", "projected", "downwardAPI"):
+            if kind not in bvol[name] or kind not in avol[name]:
+                continue
+            bmode = _default_mode(bvol[name][kind])
+            amode = _default_mode(avol[name][kind])
+            if bmode is None or amode is None:
+                continue
+            if amode & ~bmode:
+                F.add(
+                    "volume-default-mode-widened",
+                    "medium",
+                    label,
+                    "%s volume %r %s.defaultMode: %04o -> %04o"
+                    % (label, name, kind, bmode, amode),
+                    "Mounted files gain permission bits; credentials "
+                    "or config become readable or writable by every "
+                    "process in the pod.",
+                    "Keep the narrowest mode the container user needs "
+                    "(0400 for secrets it only reads).",
+                )
     bmounts = {
         (c.get("name"), m.get("mountPath"))
         for c in containers(before)
