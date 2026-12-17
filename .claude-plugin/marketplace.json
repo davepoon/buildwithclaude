@@ -9296,6 +9296,32 @@
         "repo": "keyvwin/b2bsearch-plugin",
         "sha": "fd72b9477972014e2af387e93eb6a51c5d9722cf"
       }
+    },
+    {
+      "name": "bloop",
+      "description": "Plays a short sound when Claude Code finishes, needs your permission, or hits an error. Six original sound packs (chime, pixel, zen, space, critters, robot), all generated in code and CC0. Volume, mute, quiet hours and custom packs. No network calls, no data collected.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Susan Acharya",
+        "url": "https://github.com/SusanAcharya"
+      },
+      "homepage": "https://github.com/SusanAcharya/bloop",
+      "repository": "https://github.com/SusanAcharya/bloop",
+      "license": "MIT",
+      "keywords": [
+        "sound",
+        "audio",
+        "notifications",
+        "alerts",
+        "hooks",
+        "fun"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "SusanAcharya/bloop",
+        "sha": "317ccb0b646e1c4c397aef05c1834d547e4b5db7"
+      }
     }
   ]
 }
