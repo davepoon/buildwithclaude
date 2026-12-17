@@ -1492,7 +1492,52 @@ def _check_resources(F, b, a, label, name):
     for section, sev in (("limits", "high"), ("requests", "medium")):
         bsec = get(b, "resources", section, default={}) or {}
         asec = get(a, "resources", section, default={}) or {}
-        for key in sorted(set(bsec) - set(asec)):
+        # ephemeral-storage gets its own rule below: the generic
+        # cpu/memory wording (OOM/throttling) is wrong for disk, and
+        # only a removal or a 4x-or-more cut changes eviction
+        # ordering enough to flag.
+        if "ephemeral-storage" in bsec:
+            bv = _quantity(bsec["ephemeral-storage"])
+            if "ephemeral-storage" not in asec:
+                F.add(
+                    "ephemeral-storage-cut",
+                    "medium",
+                    label,
+                    "%s container %r resources.%s.ephemeral-storage: "
+                    "%s -> (removed)"
+                    % (label, name, section, bsec["ephemeral-storage"]),
+                    "Removing the ephemeral-storage %s changes eviction "
+                    "ordering under node disk pressure and, for limits, "
+                    "lets one pod fill the node disk."
+                    % ("limit" if section == "limits" else "request"),
+                    "Keep ephemeral-storage set; size it from observed "
+                    "scratch/log usage instead of deleting it.",
+                )
+            else:
+                av = _quantity(asec["ephemeral-storage"])
+                if bv and av is not None and av <= bv * 0.25:
+                    F.add(
+                        "ephemeral-storage-cut",
+                        "medium",
+                        label,
+                        "%s container %r resources.%s.ephemeral-storage: "
+                        "%s -> %s"
+                        % (
+                            label,
+                            name,
+                            section,
+                            bsec["ephemeral-storage"],
+                            asec["ephemeral-storage"],
+                        ),
+                        "ephemeral-storage %s cut by 4x or more: the pod "
+                        "moves to the front of the eviction queue under "
+                        "disk pressure, or is evicted for exceeding the "
+                        "new limit on ordinary scratch writes."
+                        % ("limit" if section == "limits" else "request"),
+                        "Check p95/p99 ephemeral usage (logs, scratch, "
+                        "image layers) before cutting this far.",
+                    )
+        for key in sorted(set(bsec) - set(asec) - {"ephemeral-storage"}):
             F.add(
                 "resource-%s-removed" % section,
                 sev,
@@ -1505,7 +1550,7 @@ def _check_resources(F, b, a, label, name):
                 else "Removing requests breaks scheduling and HPA maths.",
                 "Keep %s set; tune the value instead of deleting it." % section,
             )
-        for key in sorted(set(bsec) & set(asec)):
+        for key in sorted((set(bsec) & set(asec)) - {"ephemeral-storage"}):
             bv, av = _quantity(bsec[key]), _quantity(asec[key])
             if bv and av and av < bv * 0.5:
                 F.add(
@@ -2027,6 +2072,48 @@ def _check_pod_spec(F, before, after, label):
             "Keep runAsNonRoot: true at the pod or container "
             "level, and fix the image to run as a non-root UID "
             "instead of dropping the guard.",
+        )
+
+    # runAsGroup: the container value overrides the pod value, so
+    # judge the effective group per container (init included).
+    # Becoming 0 (root group) from a non-zero or unset effective
+    # value fires; staying 0, moving between non-zero groups, and
+    # a pod-level 0 under an unchanged non-zero container override
+    # stay clean. A wholly new workload has no before state.
+    def _effective_group(container_sc, pod_sc):
+        for sc in (container_sc, pod_sc):
+            value = (sc or {}).get("runAsGroup")
+            if isinstance(value, int) and not isinstance(value, bool):
+                return value
+        return None
+
+    root_group = []
+    for c in after_containers:
+        b_container = b_containers.get(c.get("name"))
+        if b_container is None and not b_containers:
+            continue
+        b_eff = _effective_group(
+            b_container.get("securityContext") if b_container else None,
+            bps.get("securityContext"),
+        )
+        a_eff = _effective_group(c.get("securityContext"), aps.get("securityContext"))
+        if a_eff == 0 and b_eff != 0:
+            root_group.append(
+                "%r: %s -> 0" % (c.get("name"), b_eff if b_eff is not None else "unset")
+            )
+    if root_group:
+        F.add(
+            "run-as-root-group",
+            "medium",
+            label,
+            "%s securityContext.runAsGroup becomes root group (0) "
+            "for container(s) %s" % (label, ", ".join(root_group)),
+            "The process joins the root group: group-root files and "
+            "sockets the non-root UID alone could not reach become "
+            "readable/writable, widening a compromise without the "
+            "runAsUser change reviewers usually look for.",
+            "Run with a non-root group; grant access to the specific "
+            "files/sockets needed instead of group 0.",
         )
 
     # windowsOptions.hostProcess: the container value overrides the
