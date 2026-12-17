@@ -5063,6 +5063,25 @@ def _check_rbac(F, before, after, label):
                 "New permissions widen the blast radius of a compromise.",
                 "Review each new rule for least privilege.",
             )
+        # aggregationRule pulls rules in from every matching
+        # ClusterRole; dropping it silently revokes all of those
+        # aggregated permissions from bound subjects.
+        if (
+            kind == "ClusterRole"
+            and before.get("aggregationRule")
+            and not after.get("aggregationRule")
+        ):
+            F.add(
+                "clusterrole-aggregation-removed",
+                "medium",
+                label,
+                "%s aggregationRule removed" % label,
+                "The permissions aggregated from every matching "
+                "ClusterRole silently disappear, so bound subjects "
+                "lose access at runtime with no error at apply time.",
+                "Keep the aggregationRule, or confirm every bound "
+                "subject no longer needs the aggregated permissions.",
+            )
     if kind in ("RoleBinding", "ClusterRoleBinding"):
         brole = get(before, "roleRef", "name")
         arole = get(after, "roleRef", "name")
@@ -5963,6 +5982,29 @@ def _check_service_account(F, before, after, label):
                 "private image, with no error at apply time.",
                 "Keep the pull secret on the account, or confirm every "
                 "pod using it carries its own imagePullSecrets entry.",
+            )
+        b_secrets = {
+            e.get("name")
+            for e in before.get("secrets") or []
+            if isinstance(e, dict) and e.get("name")
+        }
+        a_secrets = {
+            e.get("name")
+            for e in after.get("secrets") or []
+            if isinstance(e, dict) and e.get("name")
+        }
+        if b_secrets - a_secrets:
+            F.add(
+                "serviceaccount-secret-removed",
+                "medium",
+                label,
+                "%s secrets entries removed: %s"
+                % (label, sorted(b_secrets - a_secrets)),
+                "Pods using this account lose the mounted "
+                "token/credential secret at the next rollout or "
+                "reschedule, with no error at apply time.",
+                "Keep the secret on the account, or confirm no pod "
+                "using it still mounts or reads it.",
             )
         return
     # Pod spec wins over the ServiceAccount setting. Removing an
