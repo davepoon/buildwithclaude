@@ -4558,8 +4558,40 @@ def _check_hpa(F, before, after, label):
             "replicas is the conscious choice and someone owns "
             "re-enabling it.",
         )
-    b_policies = get(before, "spec", "behavior", "scaleUp", "policies")
-    a_policies = get(after, "spec", "behavior", "scaleUp", "policies")
+    for direction, rule, message, remediation in (
+        (
+            "scaleUp",
+            "hpa-scale-up-policy-cut",
+            "Scale-up is capped at a quarter or less of its "
+            "previous rate, so a traffic spike outruns the "
+            "autoscaler and queues or sheds load while "
+            "replicas trickle in.",
+            "Keep the scale-up policy value within 4x of its "
+            "previous rate, or confirm peak ramp fits the "
+            "new cap.",
+        ),
+        (
+            "scaleDown",
+            "hpa-scale-down-policy-cut",
+            "Scale-down is capped at a quarter or less of its "
+            "previous rate, so excess replicas (and cost) stay "
+            "long after traffic drops and can block node "
+            "drains and consolidation.",
+            "Keep the scale-down policy value within 4x of its "
+            "previous rate, or confirm the slower drain and "
+            "its cost are acceptable.",
+        ),
+    ):
+        _check_hpa_policy_cut(
+            F, before, after, label, direction, rule, message, remediation
+        )
+
+
+def _check_hpa_policy_cut(
+    F, before, after, label, direction, rule, message, remediation
+):
+    b_policies = get(before, "spec", "behavior", direction, "policies")
+    a_policies = get(after, "spec", "behavior", direction, "policies")
     if isinstance(b_policies, list) and isinstance(a_policies, list):
         for a_pol in a_policies:
             if not isinstance(a_pol, dict):
@@ -4581,25 +4613,21 @@ def _check_hpa(F, before, after, label):
                     continue
                 if a_value * 4 <= b_value:
                     F.add(
-                        "hpa-scale-up-policy-cut",
+                        rule,
                         "medium",
                         label,
-                        "%s spec.behavior.scaleUp.policies[%s/%ss].value: "
+                        "%s spec.behavior.%s.policies[%s/%ss].value: "
                         "%d -> %d"
                         % (
                             label,
+                            direction,
                             a_pol.get("type"),
                             a_pol.get("periodSeconds"),
                             b_value,
                             a_value,
                         ),
-                        "Scale-up is capped at a quarter or less of its "
-                        "previous rate, so a traffic spike outruns the "
-                        "autoscaler and queues or sheds load while "
-                        "replicas trickle in.",
-                        "Keep the scale-up policy value within 4x of its "
-                        "previous rate, or confirm peak ramp fits the "
-                        "new cap.",
+                        message,
+                        remediation,
                     )
                 break
 
@@ -4874,6 +4902,34 @@ def _check_storage_class(F, before, after, label):
             "Create a new StorageClass with the target "
             "volumeBindingMode and migrate workloads instead of "
             "editing it in place.",
+        )
+    # mountOptions is immutable like parameters: editing it fails
+    # apply or forces recreating the class, and future PVCs mount
+    # with different options (e.g. losing noatime) than existing
+    # volumes. Compared as a set: order carries no meaning.
+    b_opts = before.get("mountOptions") or []
+    a_opts = after.get("mountOptions") or []
+    if (
+        isinstance(b_opts, list)
+        and isinstance(a_opts, list)
+        and set(map(str, b_opts)) != set(map(str, a_opts))
+    ):
+        F.add(
+            "storageclass-mount-options-change",
+            "medium",
+            label,
+            "%s mountOptions: [%s] -> [%s]"
+            % (
+                label,
+                ", ".join(sorted(map(str, b_opts))) or "none",
+                ", ".join(sorted(map(str, a_opts))) or "none",
+            ),
+            "StorageClass mountOptions are immutable in Kubernetes: "
+            "editing them fails apply or forces recreating the class, "
+            "and future PVCs mount with different options than "
+            "existing volumes.",
+            "Create a new StorageClass with the target mountOptions "
+            "and migrate workloads instead of editing them in place.",
         )
     b_prov = before.get("provisioner")
     a_prov = after.get("provisioner")
