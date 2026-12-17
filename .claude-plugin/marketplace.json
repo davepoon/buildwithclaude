@@ -8648,8 +8648,8 @@
     },
     {
       "name": "aops",
-      "description": "Use /aops:distribute to route coding tasks across configured CLI accounts or request independent review. If one login hits its quota, the next eligible worker can pick up a saved note and changed paths on a keyed write task. Optional hooks carry progress between Codex and Claude Code profiles. Requires Python 3.10+ and signed-in CLIs for routing. Eligible providers can receive task briefs, code, diffs and checkpoint details.",
-      "version": "0.3.2",
+      "description": "Use /aops:distribute to route coding tasks across CLI accounts. After a failed write with a task key, the next worker can inspect changed paths and any saved note. Software builds request independent review. Run aops demo with simulated accounts. Requires Python 3.10+ and signed-in CLIs for live routing. Checkpoint hooks need a key. 100x hooks require setup. Providers may receive prompts, code, diffs and checkpoint details.",
+      "version": "0.15.0",
       "author": {
         "name": "Kapil Chauhan",
         "url": "https://github.com/kapilnchauhan77"
@@ -8668,7 +8668,7 @@
       "source": {
         "source": "github",
         "repo": "kapilnchauhan77/aops",
-        "sha": "16ea6b2473107f3023cc999a511ccaf1d0451380"
+        "sha": "42686dcb65171551ce1b7ca4eaf3268cec498ca3"
       }
     },
     {
