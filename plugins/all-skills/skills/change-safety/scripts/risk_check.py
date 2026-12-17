@@ -6442,6 +6442,22 @@ def _check_limit_range(F, before, after, label):
                         "namespace against the new bound first, or cut "
                         "it in steps." % key,
                     )
+            for key in sorted(set(aratio) - set(bratio)):
+                F.add(
+                    "limitrange-ratio-added",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].maxLimitRequestRatio.%s: "
+                    "unset -> %s (new ratio)" % (label, etype, key, aratio[key]),
+                    "Admission now enforces a %s limit/request ratio cap "
+                    "where none existed: any %s whose %s limit exceeds "
+                    "%s times its request is rejected at its next rollout "
+                    "or restart, while the LimitRange itself applies cleanly."
+                    % (key, etype.lower(), key, aratio[key]),
+                    "Check current %s limit/request ratios in the "
+                    "namespace against %s first, or start with a looser "
+                    "cap and tighten in steps." % (key, aratio[key]),
+                )
         for field in ("default", "defaultRequest"):
             bfield = bentry.get(field) or {}
             afield = aentry.get(field) or {}
@@ -6491,6 +6507,22 @@ def _check_limit_range(F, before, after, label):
                         "and set explicit resources on them first, or "
                         "cut the default in steps." % key,
                     )
+            for key in sorted(set(afield) - set(bfield)):
+                F.add(
+                    "limitrange-default-added",
+                    "medium",
+                    label,
+                    "%s spec.limits[type=%s].%s.%s: unset -> %s (new default)"
+                    % (label, etype, field, key, afield[key]),
+                    "Every %s that omits %s now gets a stamped %s where "
+                    "none existed: scheduling, quota, and eviction math "
+                    "inflate namespace-wide and pods can be pushed over "
+                    "quota at their next rollout, while the LimitRange "
+                    "itself applies cleanly." % (etype.lower(), key, field),
+                    "Check current %s requests, limits, and namespace quota "
+                    "headroom first, or set explicit resources on existing "
+                    "workloads." % key,
+                )
             for key in sorted(set(bfield) - set(afield)):
                 F.add(
                     "limitrange-default-removed",
