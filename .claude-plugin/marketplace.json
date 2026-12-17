@@ -7176,7 +7176,7 @@
     {
       "name": "sonnaru-human-help",
       "description": "Connects Sonnaru's public remote MCP server (https://sonnaru.com/mcp/public, Streamable HTTP, no sign-in or API key, read-only) for AI work that needs a person in Korea: native Korean review of AI-written or translated text, human judgment, and on-site checks in Korea. Five tools: list_services, how_to_request_human_help, list_open_jobs, quote_korean_review (USD quote from a character count) and korean_text_checklist (self-check list by kind of text); they do not place orders, take payments or store data. Also includes a korean-text-qa skill that works without the server.",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "author": {
         "name": "Sonnaru (Saram Johap)",
         "url": "https://sonnaru.com"
@@ -7196,7 +7196,7 @@
       "source": {
         "source": "github",
         "repo": "angelon000/sonnaru-mcp",
-        "sha": "f917ebf117d519d3389dd8f11efb06ffcc074654"
+        "sha": "3b2fb8b5a80a5025706f181eed4890114c99b0ff"
       }
     },
     {
