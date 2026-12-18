@@ -9105,8 +9105,8 @@
     },
     {
       "name": "hushout",
-      "description": "Redacts recognised secrets (exact values from local .env files plus common key formats) from successful tool output before Claude sees it, blocks prompts that contain secrets or attach secret files like @.env, and asks before redaction markers are written back to files. Local-only, zero runtime dependencies.",
-      "version": "0.4.1",
+      "description": "Redacts secrets (exact values from your local .env files plus common key formats) from successful tool output before Claude sees it, blocks prompts that contain secrets or attach secret files, asks before redaction markers are written to files, and warns when a failed tool call exposed a secret. Local-only, no network.",
+      "version": "0.5.2",
       "author": {
         "name": "Nivethan Karalasingam",
         "url": "https://github.com/Nivethan1"
@@ -9125,7 +9125,7 @@
       "source": {
         "source": "github",
         "repo": "Nivethan1/hushout",
-        "sha": "5d4e62cbd2fd49dc7e8259f615a835b31c0a58ed"
+        "sha": "a86c038e2804c12fddb32678a3af0bcfd0f54656"
       }
     },
     {
