@@ -9457,6 +9457,32 @@
         "repo": "miguelangelxramirez/simreceipt",
         "sha": "31b78191b7c3397a0e5a98c886fda95dc54dd761"
       }
+    },
+    {
+      "name": "korean-romanize",
+      "description": "Romanize Korean (Hangul) addresses, place names, menus and signage to the official Revised Romanization of Korean (2000) through a free remote MCP server. One HTTP MCP server with one tool (romanize); no hooks, no local scripts, no account or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "GeunwooH",
+        "url": "https://github.com/GeunwooH"
+      },
+      "homepage": "https://korean-romanize.pages.dev/home",
+      "repository": "https://github.com/GeunwooH/korean-romanize",
+      "license": "MIT",
+      "keywords": [
+        "korean",
+        "hangul",
+        "romanization",
+        "translation",
+        "localization",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "GeunwooH/korean-romanize",
+        "sha": "f49b11f4a12800d04870603f28ba16b1d1b9a211"
+      }
     }
   ]
 }
