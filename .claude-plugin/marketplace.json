@@ -9377,6 +9377,32 @@
         "path": "plugins/rush-cloud",
         "sha": "f1f3df0d8b6b9d9413f683869fb8fb4eb5f4084f"
       }
+    },
+    {
+      "name": "anyapp-to-personalagents",
+      "description": "Turn a named app's useful job into a reusable personal-agent workflow. Includes 30 bilingual blueprints across China and the United States, a fit gate for network-bound apps and existing connectors, and an offline Python generator for standalone skills.",
+      "version": "2.25.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/",
+      "repository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents",
+      "license": "MIT",
+      "keywords": [
+        "personal-agent",
+        "agent-skills",
+        "workflow",
+        "productivity",
+        "app-automation",
+        "bilingual"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/AnyAPP-to-PersonalAgents",
+        "sha": "9ad1e762a70adbde08ea4b722110893059d91f35"
+      }
     }
   ]
 }
