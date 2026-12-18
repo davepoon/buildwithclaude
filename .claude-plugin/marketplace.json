@@ -9350,6 +9350,34 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "shell-guard",
+      "description": "A PreToolUse hook that reads the shell command Claude Code is about to run. It denies destructive commands (recursive deletes of a root or .git, force pushes, curl piped into a shell, terraform destroy) and asks first on risky ones (git reset --hard, npm publish), also when they are written as /bin/rm, behind sudo or env, or inside bash -c, cmd /c, powershell -Command or $( ). One Node.js script, 20 rules, no dependencies, no network calls, no files written.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Machine Bout",
+        "url": "https://github.com/machinebout"
+      },
+      "homepage": "https://github.com/machinebout/pretooluse-shell-guard",
+      "repository": "https://github.com/machinebout/pretooluse-shell-guard",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "pretooluse",
+        "security",
+        "guardrails",
+        "shell",
+        "bash",
+        "powershell"
+      ],
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/machinebout/pretooluse-shell-guard.git",
+        "path": "plugin",
+        "sha": "18d77872505b46bc2b00264f90ae98aea7dd6716"
+      }
     }
   ]
 }
