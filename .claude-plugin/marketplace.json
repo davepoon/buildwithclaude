@@ -9483,6 +9483,33 @@
         "repo": "GeunwooH/korean-romanize",
         "sha": "f49b11f4a12800d04870603f28ba16b1d1b9a211"
       }
+    },
+    {
+      "name": "vicevox",
+      "description": "Social media management for AI agents. Your agent posts, replies to comments and DMs, likes and follows, and remembers each person, from your own accounts, in your voice, on 43 platforms. A hosted MCP server (OAuth) and one skill. The skill shows the account, the platform and the full text and waits for a yes before a post, reply, quote or DM, and asks before anything that deletes or undoes. Paid, with a 7-day trial.",
+      "version": "0.1.0",
+      "author": {
+        "name": "ViceVox",
+        "url": "https://vicevox.com"
+      },
+      "homepage": "https://vicevox.com/docs/mcp",
+      "repository": "https://github.com/zhom/vicevox-mcp",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "comments",
+        "direct-messages",
+        "posting",
+        "likes",
+        "follows",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "zhom/vicevox-mcp",
+        "sha": "24f23ae667b413f8e59d74467b0e23e58ae90c8e"
+      }
     }
   ]
 }
