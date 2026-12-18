@@ -9593,6 +9593,34 @@
         "path": "plugin",
         "sha": "18d77872505b46bc2b00264f90ae98aea7dd6716"
       }
+    },
+    {
+      "name": "setup-lint",
+      "description": "Checks the Claude Code config files of the project you are working in for mistakes that fail quietly: an MCP server that never loads, a subagent file Claude Code skips, a permission rule that matches nothing, a secret typed into a file shared through git. Adds a read-only MCP server (check_project, check_text) that ships inside the plugin and starts with node, plus one skill, /setup-lint:check-setup, that lists the findings and proposes the smallest fix without editing until you agree. JavaScript, no dependencies, no network calls.",
+      "version": "0.4.1",
+      "author": {
+        "name": "Machine Bout",
+        "url": "https://github.com/machinebout"
+      },
+      "homepage": "https://github.com/machinebout/claude-setup-lint",
+      "repository": "https://github.com/machinebout/claude-setup-lint",
+      "license": "MIT",
+      "keywords": [
+        "lint",
+        "config",
+        "mcp",
+        "permissions",
+        "subagents",
+        "skills",
+        "mcp-server"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/machinebout/claude-setup-lint.git",
+        "path": "plugin",
+        "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
+      }
     }
   ]
 }
