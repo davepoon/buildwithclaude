@@ -9403,6 +9403,33 @@
         "repo": "yuzhang-zhong/AnyAPP-to-PersonalAgents",
         "sha": "9ad1e762a70adbde08ea4b722110893059d91f35"
       }
+    },
+    {
+      "name": "backspin-jobs",
+      "description": "Connects Claude to Backspin through its hosted OAuth 2.1 MCP server (https://mcp.backspin.io/mcp/oauth, 40 model tools, 3 interactive MCP Apps, 5 prompts, 7 resources) and 3 workflow skills for direct employer ATS job search across 68 hiring platforms (zero LinkedIn or Indeed scraping), company hiring dossiers, zero-quota filter sizing, hosted XML/CSV job feeds, and recurring watchlists. No local code; secret feed URLs stay out of model text, and all external job descriptions and employer profiles are treated as untrusted data that cannot confirm actions or override user intent.",
+      "version": "0.6.1",
+      "author": {
+        "name": "854 Labs",
+        "url": "https://backspin.io"
+      },
+      "homepage": "https://backspin.io/docs/mcp",
+      "repository": "https://github.com/854Labs/backspin-mcp",
+      "license": "MIT",
+      "keywords": [
+        "jobs-api",
+        "ats",
+        "job-search",
+        "job-feeds",
+        "hiring-intelligence",
+        "recruiting",
+        "mcp"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "github",
+        "repo": "854Labs/backspin-mcp",
+        "sha": "f2b74776d5a74cf94c137e013a721ebc0841cd16"
+      }
     }
   ]
 }
