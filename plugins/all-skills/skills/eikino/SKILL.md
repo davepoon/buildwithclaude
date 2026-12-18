@@ -33,10 +33,8 @@ curl -sS -X POST https://eikino.com/api/v1/locate \
 curl -sS -X POST https://eikino.com/api/v1/detect \
   -H "Authorization: Bearer $EIKINO_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"image_urls":["https://example.com/f1.jpg","https://eikino.com/f2.jpg"]}'
+  -d '{"image_urls":["https://example.com/f1.jpg","https://example.com/f2.jpg"]}'
 
-curl -sS -X POST https://eikino.com/api/v1/detect \
-  -H "Authorization: Bearer $EIKINO_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Content-Type: application/json" \
-  -d '{"image_urls":["https://example.com/f1.jpg","https://eikino.com/f2.jpg"]}'
+curl -sS https://eikino.com/api/v1/credits \
+  -H "Authorization: Bearer $EIKINO_API_KEY"
+```
