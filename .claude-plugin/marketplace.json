@@ -9350,6 +9350,36 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "humanpen",
+      "description": "Rewrites .docx and .pptx document files natively in the document's original language (35 languages, including Arabic), either the whole file or only selected passages, while keeping formatting, tables, images, citations and formulas intact; a PPTX comes back as an editable PPTX. Also converts citations to one style (APA, MLA, IEEE, GB/T 7714 and more), condenses a document to a word budget, and translates while preserving layout. One skill with standard-library Python scripts that call the hosted HumanPen API (https://humanpen.net); documents you process are sent to HumanPen. Needs a HumanPen account and credits (new accounts get 100 free credits). No hooks, no MCP servers.",
+      "version": "1.8.1",
+      "author": {
+        "name": "HumanPen",
+        "url": "https://github.com/humanpen"
+      },
+      "homepage": "https://humanpen.net/?utm_source=github_awesome&utm_medium=skill&utm_campaign=humanpen&utm_content=davepoon-buildwithclaude",
+      "repository": "https://github.com/humanpen/humanpen-skill",
+      "license": "Apache-2.0",
+      "keywords": [
+        "humanpen",
+        "writing",
+        "editing",
+        "rewriting",
+        "docx",
+        "pptx",
+        "documents",
+        "academic-writing",
+        "citations",
+        "agent-skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "humanpen/humanpen-skill",
+        "sha": "31143a412dc1e58baa51ff8ecb73176988d39339"
+      }
     }
   ]
 }
