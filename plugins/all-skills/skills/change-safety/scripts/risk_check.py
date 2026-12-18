@@ -4558,6 +4558,24 @@ def _check_hpa(F, before, after, label):
             "replicas is the conscious choice and someone owns "
             "re-enabling it.",
         )
+    b_down_select = get(before, "spec", "behavior", "scaleDown", "selectPolicy")
+    a_down_select = get(after, "spec", "behavior", "scaleDown", "selectPolicy")
+    # Unset defaults to Max.
+    if a_down_select == "Disabled" and b_down_select != "Disabled":
+        F.add(
+            "hpa-scale-down-select-policy-disabled",
+            "medium",
+            label,
+            "%s spec.behavior.scaleDown.selectPolicy: %s -> Disabled"
+            % (label, b_down_select or "unset (defaults to Max)"),
+            "Scale-down is switched off entirely: excess replicas "
+            "and their cost persist after traffic drops, and node "
+            "drains and consolidation can stall waiting for pods "
+            "the autoscaler will never remove.",
+            "Keep scale-down enabled (Max or Min) unless freezing "
+            "replicas is the conscious choice and someone owns "
+            "re-enabling it.",
+        )
     for direction, rule, message, remediation in (
         (
             "scaleUp",
@@ -5059,6 +5077,27 @@ def _check_priority_class(F, before, after, label):
             "manifest to explain why they start losing.",
             "Keep the value, or confirm every workload on this class "
             "should rank below the classes it used to outrank.",
+        )
+    if (
+        isinstance(b_value, int)
+        and not isinstance(b_value, bool)
+        and isinstance(a_value, int)
+        and not isinstance(a_value, bool)
+        and b_value > 0
+        and a_value >= b_value * 10
+        and a_value - b_value >= 1000
+    ):
+        F.add(
+            "priorityclass-value-raised",
+            "medium",
+            label,
+            "%s value: %s -> %s" % (label, b_value, a_value),
+            "Every pod using this class is promoted at least tenfold "
+            "in preemption and eviction fights at once, so it can "
+            "now evict lower-priority workloads cluster-wide with "
+            "no change to any workload manifest to explain it.",
+            "Keep the value, or confirm every workload on this class "
+            "should outrank the classes it used to sit below.",
         )
     # preemptionPolicy: unset means PreemptLowerPriority. Returning
     # to it from Never stays clean.
