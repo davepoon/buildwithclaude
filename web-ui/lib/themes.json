@@ -1663,6 +1663,7 @@
     "kind": "desktop",
     "appearance": "dark",
     "description": "A dark cyan look for the Claude desktop app: tinted near-black surfaces, a #3edae8 accent and frosted panels over a slowly breathing art-deco harbor skyline with a sweeping searchlight. The animation stops when reduced motion is on.",
+    "preview": "https://raw.githubusercontent.com/pavlovicjosip/night-harbor/main/assets/preview.png",
     "install": [
       "/plugin marketplace add pavlovicjosip/night-harbor",
       "/plugin install night-harbor@night-harbor"
