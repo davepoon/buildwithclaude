@@ -9350,6 +9350,34 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "marketing-skills",
+      "description": "Open marketing skills for founders: choose and run an acquisition test, check a landing page and its signup or checkout path against Meta, Google, Reddit, LinkedIn and OpenAI ad destination rules, work out SaaS unit economics (ARPU, margin, churn, LTV, CAC, affordable CPC) and plan a Meta ads test with a launch package for Ads Manager. Four skills; no hooks, commands or MCP servers; no account or API key needed. Optionally connects to Egbe to launch campaigns.",
+      "version": "0.1.11",
+      "author": {
+        "name": "Egbe",
+        "url": "https://egbe.ai"
+      },
+      "homepage": "https://github.com/egbe-ai/marketing-skills",
+      "repository": "https://github.com/egbe-ai/marketing-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "marketing",
+        "founders",
+        "startup",
+        "go-to-market",
+        "meta-ads",
+        "landing-page",
+        "unit-economics",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "egbe-ai/marketing-skills",
+        "sha": "fb8eafee8bb7c6de1a132ac2954cb837993ac0b7"
+      }
     }
   ]
 }
