@@ -9350,6 +9350,33 @@
         "repo": "yuzhang-zhong/roblox-style-video",
         "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
       }
+    },
+    {
+      "name": "lightkeeper",
+      "description": "An Obsidian-compatible knowledge map of your codebase, kept in its own git repo outside the code and kept honest by Claude Code hooks: Claude reads the map before editing and updates it before stopping. Built for systems where one change reaches several places. Python standard library only; the hooks advise, never block, and make no network calls.",
+      "version": "2.12.0",
+      "author": {
+        "name": "Light5566",
+        "url": "https://github.com/Light5566"
+      },
+      "homepage": "https://github.com/Light5566/claude-lightkeeper",
+      "repository": "https://github.com/Light5566/claude-lightkeeper",
+      "license": "MIT",
+      "keywords": [
+        "obsidian",
+        "knowledge-graph",
+        "hooks",
+        "codebase-documentation",
+        "llm-wiki",
+        "agent-skills",
+        "memory"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "Light5566/claude-lightkeeper",
+        "sha": "19bf510c64108ca09587d9e460e0a2153ba673db"
+      }
     }
   ]
 }
