@@ -9621,6 +9621,34 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "attachment-memory",
+      "description": "Keeps a short written note for each screenshot, document and link you share in a chat: what it showed, the exact details, why you shared it and what was decided. New sessions and compacted sessions get the notes back (at most 15 lines), and notes are shared with Codex. Hooks plus a local MCP note server; notes live in one SQLite file on your machine and the original files are not kept. Downloads its Go program once from the project's GitHub Releases and checks the checksum; no other network calls, no tracking.",
+      "version": "0.3.5",
+      "author": {
+        "name": "Rushikesh Hulage",
+        "url": "https://github.com/hulagerushikesh"
+      },
+      "homepage": "https://github.com/hulagerushikesh/attachment-memory",
+      "repository": "https://github.com/hulagerushikesh/attachment-memory",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "screenshots",
+        "attachments",
+        "compaction",
+        "notes",
+        "mcp-server",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/hulagerushikesh/attachment-memory.git",
+        "path": "plugin",
+        "sha": "f0b1f63a07b6fb5e085625dc53968e635d228abb"
+      }
     }
   ]
 }
