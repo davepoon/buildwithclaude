@@ -9621,6 +9621,36 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "imagineart",
+      "description": "Make social posts, ads, brand kits, stories, short dramas, animation, music and voiceovers from Claude Code with 21 ImagineArt skills on top of the hosted ImagineArt MCP server (https://mcp.imagine.art). Sign in with your ImagineArt account; the skills show the plan and credit cost before generating, and nothing is posted anywhere. No local scripts or hooks, generation happens server-side in your account.",
+      "version": "0.3.0",
+      "author": {
+        "name": "ImagineArt",
+        "url": "https://www.imagine.art/?ref=github-skills"
+      },
+      "homepage": "https://www.imagine.art/mcp?ref=github-skills",
+      "repository": "https://github.com/imagine-art/skills",
+      "license": "MIT",
+      "keywords": [
+        "imagineart",
+        "image-generation",
+        "video-generation",
+        "social-media",
+        "ads",
+        "brand-kit",
+        "storyboard",
+        "animation",
+        "voiceover",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "imagine-art/skills",
+        "sha": "315a95e165e44fb878eee12c42813ae0136746eb"
+      }
     }
   ]
 }
