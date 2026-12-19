@@ -9621,6 +9621,31 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "message-ref",
+      "description": "Refer to an earlier Claude reply by a short ID instead of pasting its text back. A prompt of exactly #? lists recent replies with 7-character IDs and is blocked, so it costs no model tokens; writing #a3f9c21 in a prompt gives the model a one-line pointer to that reply, or the reply text itself once compaction dropped it. One UserPromptSubmit hook running a local Node.js script; reads only the current session transcript, no network calls.",
+      "version": "0.1.0",
+      "author": {
+        "name": "seunggabi",
+        "url": "https://github.com/seunggabi"
+      },
+      "homepage": "https://github.com/seunggabi/claude-message-ref",
+      "repository": "https://github.com/seunggabi/claude-message-ref",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "context",
+        "tokens",
+        "compaction",
+        "reference"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "seunggabi/claude-message-ref",
+        "sha": "4953fdb31398fddcde519a6bf6e94bf7f247fa82"
+      }
     }
   ]
 }
