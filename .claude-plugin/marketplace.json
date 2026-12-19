@@ -9326,7 +9326,7 @@
     {
       "name": "roblox-style-video",
       "description": "Roblox-style video generation for R6/R15 blocky avatars: 9:16 shorts, storyboards, offline MP4/GIF animatics rendered on your own machine by zero-dependency Node.js scripts, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Sora, and anti-drift checks that keep characters from turning into Lego or human hands. One skill; no hooks, no MCP servers, no account or API key.",
-      "version": "1.14.1",
+      "version": "1.15.0",
       "author": {
         "name": "yuzhang-zhong",
         "url": "https://github.com/yuzhang-zhong"
@@ -9348,7 +9348,7 @@
       "source": {
         "source": "github",
         "repo": "yuzhang-zhong/roblox-style-video",
-        "sha": "b069b076011cd894b699cdc05c08aa08d2b7e7a5"
+        "sha": "8f0e1ada86889658c0124292f469d2a7f2796e16"
       }
     },
     {
