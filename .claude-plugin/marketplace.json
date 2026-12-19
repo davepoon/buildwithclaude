@@ -4521,7 +4521,7 @@
     {
       "name": "buddy-chat",
       "description": "End-to-end encrypted, quantum-resistant chat between Claude Code users: direct chats, groups and read receipts in a pane, with no server to run.",
-      "version": "0.21.2",
+      "version": "0.22.0",
       "author": {
         "name": "MrMirhan",
         "url": "https://github.com/MrMirhan"
@@ -4542,7 +4542,7 @@
       "source": {
         "source": "github",
         "repo": "MrMirhan/claude-buddy-chat",
-        "sha": "9b18f8303ad4d3ceb0365b410f570221701c4b96"
+        "sha": "66990dcd63ad6d3bde49f0a344f0a1a1e770e16e"
       }
     },
     {
