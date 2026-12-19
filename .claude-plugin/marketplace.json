@@ -9624,8 +9624,8 @@
     },
     {
       "name": "message-ref",
-      "description": "Refer to an earlier Claude reply by a short ID instead of pasting its text back. A prompt of exactly #? lists recent replies with 7-character IDs and is blocked, so it costs no model tokens; writing #a3f9c21 in a prompt gives the model a one-line pointer to that reply, or the reply text itself once compaction dropped it. One UserPromptSubmit hook running a local Node.js script; reads only the current session transcript, no network calls.",
-      "version": "0.1.0",
+      "description": "Refer to an earlier Claude reply by a short ID instead of pasting its text back. A prompt of exactly #? lists recent replies with 7-character IDs and is blocked, so it costs no model tokens; writing #a3f9c21 in a prompt gives the model a one-line pointer to that reply, or the reply text itself once compaction dropped it. One UserPromptSubmit hook running a local Node.js script, plus a UI module that shows each reply's ID under it and adds a right-click Reply and /msg-id; both read only the current session transcript, no network calls.",
+      "version": "0.2.0",
       "author": {
         "name": "seunggabi",
         "url": "https://github.com/seunggabi"
@@ -9644,7 +9644,7 @@
       "source": {
         "source": "github",
         "repo": "seunggabi/claude-message-ref",
-        "sha": "bbf28076c42f370106509ee7f9e04e25f2fe43ae"
+        "sha": "9ec9c3e545387b4eea15c65846f01cfb0821374d"
       }
     }
   ]
