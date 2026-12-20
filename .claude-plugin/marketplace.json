@@ -9700,6 +9700,32 @@
         "repo": "seunggabi/claude-message-ref",
         "sha": "9cb018c0ec894572a2833cb76133426e746a7f9d"
       }
+    },
+    {
+      "name": "aibio",
+      "description": "Your personal brand manager for the AI era. Type /start (or ask for your AI Bio) and it writes your bio from what your AI already knows about you, suggests the knowledge pages buyers and AI apps ask about, and prepares each one as an update for your AI Bio site at aibio.site, on your approval. One skill; no hooks, commands or MCP servers; no account needed to use it. The same skill works in Claude, ChatGPT and Gemini.",
+      "version": "1.1.1",
+      "author": {
+        "name": "Brian MacDonald",
+        "url": "https://github.com/bmacbuilds"
+      },
+      "homepage": "https://aibio.site",
+      "repository": "https://github.com/bmacbuilds/aibio-skill",
+      "license": "MIT",
+      "keywords": [
+        "ai-bio",
+        "personal-brand",
+        "ai-visibility",
+        "bio-writer",
+        "knowledge-base",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "bmacbuilds/aibio-skill",
+        "sha": "c66970a00295b699da837b083de1cd5a5e627ec6"
+      }
     }
   ]
 }
