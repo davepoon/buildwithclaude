@@ -1,0 +1,3 @@
+#!/bin/sh
+# Unix wrapper; on Windows run: python mem.py <command>
+exec python3 -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); import mem; mem.entry()' "$(dirname "$0")" "$@"
