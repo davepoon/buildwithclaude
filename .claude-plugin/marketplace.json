@@ -9621,6 +9621,32 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "throng-review",
+      "description": "Check a saved Throng pull request report against the current Git commit, merge base, changed lines, reviewer counts and test result. The verify-pull-request skill flags stale reports offline with Node.js 20+ and Git. A new review runs local tests and sends the committed diff to the requested Claude Code or Codex CLI.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Matthew Busel",
+        "url": "https://github.com/Mattbusel"
+      },
+      "homepage": "https://github.com/Mattbusel/throng/tree/73099a540da08adcfacfdda73643b3b30d282e79/plugins/throng-review",
+      "repository": "https://github.com/Mattbusel/throng",
+      "license": "MIT",
+      "keywords": [
+        "pull-requests",
+        "code-review",
+        "git",
+        "verification",
+        "testing"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Mattbusel/throng.git",
+        "path": "plugins/throng-review",
+        "sha": "73099a540da08adcfacfdda73643b3b30d282e79"
+      }
     }
   ]
 }
