@@ -9806,6 +9806,32 @@
         "path": "plugins/local-business-leads",
         "sha": "3670493ea5360c65ccd4172709b60564a516800b"
       }
+    },
+    {
+      "name": "receipts",
+      "description": "Six skills that make a coding agent prove its work before it says it is done. quality-gate sets up a per-project Stop hook that keeps Claude from ending its turn while the project's checks fail, switched on and off by a sentinel file. monitor arms a detached waiter on a CI run, PR state, file or process and wakes the session when it changes. skill-forge tunes a skill against binary evals drawn from its own text, with hidden holdout evals. research-tree, extract-approach and workspace-standards cover parallel research, learnings notes and turning CLAUDE.md into checkable rules. No plugin hooks or MCP servers; monitor needs Python 3, quality-gate uses jq.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Wesley Smith",
+        "url": "https://github.com/wesleysmyth"
+      },
+      "homepage": "https://github.com/wesleysmyth/receipts",
+      "repository": "https://github.com/wesleysmyth/receipts",
+      "license": "MIT",
+      "keywords": [
+        "quality-gate",
+        "stop-hook",
+        "monitor",
+        "evals",
+        "skills",
+        "verification"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "wesleysmyth/receipts",
+        "sha": "ece1f9ded93a193c7c261e9ad291b4fe65f4fbcb"
+      }
     }
   ]
 }
