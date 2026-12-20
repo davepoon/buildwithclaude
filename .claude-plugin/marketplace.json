@@ -9810,7 +9810,7 @@
     {
       "name": "creator-management-inbox",
       "description": "Drafts replies to your creator and influencer emails in your own voice (negotiation, content feedback, scheduling, renewals) and leaves them in Gmail, Outlook or any mailbox for you to review. Rate engine, negotiation playbook, content reviewer and per-creator notes. Never sends: a PreToolUse guard hook blocks send, reply, forward and delete calls and access to the mail token.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": {
         "name": "Fluencrs",
         "url": "https://www.fluencrs.com"
@@ -9831,7 +9831,7 @@
         "source": "github",
         "repo": "Fluencrs/inbox-helper",
         "path": "plugins/creator-management-inbox",
-        "sha": "d985bb705dac2a06430ec6942aff7414918f5d66"
+        "sha": "82ae5ffbc912e41daf07f632d4a6a32d173f6474"
       }
     }
   ]
