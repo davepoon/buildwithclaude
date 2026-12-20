@@ -9806,6 +9806,33 @@
         "path": "plugins/local-business-leads",
         "sha": "3670493ea5360c65ccd4172709b60564a516800b"
       }
+    },
+    {
+      "name": "creator-management-inbox",
+      "description": "Drafts replies to your creator and influencer emails in your own voice (negotiation, content feedback, scheduling, renewals) and leaves them in Gmail, Outlook or any mailbox for you to review. Rate engine, negotiation playbook, content reviewer and per-creator notes. Never sends: a PreToolUse guard hook blocks send, reply, forward and delete calls and access to the mail token.",
+      "version": "1.1.1",
+      "author": {
+        "name": "Fluencrs",
+        "url": "https://www.fluencrs.com"
+      },
+      "homepage": "https://www.fluencrs.com/inbox-helper",
+      "repository": "https://github.com/Fluencrs/inbox-helper",
+      "license": "MIT",
+      "keywords": [
+        "influencer-marketing",
+        "creator-partnerships",
+        "gmail",
+        "outlook",
+        "email-drafts",
+        "negotiation"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Fluencrs/inbox-helper",
+        "path": "plugins/creator-management-inbox",
+        "sha": "d985bb705dac2a06430ec6942aff7414918f5d66"
+      }
     }
   ]
 }
