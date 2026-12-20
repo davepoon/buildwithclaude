@@ -9621,6 +9621,35 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "local-business-leads",
+      "description": "Find US local businesses by type and city, with the owner's name, business email and phone number for each, from 16M+ places, plus open/closed status and hours. Qualify a shortlist with your own questions in plain English, then export a CSV. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
+      "version": "0.3.2",
+      "author": {
+        "name": "VOYGR",
+        "url": "https://voygr.tech"
+      },
+      "homepage": "https://github.com/voygr-tech/local-business-leads",
+      "repository": "https://github.com/voygr-tech/local-business-leads",
+      "license": "MIT",
+      "keywords": [
+        "lead-generation",
+        "local-business-leads",
+        "sales-prospecting",
+        "b2b-leads",
+        "email-finder",
+        "phone-numbers",
+        "csv-export",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/voygr-tech/local-business-leads.git",
+        "path": "plugins/local-business-leads",
+        "sha": "3670493ea5360c65ccd4172709b60564a516800b"
+      }
     }
   ]
 }
