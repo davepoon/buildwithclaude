@@ -9806,6 +9806,32 @@
         "path": "plugins/local-business-leads",
         "sha": "3670493ea5360c65ccd4172709b60564a516800b"
       }
+    },
+    {
+      "name": "youtube-creator-sourcing",
+      "description": "YouTube Creator Sourcing Agent: drop your brand's website and it finds YouTube creators who fit, vets each one (median views, comments from real people, past sponsors, likely audience location, an email the creator published) and drafts a first outreach message for each. Runs locally with Python; works without any key (a free YouTube Data API key doubles the depth). Never sends anything. Its get-started skill copies the agent into ~/youtube-sourcing and runs its setup.",
+      "version": "0.2.1",
+      "author": {
+        "name": "Fluencrs",
+        "url": "https://www.fluencrs.com"
+      },
+      "homepage": "https://www.fluencrs.com/youtube-creator-sourcing",
+      "repository": "https://github.com/Fluencrs/youtube-sourcing",
+      "license": "MIT",
+      "keywords": [
+        "youtube",
+        "influencer-marketing",
+        "creator-sourcing",
+        "creator-discovery",
+        "outreach",
+        "creator-partnerships"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Fluencrs/youtube-sourcing",
+        "sha": "651931b7929cd3eaf31e1e5fe8349c6a1ccc89e8"
+      }
     }
   ]
 }
