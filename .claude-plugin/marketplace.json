@@ -9752,6 +9752,31 @@
         "path": "plugins/throng-review",
         "sha": "73099a540da08adcfacfdda73643b3b30d282e79"
       }
+    },
+    {
+      "name": "intent-interview",
+      "description": "Clarify a vague request before building. The skill asks one multiple-choice question at a time using concrete situations, without recommending an answer. It ends with a five-line summary the user can correct or confirm. Building requires separate approval.",
+      "version": "0.1.2",
+      "author": {
+        "name": "Rob",
+        "url": "https://github.com/robfold"
+      },
+      "homepage": "https://github.com/robfold/intent-interview",
+      "repository": "https://github.com/robfold/intent-interview",
+      "license": "MIT",
+      "keywords": [
+        "requirements",
+        "clarification",
+        "planning",
+        "interview",
+        "ask-user-question"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "robfold/intent-interview",
+        "sha": "b219324f3fb336b28660b2001da34653f123b1c8"
+      }
     }
   ]
 }
