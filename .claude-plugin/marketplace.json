@@ -9624,7 +9624,7 @@
     },
     {
       "name": "local-business-leads",
-      "description": "Find US local businesses by type and city, with the owner's name, business email and phone number for each, from 16M+ places, plus open/closed status and hours. Qualify a shortlist with your own questions in plain English, then export a CSV. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
+      "description": "Find US local businesses by type and city, with owner names, business emails and phone numbers, from 16M+ places, plus open/closed status and hours. Qualify a shortlist with your own questions in plain English, then export a CSV. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
       "version": "0.3.2",
       "author": {
         "name": "VOYGR",
