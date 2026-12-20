@@ -7963,7 +7963,7 @@
     {
       "name": "revo-flow",
       "description": "Turns one request into a plan and a team of sub-agents with a live progress bar each, then a verification gate (lint, types, related tests, CRAP score, optional proof in Chrome or on a phone) must pass before the flow is called done. Opens the pull request, never merges it.",
-      "version": "3.18.0",
+      "version": "3.19.0",
       "author": {
         "name": "Lilian Malinge",
         "url": "https://github.com/LilianMLG"
@@ -7983,7 +7983,7 @@
       "source": {
         "source": "github",
         "repo": "LilianMLG/revo-flow",
-        "sha": "eef81df9005d2e530b5f14a138874be2ed895352"
+        "sha": "8215ad31f13f74904710de419cee186683b24d4c"
       }
     },
     {
