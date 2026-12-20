@@ -9675,6 +9675,31 @@
         "path": "plugins/bitpont-networks",
         "sha": "c460e07b8648661695919b1f72643e176320b249"
       }
+    },
+    {
+      "name": "message-ref",
+      "description": "Refer to an earlier Claude reply by a short ID instead of pasting its text back. A prompt of exactly #? lists recent replies with 7-character IDs and is blocked, so it costs no model tokens; writing #a3f9c21 in a prompt gives the model a one-line pointer to that reply, or the reply text itself once compaction dropped it. One UserPromptSubmit hook running a local Node.js script, plus a UI module that shows each reply's ID under it and adds a right-click Reply and /msg-id; both read only the current session transcript, no network calls.",
+      "version": "0.2.0",
+      "author": {
+        "name": "seunggabi",
+        "url": "https://github.com/seunggabi"
+      },
+      "homepage": "https://github.com/seunggabi/claude-message-ref",
+      "repository": "https://github.com/seunggabi/claude-message-ref",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "context",
+        "tokens",
+        "compaction",
+        "reference"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "seunggabi/claude-message-ref",
+        "sha": "9cb018c0ec894572a2833cb76133426e746a7f9d"
+      }
     }
   ]
 }
