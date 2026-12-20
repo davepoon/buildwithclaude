@@ -9649,6 +9649,32 @@
         "repo": "MacSwarm/ios-agent-kit",
         "sha": "a68b1b3409958b7984348e9fe95e30a4fcb66331"
       }
+    },
+    {
+      "name": "bitpont-networks",
+      "description": "Distinguish native balances from contracts and compare addresses, mints and decimals when tokens share a symbol. One token identity skill uses Bitpont’s hosted MCP server at https://www.bitpont.com/api/v1/mcp. Public lookups require no wallet or key. Keep approvals enabled because the server also exposes other operations.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Bitpont",
+        "url": "https://www.bitpont.com/"
+      },
+      "homepage": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+      "repository": "https://github.com/bitpont/agent-skills",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "bitpont",
+        "token-metadata",
+        "evm",
+        "solana",
+        "mcp"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bitpont/agent-skills.git",
+        "path": "plugins/bitpont-networks",
+        "sha": "c460e07b8648661695919b1f72643e176320b249"
+      }
     }
   ]
 }
