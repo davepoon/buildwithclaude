@@ -9621,6 +9621,34 @@
         "path": "plugin",
         "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
       }
+    },
+    {
+      "name": "ios-agent-kit",
+      "description": "Build, test, launch and screenshot iOS apps on a Mac with Xcode: a skill for Claude Code and Codex, plus AGENTS.md and CLAUDE.md templates for iOS repositories.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Macswarm",
+        "url": "https://macswarm.com"
+      },
+      "homepage": "https://macswarm.com",
+      "repository": "https://github.com/MacSwarm/ios-agent-kit",
+      "license": "MIT",
+      "keywords": [
+        "ios",
+        "xcode",
+        "ios-simulator",
+        "xcodebuild",
+        "swift",
+        "claude-code",
+        "codex",
+        "testing"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "MacSwarm/ios-agent-kit",
+        "sha": "a68b1b3409958b7984348e9fe95e30a4fcb66331"
+      }
     }
   ]
 }
