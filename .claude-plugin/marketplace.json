@@ -9857,6 +9857,33 @@
       ],
       "category": "sales-marketing",
       "source": "./plugins/leadsets"
+    },
+    {
+      "name": "llms-txt-seo-auditor",
+      "description": "Audits public websites and repositories across 10 Technical SEO and AI-Search readiness checks (/llms.txt, robots.txt AI crawlers, Schema.org JSON-LD, sitemap.xml, SPA Soft-200 fallbacks, and HTTP 403/429/503 WAF challenges) via a scoped single-tool remote HTTP MCP server (/mcp/seo), pinned local CLI, and bundled skill (ai-seo-llms-txt-audit).",
+      "version": "1.2.0",
+      "author": {
+        "name": "thanvantuan",
+        "url": "https://github.com/thanvantuan"
+      },
+      "homepage": "https://github.com/thanvantuan/llms-txt-seo-auditor",
+      "repository": "https://github.com/thanvantuan/llms-txt-seo-auditor",
+      "license": "MIT",
+      "keywords": [
+        "llms-txt",
+        "seo-audit",
+        "json-ld",
+        "robots-txt",
+        "mcp",
+        "mcp-server",
+        "skills"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "thanvantuan/llms-txt-seo-auditor",
+        "sha": "7701b2cb5b975b625b00d2f10acc30e691a4af8b"
+      }
     }
   ]
 }
