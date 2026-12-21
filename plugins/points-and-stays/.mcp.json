@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "points-and-stays": {
+      "type": "http",
+      "url": "https://pointsandstays-mcp.team-f86.workers.dev/mcp"
+    }
+  }
+}

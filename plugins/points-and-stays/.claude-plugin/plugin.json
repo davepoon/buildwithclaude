@@ -1,0 +1,22 @@
+{
+  "name": "points-and-stays",
+  "description": "Daily-verified travel fine-print data for AI agents via the zero-auth Points & Stays MCP v1.1.0 remote Streamable HTTP server and CC BY 4.0 datasets: credit card transfer bonuses, hotel award resort-fee waivers, US airline baggage/DOT refund rules, and Mexico/Caribbean tourist taxes.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Points & Stays Team",
+    "url": "https://pointsandstays.com"
+  },
+  "repository": "https://github.com/DPWonder/pointsandstays-mcp",
+  "homepage": "https://pointsandstays.com",
+  "license": "MIT",
+  "keywords": [
+    "travel",
+    "points",
+    "hotels",
+    "airlines",
+    "open-data",
+    "cc-by-4",
+    "mcp",
+    "remote-mcp"
+  ]
+}
