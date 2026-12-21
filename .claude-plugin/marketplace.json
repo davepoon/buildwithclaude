@@ -10099,6 +10099,33 @@
         "repo": "wesleysmyth/receipts",
         "sha": "ece1f9ded93a193c7c261e9ad291b4fe65f4fbcb"
       }
+    },
+    {
+      "name": "backlinks",
+      "description": "Gets a website its first backlinks. Adds the backlinks skill and the hosted Backlinks List MCP server (https://backlinks-list.com/mcp), a curated list of 267 sites where founders can get links (launch sites, directories, communities, link pages), each with Domain Rating, link type, price, effort and the steps to get the link. The skill picks the sites, writes the listings, tracks them in your repository and checks that the links are live and dofollow; you submit by hand. The server is read only (search_sites, get_site, my_access) and signs in with OAuth. A free account reads 13 sample sites; the full list is a 99 USD one-time purchase.",
+      "version": "2.1.0",
+      "author": {
+        "name": "Romain Simon",
+        "url": "https://github.com/romainsimon"
+      },
+      "homepage": "https://backlinks-list.com",
+      "repository": "https://github.com/romainsimon/backlinks-skill",
+      "license": "MIT",
+      "keywords": [
+        "backlinks",
+        "seo",
+        "link-building",
+        "directory-submission",
+        "dofollow",
+        "domain-rating",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "romainsimon/backlinks-skill",
+        "sha": "46677a04e8172a6ea7ea6532d658c56c816e1b4d"
+      }
     }
   ]
 }
