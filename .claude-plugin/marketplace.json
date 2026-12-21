@@ -9809,7 +9809,7 @@
     },
     {
       "name": "minecraft-style-video",
-      "description": "Minecraft-style voxel video generation: 9:16 shorts with Steve-like characters, mobs and blocks, a shared design sheet that locks 8x8x8 heads, flat block hands and 16x16x16 blocks across shots, four-shot storyboards, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Runway, and drift checks that catch human fingers, round props or Lego studs. Planning and prompt scripts are zero-dependency Node.js; the local 3D animatic renderer currently needs Windows PowerShell and ffmpeg. One skill; no hooks, no MCP servers, no account or API key.",
+      "description": "Minecraft-style voxel video generation: 9:16 shorts with Steve-like characters, mobs and blocks, a shared design sheet that locks 8x8x8 heads, flat block hands and 16x16x16 blocks across shots, four-shot storyboards, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Runway, and drift checks that catch human fingers, round props or Lego studs. Planning, prompt and render scripts are zero-dependency Node.js; rendering an episode to MP4/GIF needs ffmpeg and runs on Linux, macOS or Windows, while the built-in demo reel is composed with Windows PowerShell. One skill; no hooks, no MCP servers, no account or API key.",
       "version": "1.5.0",
       "author": {
         "name": "yuzhang-zhong",
@@ -9837,7 +9837,7 @@
     },
     {
       "name": "lego-style-video",
-      "description": "LEGO-style brickfilm video generation: 9:16 stop-motion shorts with consistent minifigures on studded baseplates, four-beat storyboards, offline 3D animatics rendered by zero-dependency Node.js scripts (PNG keyframes on any OS; MP4/GIF packaging with ffmpeg), I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan, Runway and PixVerse, and drift checks that catch human fingers, Roblox box torsos or Minecraft cubes. One skill; no hooks, no MCP servers, no account or API key.",
+      "description": "LEGO-style brickfilm video generation: 9:16 stop-motion shorts with consistent minifigures on studded baseplates, four-beat storyboards, offline 3D animatics rendered by zero-dependency Node.js scripts (PNG keyframes need only Node.js; episode MP4/GIF export adds ffmpeg on Linux, macOS or Windows; captioned storyboard sheets and the built-in demo reel use Windows PowerShell), I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan, Runway and PixVerse, and drift checks that catch human fingers, Roblox box torsos or Minecraft cubes. One skill; no hooks, no MCP servers, no account or API key.",
       "version": "1.4.0",
       "author": {
         "name": "yuzhang-zhong",
