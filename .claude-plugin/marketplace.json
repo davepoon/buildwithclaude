@@ -9806,6 +9806,62 @@
         "path": "plugins/local-business-leads",
         "sha": "3670493ea5360c65ccd4172709b60564a516800b"
       }
+    },
+    {
+      "name": "minecraft-style-video",
+      "description": "Minecraft-style voxel video generation: 9:16 shorts with Steve-like characters, mobs and blocks, a shared design sheet that locks 8x8x8 heads, flat block hands and 16x16x16 blocks across shots, four-shot storyboards, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Runway, and drift checks that catch human fingers, round props or Lego studs. Planning and prompt scripts are zero-dependency Node.js; the local 3D animatic renderer currently needs Windows PowerShell and ffmpeg. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.5.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "repository": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "license": "MIT",
+      "keywords": [
+        "minecraft",
+        "voxel",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "storyboard",
+        "machinima",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/minecraft-style-video",
+        "sha": "8988fe31f1bf2b24b684428cdda5778db226d9f5"
+      }
+    },
+    {
+      "name": "lego-style-video",
+      "description": "LEGO-style brickfilm video generation: 9:16 stop-motion shorts with consistent minifigures on studded baseplates, four-beat storyboards, offline 3D animatics rendered by zero-dependency Node.js scripts (PNG keyframes on any OS; MP4/GIF packaging with ffmpeg), I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan, Runway and PixVerse, and drift checks that catch human fingers, Roblox box torsos or Minecraft cubes. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.4.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/lego-style-video",
+      "repository": "https://github.com/yuzhang-zhong/lego-style-video",
+      "license": "MIT",
+      "keywords": [
+        "lego",
+        "brickfilm",
+        "minifigure",
+        "stop-motion",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/lego-style-video",
+        "sha": "d9956a00fcad35310caa782b5eb2013a2d95c18d"
+      }
     }
   ]
 }
