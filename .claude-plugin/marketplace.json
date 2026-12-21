@@ -10045,6 +10045,34 @@
         "repo": "Fluencrs/youtube-sourcing",
         "sha": "ce858828dab235304c8386c07d6e4b565159d066"
       }
+    },
+    {
+      "name": "attachment-memory",
+      "description": "Keeps a short written note for each screenshot, document and link you share in a chat: what it showed, the exact details, why you shared it and what was decided. New sessions and compacted sessions get the notes back (at most 15 lines), and notes are shared with Codex. Hooks plus a local MCP note server; notes live in one SQLite file on your machine and the original files are not kept. Downloads its Go program once from the project's GitHub Releases and checks it against SHA-256 checksums pinned in the plugin; no other network calls, no tracking.",
+      "version": "0.3.6",
+      "author": {
+        "name": "Rushikesh Hulage",
+        "url": "https://github.com/hulagerushikesh"
+      },
+      "homepage": "https://github.com/hulagerushikesh/attachment-memory",
+      "repository": "https://github.com/hulagerushikesh/attachment-memory",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "screenshots",
+        "attachments",
+        "compaction",
+        "notes",
+        "mcp-server",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/hulagerushikesh/attachment-memory.git",
+        "path": "plugin",
+        "sha": "935c7005b7d75d5bf0233e85474e602cc395d2e3"
+      }
     }
   ]
 }
