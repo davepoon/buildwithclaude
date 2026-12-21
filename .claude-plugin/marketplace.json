@@ -10099,6 +10099,35 @@
         "repo": "wesleysmyth/receipts",
         "sha": "ece1f9ded93a193c7c261e9ad291b4fe65f4fbcb"
       }
+    },
+    {
+      "name": "staticbox",
+      "description": "An always-on real desktop Chrome on a fixed US home (ISP) IP for Claude Code. Sign in once through a site's normal sign-in page in the live view and the agent keeps that authorized session on later runs; take over any step from a laptop or phone and hand it back. Connects to the hosted StaticBox MCP server (https://staticbox.co/mcp, OAuth sign-in on first use) and adds two skills: staticbox (browse, take screenshots and continue signed-in workflows) and staticbox-staging-checks (smoke-check a staging deploy you control for page errors, failed assets, broken images and overflow). Passwords and 2FA codes go in an encrypted vault the agent cannot read back. Needs a StaticBox account: 7-day free trial with no card, then $5/month.",
+      "version": "1.0.0",
+      "author": {
+        "name": "StaticBox",
+        "url": "https://staticbox.co"
+      },
+      "homepage": "https://staticbox.co/demo?ref=dir_buildwithclaude",
+      "repository": "https://github.com/staticbox-co/staticbox",
+      "license": "MIT",
+      "keywords": [
+        "browser-automation",
+        "chrome",
+        "cloud-browser",
+        "residential-ip",
+        "persistent-session",
+        "human-in-the-loop",
+        "playwright",
+        "mcp",
+        "oauth"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "github",
+        "repo": "staticbox-co/staticbox",
+        "sha": "47cb9e3168c1f6e5f9d7a6cadcfc469839902ce7"
+      }
     }
   ]
 }
