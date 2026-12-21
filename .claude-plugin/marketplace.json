@@ -9940,6 +9940,31 @@
         "repo": "yuzhang-zhong/lego-style-video",
         "sha": "ef8d12056d08903adce5b736ecf54e8f39e1dff4"
       }
+    },
+    {
+      "name": "kyb-knowledge-search",
+      "description": "Search runbooks and decisions in a KYB MCP server you have connected to Claude Code.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Alexander Panasenko",
+        "url": "https://prod.codes/about/"
+      },
+      "homepage": "https://kybmemory.com",
+      "repository": "https://github.com/alex09x/kyb",
+      "license": "MIT",
+      "keywords": [
+        "kyb",
+        "knowledge-base",
+        "search",
+        "runbooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/alex09x/kyb.git",
+        "path": "plugins/claude/kyb-knowledge-search",
+        "sha": "3fc4f14ed0244a54614ab4db6ef5844c42a6d553"
+      }
     }
   ]
 }
