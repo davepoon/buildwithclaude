@@ -9884,6 +9884,62 @@
         "repo": "thanvantuan/llms-txt-seo-auditor",
         "sha": "7701b2cb5b975b625b00d2f10acc30e691a4af8b"
       }
+    },
+    {
+      "name": "minecraft-style-video",
+      "description": "Minecraft-style voxel video generation: 9:16 shorts with Steve-like characters, mobs and blocks, a shared design sheet that locks 8x8x8 heads, flat block hands and 16x16x16 blocks across shots, four-shot storyboards, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Runway, and drift checks that catch human fingers, round props or Lego studs. Planning, prompt and render scripts are zero-dependency Node.js; rendering an episode to MP4/GIF needs ffmpeg and runs on Linux, macOS or Windows, while the built-in demo reel is composed with Windows PowerShell. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.5.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "repository": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "license": "MIT",
+      "keywords": [
+        "minecraft",
+        "voxel",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "storyboard",
+        "machinima",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/minecraft-style-video",
+        "sha": "43e5a23c67da79293b3440c825d7b18dd1f183f4"
+      }
+    },
+    {
+      "name": "lego-style-video",
+      "description": "LEGO-style brickfilm video generation: 9:16 stop-motion shorts with consistent minifigures on studded baseplates, four-beat storyboards, offline 3D animatics rendered by zero-dependency Node.js scripts (PNG keyframes need only Node.js; episode MP4/GIF export adds ffmpeg on Linux, macOS or Windows; captioned storyboard sheets and the built-in demo reel use Windows PowerShell), I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan, Runway and PixVerse, and drift checks that catch human fingers, Roblox box torsos or Minecraft cubes. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.4.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/lego-style-video",
+      "repository": "https://github.com/yuzhang-zhong/lego-style-video",
+      "license": "MIT",
+      "keywords": [
+        "lego",
+        "brickfilm",
+        "minifigure",
+        "stop-motion",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/lego-style-video",
+        "sha": "ef8d12056d08903adce5b736ecf54e8f39e1dff4"
+      }
     }
   ]
 }
