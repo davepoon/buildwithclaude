@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "leadsets": {
+      "type": "http",
+      "url": "https://mcp.leadsets.ai"
+    }
+  }
+}

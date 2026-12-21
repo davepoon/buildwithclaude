@@ -1,0 +1,10 @@
+{
+  "name": "leadsets",
+  "description": "B2B contact data for AI agents: search people and companies, enrich records, verify work emails, and scrape public company and careers pages through the hosted Leadsets remote MCP server.",
+  "version": "1.0.0",
+  "author": {"name": "Leadsets", "url": "https://www.leadsets.ai"},
+  "repository": "https://github.com/leadsets/leadsets-mcp",
+  "homepage": "https://www.leadsets.ai",
+  "license": "MIT",
+  "keywords": ["b2b", "prospecting", "leads", "sales", "enrichment", "email-verification", "mcp", "leadsets"]
+}
