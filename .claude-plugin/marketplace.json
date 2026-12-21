@@ -9025,8 +9025,8 @@
     },
     {
       "name": "health-vietnam",
-      "description": "5 clinical and nutrition Agent Skills (medical Q&A, lab result interpretation for HbA1c/lipids/eGFR/FIB-4, WHO Asia-Pacific nutrition & GLP-1 planning, maternal/sleep wellness, and 8-language SEA health navigation) connected to a zero-auth Streamable HTTP Remote MCP server (https://healthvietnam.com/mcp) with 5 read-only tools and 37 stateless clinical calculators. Free, CC BY 4.0, educational/informational use only.",
-      "version": "1.1.0",
+      "description": "5 educational health and nutrition Agent Skills (medical Q&A, lab interpretation, WHO Asia-Pacific nutrition & GLP-1 planning, maternal/family wellness, and 8-language SEA health navigation) paired with a zero-auth Streamable HTTP Remote MCP server (https://healthvietnam.com/mcp) exposing 12 read-only tools, 60 stateless clinical calculators, 52 health quiz methodologies, and public methodology guides. Free, CC BY 4.0, educational reference only (not medical advice).",
+      "version": "1.2.0",
       "author": {
         "name": "Health Vietnam",
         "url": "https://healthvietnam.com"
@@ -9049,7 +9049,7 @@
       "source": {
         "source": "github",
         "repo": "healthvietnam/healthvietnam.com",
-        "sha": "cb384e8cb3a7a889f04489cb3bb5f943768b107b"
+        "sha": "7334e6a10983ccb5701b15a32908112174cdd4f5"
       }
     },
     {
