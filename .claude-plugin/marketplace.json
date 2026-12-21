@@ -9965,6 +9965,33 @@
         "path": "plugins/claude/kyb-knowledge-search",
         "sha": "3fc4f14ed0244a54614ab4db6ef5844c42a6d553"
       }
+    },
+    {
+      "name": "compact-ledger",
+      "description": "Keeps user rules, corrections and failed test attempts across context compaction. A PreCompact hook reads the session transcript and saves them; a SessionStart hook puts them back after /compact or resume. Runs locally on Python 3.11+ with no dependencies, no network access and no LLM calls. Includes a skill and a CLI.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Solomon Wakhungu",
+        "url": "https://github.com/1solomonwakhungu"
+      },
+      "homepage": "https://compact-ledger.harlo.dev",
+      "repository": "https://github.com/1solomonwakhungu/compact-ledger",
+      "license": "MIT",
+      "keywords": [
+        "compaction",
+        "memory",
+        "hooks",
+        "context",
+        "constraints",
+        "debugging",
+        "testing"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "1solomonwakhungu/compact-ledger",
+        "sha": "6cdccfa9a0f46ea0d160f24af343f33268077890"
+      }
     }
   ]
 }
