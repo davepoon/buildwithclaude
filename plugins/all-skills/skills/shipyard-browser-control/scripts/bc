@@ -1,0 +1,6 @@
+#!/bin/sh
+# Unix wrapper; on Windows run: python bc.py <command>
+# Imports bc as a module (not `python3 bc.py`) so Python caches its bytecode: ~100 ms less per command.
+# Git Bash / MSYS / Cygwin: python3 there is usually the Microsoft Store stub, so use python.
+case "${OSTYPE:-}" in msys*|cygwin*) py=python ;; *) py=python3 ;; esac
+exec "$py" -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); import bc; bc.entry()' "$(dirname "$0")" "$@"
