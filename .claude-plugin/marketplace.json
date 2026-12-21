@@ -10103,14 +10103,14 @@
     {
       "name": "shabash",
       "description": "Write your daily standup and brag doc from your Claude Code and Codex sessions. Find an old session from a word you remember and get the command to resume it, export a session as markdown, and check what your agent finished against what you asked. One Python script reads your local session history and runs read-only git commands; it makes no network calls. /keep changes one setting (cleanupPeriodDays in ~/.claude/settings.json) only after you say yes, with a backup. Free.",
-      "version": "0.4.4",
+      "version": "0.4.5",
       "author": {
         "name": "Shabash",
         "url": "https://shabash.tech"
       },
       "homepage": "https://shabash.tech/plugins/?utm_source=buildwithclaude&utm_medium=plugin_directory",
       "repository": "https://github.com/shabash-dev/shabash-plugins",
-      "license": "SEE LICENSE IN LICENSE",
+      "license": "MIT",
       "keywords": [
         "standup",
         "brag-doc",
@@ -10126,7 +10126,7 @@
         "source": "git-subdir",
         "url": "https://github.com/shabash-dev/shabash-plugins.git",
         "path": "plugins/shabash",
-        "sha": "35dfd0e7132f7879ba6bf3e4e3c2195bed2dae17"
+        "sha": "3b27200f6ee1a7e7169d487fcee03eb8e4de15d0"
       }
     }
   ]
