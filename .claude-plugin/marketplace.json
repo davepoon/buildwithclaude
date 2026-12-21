@@ -9833,6 +9833,30 @@
         "path": "plugins/local-business-leads",
         "sha": "3670493ea5360c65ccd4172709b60564a516800b"
       }
+    },
+    {
+      "name": "leadsets",
+      "description": "B2B contact data for AI agents: search people and companies, enrich records, verify work emails, and scrape public company and careers pages through the hosted Leadsets remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Leadsets",
+        "url": "https://www.leadsets.ai"
+      },
+      "repository": "https://github.com/leadsets/leadsets-mcp",
+      "homepage": "https://www.leadsets.ai",
+      "license": "MIT",
+      "keywords": [
+        "b2b",
+        "prospecting",
+        "leads",
+        "sales",
+        "enrichment",
+        "email-verification",
+        "mcp",
+        "leadsets"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/leadsets"
     }
   ]
 }
