@@ -9728,6 +9728,33 @@
       }
     },
     {
+      "name": "throng",
+      "description": "Keep Claude working when a repository check fails. Throng 0.6.0 adds a Stop hook that automatically runs the installed Throng CLI after edits, reuses cached test results, and returns failing tests to Claude for up to three repair attempts. Use its verify command for local checks or request isolated coding swarms that require approval before applying a patch. Requires Node.js 18+, Git and Throng 0.6.0 on PATH. Repository checks run local commands; model-backed swarms may incur provider charges.",
+      "version": "0.6.0",
+      "author": {
+        "name": "Matthew Busel",
+        "url": "https://github.com/Mattbusel"
+      },
+      "homepage": "https://github.com/Mattbusel/throng/tree/09ed2c2d70a4cf93e246044525a6bfd70e3fe3c3/editors/claude-code",
+      "repository": "https://github.com/Mattbusel/throng",
+      "license": "MIT",
+      "keywords": [
+        "verification",
+        "testing",
+        "stop-hook",
+        "cached-checks",
+        "agent-swarms",
+        "mcp"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Mattbusel/throng.git",
+        "path": "editors/claude-code",
+        "sha": "09ed2c2d70a4cf93e246044525a6bfd70e3fe3c3"
+      }
+    },
+    {
       "name": "throng-review",
       "description": "Check a saved Throng pull request report against the current Git commit, merge base, changed lines, reviewer counts and test result. The verify-pull-request skill flags stale reports offline with Node.js 20+ and Git. A new review runs local tests and sends the committed diff to the requested Claude Code or Codex CLI.",
       "version": "1.0.0",
