@@ -10338,6 +10338,34 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "scrapingrabbit",
+      "description": "Public web data as JSON through the ScrapingRabbit API: YouTube, TikTok and X transcripts, YouTube comments and channels, Instagram and TikTok profiles, Amazon and Walmart products, Google News, Maps and Trends, and SEO checks. One skill and one local stdio MCP server, started with npx and pinned to an exact scrapingrabbit-mcp version; every tool is read-only. Needs a ScrapingRabbit API key (free account, 1,000 credits, no card; calls that return data cost credits, failed calls are free) and sends the key and your inputs only to api.scrapingrabbit.com. No hooks.",
+      "version": "0.3.0",
+      "author": {
+        "name": "ScrapingRabbit",
+        "url": "https://scrapingrabbit.com"
+      },
+      "homepage": "https://scrapingrabbit.com/docs",
+      "repository": "https://github.com/scrapingrabbit/scrapingrabbit-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "web-data",
+        "youtube-transcript",
+        "tiktok",
+        "instagram",
+        "amazon",
+        "seo",
+        "research"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "scrapingrabbit/scrapingrabbit-claude-plugin",
+        "sha": "b13a73e539c0574033a2db20e4423caf3c4b0faa"
+      }
     }
   ]
 }
