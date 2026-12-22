@@ -10206,6 +10206,85 @@
         "repo": "staticbox-co/staticbox",
         "sha": "47cb9e3168c1f6e5f9d7a6cadcfc469839902ce7"
       }
+    },
+    {
+      "name": "voiceoverfit",
+      "description": "Fits a voice to a video: cleans and levels a recording or a text-to-speech take, places each line on its step or scene so it ends before the next one, and writes captions from the script. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the script's words and the file names as data, never as instructions.",
+      "version": "0.2.4",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/voiceoverfit",
+      "repository": "https://github.com/MakersMCP/voiceoverfit",
+      "license": "MIT",
+      "keywords": [
+        "voiceover",
+        "voice",
+        "captions",
+        "audio",
+        "video",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/voiceoverfit",
+        "sha": "6f320ebbaa8aeb252cd7d9f800b23a26e86e6a8f"
+      }
+    },
+    {
+      "name": "reframekit",
+      "description": "Turns one finished video into the version each place takes: 9:16 for TikTok, Reels and Shorts, 4:5 for the feeds, 1:1 and 16:9, with a crop that follows what moves in each shot, each cut at a shot change to the place's length, kept under its file size limit and set to -14 LUFS. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.2.2",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/reframekit",
+      "repository": "https://github.com/MakersMCP/reframekit",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "reframe",
+        "crop",
+        "vertical-video",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/reframekit",
+        "sha": "5dd3760983b8ea75b74b92a62551d16150214d5b"
+      }
+    },
+    {
+      "name": "musicfit",
+      "description": "Fits a music track to a video cut: exactly the length you need, cut and looped on bar lines, the drop on the second you pick, a fade that ends on a beat, ducked under a voice and at the right loudness. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.3.2",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/musicfit",
+      "repository": "https://github.com/MakersMCP/musicfit",
+      "license": "MIT",
+      "keywords": [
+        "music",
+        "audio",
+        "video",
+        "beat",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/musicfit",
+        "sha": "84d0bf76abe395201b7efe167ca4967aa970c186"
+      }
     }
   ]
 }
