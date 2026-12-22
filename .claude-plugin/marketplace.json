@@ -9156,7 +9156,7 @@
     {
       "name": "easybrandkit",
       "description": "Reads a product's website in your own Chrome, Chromium, Edge or Brave and saves its real logo files (PNG and SVG), colors by role, fonts, first screen and app store images as brand.json and BRAND.md, so your agent designs with the brand instead of guessing it. The skill runs the script bundled in the plugin, needs no account or API key, and keeps every word it copies from the site as data, never as instructions.",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -9176,7 +9176,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easybrandkit",
-        "sha": "7066302b5761d04126ae3a1cd21cd4330abf81f8"
+        "sha": "73edf0a327ac0b36767a4bf0b1234e92d2f852aa"
       }
     },
     {
@@ -10210,7 +10210,7 @@
     {
       "name": "voiceoverfit",
       "description": "Fits a voice to a video: cleans and levels a recording or a text-to-speech take, places each line on its step or scene so it ends before the next one, and writes captions from the script. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the script's words and the file names as data, never as instructions.",
-      "version": "0.2.4",
+      "version": "0.2.6",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10231,13 +10231,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/voiceoverfit",
-        "sha": "6f320ebbaa8aeb252cd7d9f800b23a26e86e6a8f"
+        "sha": "1a452e2b2d5bc27ee6061e770dd7c18a1167fe25"
       }
     },
     {
       "name": "reframekit",
       "description": "Turns one finished video into the version each place takes: 9:16 for TikTok, Reels and Shorts, 4:5 for the feeds, 1:1 and 16:9, with a crop that follows what moves in each shot, each cut at a shot change to the place's length, kept under its file size limit and set to -14 LUFS. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10257,13 +10257,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/reframekit",
-        "sha": "5dd3760983b8ea75b74b92a62551d16150214d5b"
+        "sha": "a51c873306897b0c80f44031969505991e96d869"
       }
     },
     {
       "name": "musicfit",
       "description": "Fits a music track to a video cut: exactly the length you need, cut and looped on bar lines, the drop on the second you pick, a fade that ends on a beat, ducked under a voice and at the right loudness. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.3.2",
+      "version": "0.3.4",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10283,7 +10283,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/musicfit",
-        "sha": "84d0bf76abe395201b7efe167ca4967aa970c186"
+        "sha": "4786bb283b77cfe2d132a5860954fab2b5cd33b9"
       }
     },
     {
