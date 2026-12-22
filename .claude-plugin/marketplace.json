@@ -10338,6 +10338,35 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "local-business-data",
+      "description": "Bring your list or CSV of US businesses and fill in what's missing: phone numbers, websites, opening hours, owners and business emails where found. Check each business is still open at its address, flag the ones that closed or moved, and see every change before you export to your CRM. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
+      "version": "0.1.1",
+      "author": {
+        "name": "VOYGR",
+        "url": "https://voygr.tech"
+      },
+      "homepage": "https://github.com/voygr-tech/local-business-data",
+      "repository": "https://github.com/voygr-tech/local-business-data",
+      "license": "MIT",
+      "keywords": [
+        "data-enrichment",
+        "enrich",
+        "fill-missing-fields",
+        "verify-address",
+        "csv",
+        "crm-enrichment",
+        "local-business",
+        "mcp"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/voygr-tech/local-business-data.git",
+        "path": "plugins/local-business-data",
+        "sha": "4c8554701642d1521017e00c00c0cf82e4004400"
+      }
     }
   ]
 }
