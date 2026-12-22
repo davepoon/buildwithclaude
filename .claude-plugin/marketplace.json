@@ -9078,6 +9078,32 @@
       }
     },
     {
+      "name": "browser-sense",
+      "description": "Lets Claude Code use a real Chrome and wait for a page to change: you sign in, a build finishes, a message arrives, and Claude carries on. No model runs while it waits. Also takes screenshots, records video and turns motion into one picture. One skill with bundled Python scripts on top of Microsoft's Playwright CLI; no hooks, no MCP server, no account or API key. A one-time setup (about a minute, no admin rights) downloads the Playwright CLI into your own folders. It uses a separate browser unless you connect your own Chrome through Microsoft's Playwright Extension; then Claude can open tabs where you are signed in. browser-sense itself sends nothing; what Claude looks at goes to Anthropic, like everything else it reads.",
+      "version": "1.0.6",
+      "author": {
+        "name": "Aryaveer",
+        "url": "https://github.com/Veer376"
+      },
+      "homepage": "https://veer376.github.io/browser-sense/",
+      "repository": "https://github.com/Veer376/browser-sense",
+      "license": "Apache-2.0",
+      "keywords": [
+        "browser",
+        "chrome",
+        "browser-automation",
+        "playwright",
+        "human-in-the-loop",
+        "skill"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "github",
+        "repo": "Veer376/browser-sense",
+        "sha": "834287b0aae2c4ab4638210385a2c4b8db8b7cd2"
+      }
+    },
+    {
       "name": "browser-cli",
       "description": "Lets Claude Code drive the browsers you are already signed into (Chrome, Arc, Brave, Edge or Firefox) through the browser CLI: open sites, click, type, read pages, take screenshots and capture console and network traffic, each agent in its own tabs. Needs the CLI: npm install -g @phnx-labs/browser-cli.",
       "version": "0.2.26",
