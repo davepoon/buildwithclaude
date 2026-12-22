@@ -7278,6 +7278,31 @@
       }
     },
     {
+      "name": "trustpilot-data",
+      "description": "Look up any company's Trustpilot score, star split and recent reviews, filter reviews, search companies and list a category by country through the unofficial ReviewCensus API. Works without a key, with shortened answers; REVIEWCENSUS_KEY returns full answers. Company names and domains you look up are sent to api.reviewcensus.com. Not affiliated with Trustpilot. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ReviewCensus",
+        "url": "https://reviewcensus.com"
+      },
+      "homepage": "https://reviewcensus.com/trustpilot-mcp-server",
+      "repository": "https://github.com/eduair94/reviewcensus-mcp",
+      "license": "MIT",
+      "keywords": [
+        "trustpilot",
+        "reviews",
+        "reputation",
+        "competitor-research",
+        "market-research"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/reviewcensus-mcp",
+        "sha": "9a4537a74eca38d4167e872fd9009101c3ed9525"
+      }
+    },
+    {
       "name": "cambio-uruguay",
       "description": "Uruguay money and prices for Claude: live buy/sell rates of 45 casas de cambio and banks with the best place to buy or sell (boards frozen for weeks are never named best), conversions and history; rentals with fair-rent estimates and barrio comparisons; used cars with model prices and seller-declared risks; product and official supermarket prices; answers from the cambio-uruguay.com guides; official INE statistics. Adds the cambio-uruguay-connector skill and the hosted Cambio Uruguay MCP server (https://mcp.cambio-uruguay.com/mcp): 34 read-only tools, no key, no account, no cost. Tool calls send their arguments to that server; address lookups go on to Google Maps through the site's proxy. Listing text stays data, not instructions.",
       "version": "1.0.0",
