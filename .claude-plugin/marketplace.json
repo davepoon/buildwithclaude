@@ -10338,6 +10338,87 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "arabyhost",
+      "description": "Four website skills for any cPanel host: find why a site is broken, put a project online, stop email going to spam, and check a site before launch. Also connects the hosted ArabyHost MCP server (https://panel.arabyhost.com/mcp): OAuth sign-in on first use, for ArabyHost hosting accounts, a paid service, where you choose the site it can reach and whether it may only read or also change things. The skills work without it. No hooks or scripts.",
+      "version": "1.1.0",
+      "author": {
+        "name": "ArabyHost",
+        "url": "https://arabyhost.com/en/"
+      },
+      "homepage": "https://arabyhost.com/en/ai/",
+      "repository": "https://github.com/arabyhost/arabyhost-mcp",
+      "license": "MIT",
+      "keywords": [
+        "web-hosting",
+        "cpanel",
+        "wordpress",
+        "deploy",
+        "dns",
+        "email-deliverability",
+        "ssl",
+        "arabic"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "arabyhost/arabyhost-mcp",
+        "sha": "695770f7ed88880c71f48371f0a14c0c6ee8745d"
+      }
+    },
+    {
+      "name": "arabyhost-domains",
+      "description": "Check whether a domain name is free and what it costs to register, renew or transfer, in Egyptian pounds, Saudi riyals or US dollars. One skill and a hosted read-only MCP server (https://panel.arabyhost.com/mcp/domains) that needs no account and no key; it receives the names you look up and buys nothing. No hooks; the one Python file is a stand-alone example that the skill does not run.",
+      "version": "1.1.0",
+      "author": {
+        "name": "ArabyHost",
+        "url": "https://arabyhost.com/en/"
+      },
+      "homepage": "https://arabyhost.com/en/guides/search-domain-with-ai/",
+      "repository": "https://github.com/arabyhost/arabyhost-domains-mcp",
+      "license": "MIT",
+      "keywords": [
+        "domains",
+        "domain-search",
+        "domain-availability",
+        "whois",
+        "egypt",
+        "arabic",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "arabyhost/arabyhost-domains-mcp",
+        "sha": "6c83b1c23f6effde22ce6ac8de025cf2ed253f0a"
+      }
+    },
+    {
+      "name": "arabybot",
+      "description": "Two WhatsApp Business skills: write a message template that follows Meta's rules, in Arabic or English, and send notifications and one-time codes from your own code through the ArabyBot API (a paid service, with your own API key kept in your environment). Writing templates needs no account. No hooks, no scripts, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ArabyBot",
+        "url": "https://arabybot.com/?lang=en"
+      },
+      "homepage": "https://arabybot.com/developers?lang=en",
+      "repository": "https://github.com/arabybot/arabybot-mcp",
+      "license": "MIT",
+      "keywords": [
+        "whatsapp",
+        "whatsapp-business-api",
+        "whatsapp-templates",
+        "otp",
+        "notifications",
+        "arabic"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "arabybot/arabybot-mcp",
+        "sha": "fb12d1aa580f6ba4c8c7b660e56afc26860d3f8c"
+      }
     }
   ]
 }
