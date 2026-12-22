@@ -10313,6 +10313,31 @@
         "repo": "pincastFM/pincast-skills",
         "sha": "86ec0c8be1c300154aaf0b877780ba521f4da461"
       }
+    },
+    {
+      "name": "spotify-data",
+      "description": "Read Spotify play counts, monthly listeners, charts by country, daily stream history, playlists and ISRC lookups through the unofficial Spotify Data API (spotify.checkleaked.cc). Every lookup needs a SPOTIFY_API_KEY and sends the looked-up names, links or IDs to spotify-proxy.checkleaked.cc; the free trial needs no card. Not affiliated with Spotify. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked",
+        "url": "https://spotify.checkleaked.cc"
+      },
+      "homepage": "https://spotify.checkleaked.cc/spotify-mcp-server",
+      "repository": "https://github.com/eduair94/spotify-data-mcp",
+      "license": "MIT",
+      "keywords": [
+        "spotify",
+        "play-count",
+        "monthly-listeners",
+        "charts",
+        "music-data"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/spotify-data-mcp",
+        "sha": "d99effca869232ab59f69f75b32902edb5903369"
+      }
     }
   ]
 }
