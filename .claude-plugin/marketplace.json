@@ -10338,6 +10338,34 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "shortcron",
+      "description": "Make faceless shorts for TikTok, Reels and YouTube from one sentence. Claude writes the script and draws a flat picture for every scene; Shortcron adds a voice and word-by-word captions and renders a 1080x1920 MP4 on your computer. Adds one skill and one local MCP server; no hooks, and it never posts. The plugin files are open (MIT), the video tools are a paid package: launch.py downloads one wheel from app.shortcron.com with your key and checks its SHA-256, and PyPI packages are pinned by version and hash. Script text goes to app.shortcron.com, which makes the voice with Microsoft Azure. Needs uv and ffmpeg. 7-day free trial (card needed), then $9.90 a month, or $29 once. Tested on Windows; Mac and Linux are not tested yet.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Shortcron",
+        "url": "https://shortcron.com"
+      },
+      "homepage": "https://shortcron.com",
+      "repository": "https://github.com/Noxxider/shortcron",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "shorts",
+        "faceless",
+        "tiktok",
+        "youtube-shorts",
+        "captions",
+        "voiceover",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "Noxxider/shortcron",
+        "sha": "bdd1b97165395a2a76d6cb4688f1fc711f9f5ac6"
+      }
     }
   ]
 }
