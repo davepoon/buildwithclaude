@@ -10338,6 +10338,29 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "claude-mem",
+      "description": "Local-first persistent memory for AI coding agents via Claude-Mem MCP (pinned npx -y claude-mem@17.18.1 mcp over stdio, zero cloud account or API key required; optional hosted OAuth 2.1 endpoint at https://cmem.ai/api/mcp). Stores session observations locally in SQLite with FTS5 hybrid search and recalls context across conversations.",
+      "version": "17.18.1",
+      "author": {
+        "name": "ajsai47",
+        "url": "https://github.com/ajsai47"
+      },
+      "homepage": "https://github.com/thedotmack/claude-mem",
+      "repository": "https://github.com/thedotmack/claude-mem",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "persistent-memory",
+        "sqlite",
+        "fts5",
+        "context",
+        "mcp",
+        "claude-mem"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/claude-mem"
     }
   ]
 }
