@@ -10099,6 +10099,34 @@
         "repo": "wesleysmyth/receipts",
         "sha": "ece1f9ded93a193c7c261e9ad291b4fe65f4fbcb"
       }
+    },
+    {
+      "name": "pincast",
+      "description": "Build scavenger hunts, walking tours, park and mural trails, and check-in stamp apps where people collect a card at each place they find. Includes one skill (the Placecard v1 API rules and eight calls, synced from docs.pincast.fm/skill.md) and the hosted Pincast remote MCP server at https://mcp.pincast.fm/mcp (search docs, explain error codes, list apps, and write and read a test app's card sets and collects). Your app decides when a person found a place; Pincast keeps the card sets, each collect and sign-in, and one Pincast account holds a person's cards in Placecard. Connects with no credentials; key tools use a test key only (live keys are refused), list_my_apps uses OAuth on first use, and building on Pincast is free. No hooks or bundled scripts.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Pincast",
+        "url": "https://pincast.fm"
+      },
+      "homepage": "https://docs.pincast.fm",
+      "repository": "https://github.com/pincastFM/pincast-skills",
+      "license": "MIT",
+      "keywords": [
+        "pincast",
+        "placecard",
+        "collectible-cards",
+        "scavenger-hunt",
+        "walking-tour",
+        "stamps",
+        "badges",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "pincastFM/pincast-skills",
+        "sha": "86ec0c8be1c300154aaf0b877780ba521f4da461"
+      }
     }
   ]
 }
