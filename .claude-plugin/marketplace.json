@@ -25,6 +25,29 @@
   },
   "plugins": [
     {
+      "name": "slf-guardian",
+      "description": "Pre-action security checks for AI coding agents: packages, commands, generated code, prompt injection, domains, sites, MCP servers and data leaks through the hosted SLF Guardian MCP server (8 tools; returns pass/warn/review/block).",
+      "version": "1.0.0",
+      "author": {
+        "name": "SLF Guardian",
+        "url": "https://slfguardian.com"
+      },
+      "repository": "https://github.com/slfguardian/slf-guardian-plugins",
+      "homepage": "https://slfguardian.com",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "supply-chain",
+        "packages",
+        "mcp",
+        "code-review",
+        "prompt-injection",
+        "agent-security"
+      ],
+      "category": "quality-security",
+      "source": "./plugins/slf-guardian"
+    },
+    {
       "name": "subagent-gate",
       "description": "Zero-dependency PreToolUse policy gate for Claude Code subagent spawns. Enforces explicit model, effort, and lean subagent_type before spawn; fails open by design with a 10-minute loop breaker and offline JSONL transcript verifier.",
       "version": "0.1.0",
