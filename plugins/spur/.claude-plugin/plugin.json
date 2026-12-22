@@ -1,0 +1,24 @@
+{
+  "name": "spur",
+  "description": "WhatsApp, Instagram, Messenger, live chat and email marketing and support for AI agents: send WhatsApp broadcasts, draft and submit templates, build Spur and Shopify segments, manage contacts, and read and answer inbox conversations through Spur's hosted remote MCP server.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Spur",
+    "url": "https://www.spurnow.com"
+  },
+  "repository": "https://github.com/spurnow/spur-mcp",
+  "homepage": "https://www.spurnow.com/mcp",
+  "license": "MIT",
+  "keywords": [
+    "whatsapp",
+    "instagram",
+    "messenger",
+    "marketing",
+    "customer-support",
+    "broadcasts",
+    "crm",
+    "shopify",
+    "mcp",
+    "spur"
+  ]
+}
