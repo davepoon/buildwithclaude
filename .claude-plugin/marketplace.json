@@ -10338,6 +10338,34 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "bay-area-ai-events",
+      "description": "Pull Bay Area AI events (Cerebral Valley sheet, 22 Luma community calendars, public web feeds) into one deduplicated ICS file for Google Calendar, Outlook or Apple Calendar, with reminders 14 and 7 days ahead, and rank them against your goals. Python stdlib only, no API keys, no logins. One skill plus bundled scripts; no hooks, no MCP server.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Anton Dziatkovskii",
+        "url": "https://github.com/tonydzi"
+      },
+      "homepage": "https://github.com/tonydzi/bay-area-ai-events",
+      "repository": "https://github.com/tonydzi/bay-area-ai-events",
+      "license": "MIT",
+      "keywords": [
+        "events",
+        "calendar",
+        "ics",
+        "san-francisco",
+        "bay-area",
+        "ai",
+        "hackathons",
+        "luma"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "tonydzi/bay-area-ai-events",
+        "sha": "a7f92d3689fc937d90848e7a54dbbe819b18ab95"
+      }
     }
   ]
 }
