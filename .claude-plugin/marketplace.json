@@ -10263,7 +10263,7 @@
     {
       "name": "musicfit",
       "description": "Fits a music track to a video cut: exactly the length you need, cut and looped on bar lines, the drop on the second you pick, a fade that ends on a beat, ducked under a voice and at the right loudness. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10283,7 +10283,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/musicfit",
-        "sha": "92770c11daa37822c40682dcbb3e206d09fb467e"
+        "sha": "36e67f8695448cf5ff9c178a82948920dbe3bead"
       }
     },
     {
