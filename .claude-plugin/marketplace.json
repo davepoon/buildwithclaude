@@ -10338,6 +10338,30 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "halthook",
+      "description": "Three hooks: deny deletes and git commands that would destroy work git cannot restore, deny reading .env files and private keys, and send back replies that claim passing tests when no command ran. Runs Node scripts on PreToolUse (Bash, PowerShell, Read, Grep) and Stop; the only program they start is git. No network calls.",
+      "version": "0.2.0",
+      "author": {
+        "name": "ReSeorch.AI",
+        "url": "https://reseorch-ai.com"
+      },
+      "homepage": "https://github.com/DLAte-1201/halthook",
+      "repository": "https://github.com/DLAte-1201/halthook",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "safety",
+        "secrets",
+        "guardrails"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "DLAte-1201/halthook",
+        "sha": "9bc3c8801b4fac00b2e18b6c406eb4ada9ecb151"
+      }
     }
   ]
 }
