@@ -7095,6 +7095,35 @@
       }
     },
     {
+      "name": "mirabase",
+      "description": "Connects Claude Code to Mirabase, an open-source context server you can self-host or use hosted: versioned files, cited search and long-term memory shared by several agents. Adds 13 skills, the Mirabase MCP server (https://api.mirabase.io/mcp, or your own server through MIRABASE_API_URL) and three /mirabase:team-* commands. Needs a MIRABASE_API_KEY and Node.js 18+. Hooks: at session start it reads your Space's memory and recent changes; every 20 messages, before compaction and at session end it saves the user and assistant text of the conversation to that server, with likely credentials masked first. MIRABASE_CAPTURE=off stops the saving, MIRABASE_RECALL=off stops the reading, and without a key nothing is sent.",
+      "version": "0.11.8",
+      "author": {
+        "name": "Mirabase",
+        "url": "https://mirabase.io"
+      },
+      "homepage": "https://mirabase.io/developers/skills",
+      "repository": "https://github.com/mirabase/skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "context",
+        "files",
+        "versions",
+        "knowledge-base",
+        "search",
+        "multi-agent",
+        "mcp",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "mirabase/skills",
+        "sha": "c2bcf6d589ce979cf508501b7efd06554f715b4f"
+      }
+    },
+    {
       "name": "mz-memory",
       "description": "Cross-session project memory kept in .mz/memory/MEMORY.md: hooks inject pinned notes and recent work at session start, after /clear and after compaction, add the entries that match each prompt, and log finished tasks at session end. Also collects lessons from your corrections and promotes recurring ones into project rules. Background curation calls claude -p and can be turned off.",
       "version": "0.67.0",
