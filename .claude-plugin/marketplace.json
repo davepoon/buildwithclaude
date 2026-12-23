@@ -10338,6 +10338,31 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "agent-undelete",
+      "description": "Recovers deleted files from local Claude Code and Codex session logs. Lists files that are in the logs but no longer on the disk, rebuilds them into a new folder and marks each one as complete, outdated or partial. Works offline and never changes a log. One skill; the Python command it uses (Python 3.9+, no dependencies) is fetched from the same repository with uvx after asking the user.",
+      "version": "0.2.0",
+      "author": {
+        "name": "AurumK",
+        "url": "https://github.com/whotakeaurumk"
+      },
+      "homepage": "https://github.com/whotakeaurumk/agent-undelete",
+      "repository": "https://github.com/whotakeaurumk/agent-undelete",
+      "license": "MIT",
+      "keywords": [
+        "file-recovery",
+        "undelete",
+        "session-logs",
+        "backup",
+        "codex"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "whotakeaurumk/agent-undelete",
+        "sha": "7c63364a26adc6a79974ce921a0896082b772fc5"
+      }
     }
   ]
 }
