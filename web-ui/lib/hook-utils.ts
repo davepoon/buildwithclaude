@@ -92,6 +92,18 @@ function getScriptExtension(language?: string): string {
 }
 
 /**
+ * Add a bash shebang to exported bash scripts that lack one.
+ * Without it the hook runs under /bin/sh, and dash (Debian, Ubuntu) rejects
+ * bash syntax with exit code 2, which Claude Code treats as "block the tool".
+ */
+function withShebang(script: string, language?: string): string {
+  if (script.startsWith('#!') || (language && language !== 'bash')) {
+    return script
+  }
+  return `#!/bin/bash\n${script}`
+}
+
+/**
  * Generate JSON configuration for a hook.
  *
  * For simple scripts (<=3 lines), the command is inlined.
@@ -184,7 +196,7 @@ export function generateHookConfig(
 
   return {
     config,
-    scriptContent: script && !simple ? script : null,
+    scriptContent: script && !simple ? withShebang(script, hook.language) : null,
     isSimple: simple
   }
 }
