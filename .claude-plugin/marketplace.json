@@ -10237,7 +10237,7 @@
     {
       "name": "reframekit",
       "description": "Turns one finished video into the version each place takes: 9:16 for TikTok, Reels and Shorts, 4:5 for the feeds, 1:1 and 16:9, with a crop that follows what moves in each shot, each cut at a shot change to the place's length, kept under its file size limit and set to -14 LUFS. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.2.4",
+      "version": "0.3.3",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10257,7 +10257,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/reframekit",
-        "sha": "bcedcc06f1a16d1e52d92c92ceeb76dcc1fd1787"
+        "sha": "6efb50da59e21b80823b5a8ca6d2343515208a95"
       }
     },
     {
