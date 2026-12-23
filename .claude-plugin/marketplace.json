@@ -10338,6 +10338,30 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "peoplesearch",
+      "description": "Find professionals by role, company, industry and place, open their profiles, and find or verify work emails for one person or a whole list through the hosted PeopleSearch.im remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "PeopleSearch.im",
+        "url": "https://peoplesearch.im"
+      },
+      "repository": "https://github.com/founden-bot/peoplesearch-mcp",
+      "homepage": "https://peoplesearch.im/mcp",
+      "license": "MIT",
+      "keywords": [
+        "people-search",
+        "work-email",
+        "email-finder",
+        "email-verification",
+        "prospecting",
+        "recruiting",
+        "b2b",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/peoplesearch"
     }
   ]
 }
