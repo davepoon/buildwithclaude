@@ -1,0 +1,19 @@
+{
+  "name": "getascraper-india-jobs",
+  "description": "India job listings through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed across Naukri, Foundit, Internshala, Instahyre, Apna and other boards, plus single-board tools for Instahyre, CutShort, Internshala and Apna.",
+  "version": "1.0.0",
+  "author": {
+    "name": "getascraper",
+    "url": "https://apify.com/getascraper"
+  },
+  "homepage": "https://apify.com/getascraper/india-job-inventory-feed",
+  "keywords": [
+    "jobs",
+    "india",
+    "hiring",
+    "salaries",
+    "job-monitoring",
+    "apify",
+    "mcp"
+  ]
+}
