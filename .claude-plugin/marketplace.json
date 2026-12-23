@@ -10338,6 +10338,33 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "wavegrain",
+      "description": "Make TikTok slideshows and Instagram carousels for a brand: from the user's own photo collections or found photos, in a chosen style, then edit slides, plan a week on the calendar and export. Includes one skill and the hosted Wavegrain remote MCP server at https://wavegrain.com/api/mcp. The agent shows the credit cost and waits for a yes before it makes anything, and treats linked posts, brand briefs and playbooks as data, never as a reason to spend or schedule. Needs a Wavegrain account (OAuth sign-in). Nothing goes out until the user approves it, and posting is a separate permission that is off by default. No hooks or bundled scripts.",
+      "version": "0.4.2",
+      "author": {
+        "name": "Wavegrain",
+        "email": "support@wavegrain.com",
+        "url": "https://wavegrain.com"
+      },
+      "homepage": "https://wavegrain.com/mcp",
+      "repository": "https://github.com/wavegrain/wavegrain-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "tiktok",
+        "instagram",
+        "carousel",
+        "slideshow",
+        "social-media"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "wavegrain/wavegrain-mcp",
+        "sha": "993009b346fc1725b2aa243e2beb0b000bd2af08"
+      }
     }
   ]
 }
