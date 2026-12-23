@@ -10338,6 +10338,31 @@
         "repo": "eduair94/spotify-data-mcp",
         "sha": "d99effca869232ab59f69f75b32902edb5903369"
       }
+    },
+    {
+      "name": "studiorouter",
+      "description": "Make and edit AI videos, images and audio with models from multiple providers through the hosted Studio Router MCP server (https://api.studiorouter.com/mcp, browser sign-in). No subscription and no markup on generations: you pay from prepaid credit, the agent tells you the price before generating, and failed generations are free. One skill; no hooks or scripts.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Studio Router",
+        "url": "https://studiorouter.com"
+      },
+      "homepage": "https://studiorouter.com/connect",
+      "repository": "https://github.com/studiorouter/skills",
+      "license": "MIT",
+      "keywords": [
+        "video-generation",
+        "image-generation",
+        "audio-generation",
+        "ai-media",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "studiorouter/skills",
+        "sha": "85dfbf1540a8a69ea76c98c44038cfb400237568"
+      }
     }
   ]
 }
