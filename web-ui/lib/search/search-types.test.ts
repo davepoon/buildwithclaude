@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   collapseRelistings,
   makeObjectID,
+  makeSourceObjectID,
+  CONTENT_INDEX_SETTINGS,
   urlForDocument,
   isSearchContentType,
   SEARCH_CONTENT_TYPES,
@@ -122,5 +124,18 @@ describe('collapseRelistings', () => {
     ])
     assert.deepEqual([...kept.keys()], ['pbakaus/impeccable/impeccable', 'someone/impeccable/impeccable'])
     assert.deepEqual([...kept.values()].map((r) => r.id), ['original', 'fork'])
+  })
+})
+
+
+describe('source-neutral search identities and ranking', () => {
+  it('preserves separate records for a local and a community skill with the same slug', () => {
+    const local = makeSourceObjectID('skill', 'design', 'https://github.com/davepoon/buildwithclaude')
+    const community = makeSourceObjectID('skill', 'design', 'https://github.com/community/design')
+    assert.notEqual(local, community)
+    assert.equal(community, makeSourceObjectID('skill', 'design', 'https://github.com/COMMUNITY/design/'))
+  })
+  it('limits default index ranking to relevance and explicit user sorting', () => {
+    assert.deepEqual(CONTENT_INDEX_SETTINGS.rankingRules, ['sort', 'words', 'typo', 'proximity', 'attribute', 'exactness'])
   })
 })

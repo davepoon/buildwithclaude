@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { sortPlugins } from './plugin-sort.ts'
+import { mergePluginSources, sortPlugins } from './plugin-sort.ts'
 import type { UnifiedPlugin } from './plugin-types'
 
 function plugin(name: string, fields: Partial<UnifiedPlugin> = {}): UnifiedPlugin {
@@ -41,5 +41,15 @@ describe('sortPlugins', () => {
     assert.deepEqual(names(sortPlugins(input, 'name')), ['alpha', 'beta'])
     assert.deepEqual(names(sortPlugins(input, 'relevance')), ['alpha', 'beta'])
     assert.deepEqual(names(input), ['beta', 'alpha'])
+  })
+})
+
+
+describe('source-neutral catalog merging', () => {
+  it('preserves same-named skills from different sources regardless of input order', () => {
+    const local = plugin('design', { marketplaceId: 'build-with-claude' })
+    const community = plugin('design', { marketplaceId: 'community' })
+    assert.equal(mergePluginSources([local], [community]).length, 2)
+    assert.equal(mergePluginSources([community], [local]).length, 2)
   })
 })

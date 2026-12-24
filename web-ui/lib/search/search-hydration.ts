@@ -7,11 +7,12 @@ interface SearchIdentity {
 /**
  * Turn ranked hits into full records. Several marketplaces can hold a plugin
  * with the same slug, so a hit is matched on its marketplace first and falls
- * back to type + slug (local items carry no marketplace id).
+ * back to type + slug only for legacy hits without a marketplace.
  */
-export function hydrateHitsByTypeAndSlug<T extends SearchIdentity>(
-  hits: readonly SearchIdentity[],
+export function hydrateHitsByTypeAndSlug<T extends SearchIdentity, H extends SearchIdentity = SearchIdentity>(
+  hits: readonly H[],
   records: readonly T[],
+  fallback?: (hit: H) => T,
 ): T[] {
   const byIdentity = new Map<string, T>()
   for (const record of records) {
@@ -23,7 +24,10 @@ export function hydrateHitsByTypeAndSlug<T extends SearchIdentity>(
   return hits
     .map((hit) => {
       const key = `${hit.type}:${hit.slug}`
-      return byIdentity.get(`${key}:${hit.marketplaceId}`) ?? byIdentity.get(key)
+      const record = hit.marketplaceId
+        ? byIdentity.get(`${key}:${hit.marketplaceId}`)
+        : byIdentity.get(key)
+      return record ?? fallback?.(hit)
     })
     .filter((record): record is T => Boolean(record))
 }

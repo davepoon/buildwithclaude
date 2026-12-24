@@ -4,7 +4,7 @@ import { isSearchContentType } from '@/lib/search/search-types'
 
 export const dynamic = 'force-dynamic'
 
-const SORTS: NonNullable<SearchOptions['sort']>[] = ['relevance', 'stars', 'installs', 'updated']
+const SORTS: NonNullable<SearchOptions['sort']>[] = ['relevance', 'stars', 'installs', 'updated', 'newest', 'oldest', 'name', 'name-desc']
 
 /**
  * GET /api/search — unified search across all content types.
@@ -25,7 +25,15 @@ export async function GET(request: NextRequest) {
   const sort = sortParam && SORTS.includes(sortParam) ? sortParam : 'relevance'
 
   try {
-    const result = await searchContent({ query, type, category, marketplace, limit, offset, sort })
+    const result = await searchContent({
+      keywordsOnly: sp.get('mode') === 'keywords', query: query.slice(0, 500), type, category, marketplace, limit, offset, sort,
+      marketplaceId: sp.get('marketplaceId') || undefined,
+      event: sp.get('event') || undefined,
+      sourceRegistry: sp.get('source') || undefined,
+      verification: sp.get('verification') || undefined,
+      technology: sp.get('technology') || undefined,
+      typeFacets: sp.get('typeFacets') === 'true',
+    })
     return NextResponse.json(
       {
         hits: result.items,
@@ -35,6 +43,7 @@ export async function GET(request: NextRequest) {
         hasMore: result.hasMore,
         facetDistribution: result.facets,
         source: result.source,
+        retrieval: result.retrieval,
       },
       { headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=120' } },
     )
@@ -48,6 +57,7 @@ export async function GET(request: NextRequest) {
       hasMore: false,
       facetDistribution: {},
       source: 'fallback',
-    })
+      error: 'Search is unavailable. Please retry.',
+    }, { status: 503 })
   }
 }

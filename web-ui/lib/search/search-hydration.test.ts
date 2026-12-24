@@ -27,4 +27,13 @@ describe('hydrateHitsByTypeAndSlug', () => {
     ]
     assert.deepEqual(hydrateHitsByTypeAndSlug(hits, records), [records[1]])
   })
+  it('keeps source data when only another marketplace has the same slug', () => {
+    const hit = { type: 'skill', slug: 'design', marketplaceId: 'community' }
+    const local = { ...hit, marketplaceId: 'build-with-claude' }
+    assert.deepEqual(hydrateHitsByTypeAndSlug([hit], [local], h => h), [hit])
+  })
+  it('preserves ranked hits with a source-backed fallback when hydration is unavailable', () => {
+    const hits = [{ type: 'skill', slug: 'first' }, { type: 'skill', slug: 'second' }]
+    assert.deepEqual(hydrateHitsByTypeAndSlug(hits, [], (hit) => hit), hits)
+  })
 })

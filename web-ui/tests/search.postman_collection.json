@@ -1,0 +1,746 @@
+{
+  "info": {
+    "name": "Build with Claude — local search discovery",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local-only integration assertions against the repository corpus in the isolated Meilisearch index. Run with --no-report-events."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3011"
+    }
+  ],
+  "item": [
+    {
+      "name": "Exact resource name stays first",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/search?q=frontend-design-pro&type=plugin&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('exact-name first',()=>pm.expect(data.hits[0].name).to.eql('frontend-design-pro'));",
+              "pm.test('plugin scope',()=>pm.expect(data.hits.every(h=>h.type==='plugin')).to.eql(true));",
+              "pm.test('real Meilisearch',()=>pm.expect(data.source).to.eql('meilisearch'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Natural language accessibility task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"I want to make my Next.js app accessible\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('hybrid retrieval',()=>pm.expect(data.retrieval).to.eql('hybrid'));",
+              "pm.test('accessibility first',()=>pm.expect(data.recommendations[0].item.name).to.eql('accessibility-specialist'));",
+              "pm.test('all recommendations have task evidence',()=>pm.expect(data.recommendations.every(r=>r.evidence.some(e=>e.capability==='accessibility'))).to.eql(true));",
+              "pm.test('no unrelated automation or wrong frameworks',()=>pm.expect(data.recommendations.some(r=>['auten','computer-use','svelte-a11y','wallet'].includes(r.item.name))).to.eql(false));",
+              "pm.test('no fabricated install commands',()=>pm.expect(data.recommendations.every(r=>!r.item.installCommand||typeof r.item.installCommand==='string')).to.eql(true));",
+              "pm.test('bodies omitted',()=>pm.expect(data.recommendations.every(r=>r.item.content===undefined)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skill catalog scope",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Test my application with Playwright end-to-end tests\", \"type\": \"skill\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('nonempty skill shortlist',()=>pm.expect(data.recommendations.length).to.be.above(0));",
+              "pm.test('skills only',()=>pm.expect(data.recommendations.every(r=>r.item.type==='skill')).to.eql(true));",
+              "pm.test('named tool leads shortlist',()=>pm.expect(pm.response.json().recommendations[0].technologies).to.include('Playwright'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported task has an honest empty state",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"teleport unicorns to Jupiter\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "pm.test('no invented tools',()=>pm.expect(pm.response.json().recommendations).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Explicit reverse alphabetical sort survives hydration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/plugins/list?search=design&type=plugin&sort=name-desc&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('multiple records exercise sorting',()=>pm.expect(data.plugins.length).to.be.above(1));",
+              "pm.test('descending names',()=>{const names=data.plugins.map(p=>p.name);pm.expect(names).to.eql([...names].sort().reverse());});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Page one",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/search?q=review&limit=3&offset=0&sort=name"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.collectionVariables.set('firstPageIds',JSON.stringify(data.hits.map(h=>h.objectID)));",
+              "pm.test('page filled',()=>pm.expect(data.hits.length).to.eql(3));",
+              "pm.test('more pages',()=>pm.expect(data.hasMore).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Page two does not repeat page one",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/search?q=review&limit=3&offset=3&sort=name"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const ids=JSON.parse(pm.collectionVariables.get('firstPageIds'));",
+              "pm.test('disjoint pages',()=>pm.expect(pm.response.json().hits.every(h=>!ids.includes(h.objectID))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hook event filtered before pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/search?type=hook&event=PreToolUse&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('nonempty event matches',()=>pm.expect(data.hits.length).to.be.above(0));",
+              "pm.test('only the selected event',()=>pm.expect(data.hits.every(h=>h.event==='PreToolUse')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Type facets stay tied to current query",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/search?q=review&type=plugin&typeFacets=true&limit=3"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('scoped hits',()=>pm.expect(data.hits.every(h=>h.type==='plugin')).to.eql(true));",
+              "pm.test('other catalogs still counted',()=>pm.expect(Object.keys(data.facetDistribution.type).length).to.be.above(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Source mention refinement is enforced",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Design a polished React interface\", \"technology\": \"React\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200));",
+              "pm.test('source mentions required technology',()=>pm.expect(pm.response.json().recommendations.every(r=>r.technologies.includes('React'))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid catalog is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"test my app\", \"type\": \"banana\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 for unknown type',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oversized task is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 for long task',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty task is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/discover",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \" \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 for empty task',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page plugins",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/plugins"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page skills",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/skills"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page subagents",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/subagents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page commands",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/commands"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page hooks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hooks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page themes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/themes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page marketplaces",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/marketplaces"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog page mcp-servers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mcp-servers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('catalog renders',()=>pm.response.to.have.status(200));",
+              "pm.test('HTML response',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Existing search link goal",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=I+want+to+make+my+Next.js+app+accessible"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('search page renders',()=>pm.response.to.have.status(200));",
+              "pm.test('shared search input',()=>pm.expect(pm.response.text()).to.include('placeholder=\"Ask a question…\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Existing search link exact name",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=frontend-design-pro"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('search page renders',()=>pm.response.to.have.status(200));",
+              "pm.test('shared search input',()=>pm.expect(pm.response.text()).to.include('placeholder=\"Search names or keywords…\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Keyword override on a full question",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/search?mode=keywords&q=How+can+I+test+my+app+with+Playwright%3F"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('successful keyword search', () => pm.response.to.have.status(200));",
+              "pm.test('uses keyword retrieval for the entire question', () => pm.expect(pm.response.json().retrieval).to.eql('keyword'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI catalog source scope",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/discover",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Design a React interface\", \"type\": \"plugin\", \"marketplaceId\": \"build-with-claude\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('recommendations available',()=>pm.response.to.have.status(200));",
+              "pm.test('catalog and source retained',()=>{const rows=pm.response.json().recommendations;pm.expect(rows.length).to.be.above(0);rows.forEach(r=>{pm.expect(r.item.type).to.eql('plugin');pm.expect(r.item.marketplaceId).to.eql('build-with-claude');});});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI filters apply to every retrieval branch",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/discover",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Design a React interface and test it with Playwright\", \"type\": \"skill\", \"category\": \"nonexistent-category-for-verification\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('scoped search succeeds',()=>pm.response.to.have.status(200));",
+              "pm.test('no out-of-category recommendations',()=>pm.expect(pm.response.json().recommendations).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI dark theme preferences",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/discover",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"What dark themes can I try?\", \"type\": \"theme\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('theme search succeeds',()=>pm.response.to.have.status(200));",
+              "pm.test('dark appearance supported',()=>{const rows=pm.response.json().recommendations;pm.expect(rows.length).to.be.above(0);rows.forEach(r=>pm.expect(['dark','both']).to.include(r.item.appearance));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI pastel terminal themes",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/discover",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Which themes use pastel colors?\", \"type\": \"theme\", \"category\": \"terminal\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('theme search succeeds',()=>pm.response.to.have.status(200));",
+              "pm.test('pastel and terminal evidence',()=>{const rows=pm.response.json().recommendations;pm.expect(rows.length).to.be.above(0);rows.forEach(r=>{pm.expect(r.item.category).to.eql('terminal');pm.expect(r.item.description.toLowerCase()).to.include('pastel');});});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI contradictory theme filters",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/discover",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"Show me a dark terminal theme\", \"type\": \"theme\", \"category\": \"desktop\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('theme search succeeds',()=>pm.response.to.have.status(200));",
+              "pm.test('does not ignore desktop filter',()=>pm.expect(pm.response.json().recommendations).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

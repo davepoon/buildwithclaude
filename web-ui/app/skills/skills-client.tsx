@@ -1,10 +1,11 @@
 'use client'
 
+import { CatalogDiscovery } from '@/components/catalog-discovery'
 import { CarbonAd } from '@/components/carbon-ad'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { UnifiedPluginCard } from '@/components/unified-plugin-card'
-import { Input } from '@/components/ui/input'
+import { CatalogSearchField, CatalogSearchProvider, CatalogSearchResults } from '@/components/catalog-search'
 import { Sparkles, Store, Loader2 } from 'lucide-react'
 import { FilterBar, FilterHeading, FilterSearch, SingleSelectFilter, CategoryFilter, SortSelect } from '@/components/filter-controls'
 import type { UnifiedPlugin } from '@/lib/plugin-types'
@@ -53,6 +54,8 @@ export default function SkillsPageClient({
   const isFirstRender = useRef(true)
   // Monotonic request id: ignore responses superseded by a newer request.
   const reqIdRef = useRef(0)
+  const explicitSort = useRef(false)
+  const [loadError, setLoadError] = useState(false)
 
   // URL sync
   const searchParams = useSearchParams()
@@ -90,6 +93,7 @@ export default function SkillsPageClient({
     const sortParam = searchParams.get('sort')
 
     if (qParam) {
+      if (!sortParam) setSort('relevance')
       setSearchQuery(qParam)
       setDebouncedSearch(qParam)
     }
@@ -101,6 +105,7 @@ export default function SkillsPageClient({
       setSelectedMarketplace(sourceParam)
     }
     if (sortParam && ['relevance', 'stars', 'installs', 'newest', 'oldest', 'name', 'name-desc'].includes(sortParam)) {
+      explicitSort.current = true
       setSort(sortParam as SortOption)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- only on mount
@@ -119,6 +124,7 @@ export default function SkillsPageClient({
     const fetchFiltered = async () => {
       const reqId = ++reqIdRef.current
       setIsLoading(true)
+      setLoadError(false)
       try {
         const params = new URLSearchParams({
           limit: ITEMS_PER_PAGE.toString(),
@@ -137,6 +143,7 @@ export default function SkillsPageClient({
         }
 
         const response = await fetch(`/api/plugins/list?${params}`)
+        if (!response.ok) throw new Error('Catalog request failed')
         const data = await response.json()
 
         if (reqId !== reqIdRef.current) return // superseded by a newer request
@@ -144,6 +151,7 @@ export default function SkillsPageClient({
         setHasMore(data.hasMore)
         offsetRef.current = data.plugins.length
       } catch (error) {
+        if (reqId === reqIdRef.current) setLoadError(true)
         console.error('Error fetching skills:', error)
       } finally {
         if (reqId === reqIdRef.current) setIsLoading(false)
@@ -184,6 +192,7 @@ export default function SkillsPageClient({
       }
 
       const response = await fetch(`/api/plugins/list?${params}`)
+      if (!response.ok) throw new Error('Catalog request failed')
       const data = await response.json()
 
       if (reqId !== reqIdRef.current) return // superseded by a newer request
@@ -246,6 +255,7 @@ export default function SkillsPageClient({
   }
 
   return (
+    <CatalogSearchProvider query={searchQuery} type="skill" filters={{ category: selectedCategories.join(',') || undefined, marketplaceId: selectedMarketplace }}>
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-12">
         {/* Header: the h1 docks into the sticky filter area while scrolling */}
@@ -260,13 +270,14 @@ export default function SkillsPageClient({
         {/* Search, Marketplace Filter, Category Filter, and Sort */}
         <FilterBar>
           <FilterSearch>
-            <Input
-              type="text"
+            <CatalogSearchField
               placeholder="Search skills..."
               aria-label="Search skills"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-card border-border"
+              onValueChange={(value) => {
+                setSearchQuery(value)
+                if (value.trim() && !explicitSort.current) setSort('relevance')
+              }}
             />
           </FilterSearch>
           {filteredMarketplaces.length > 0 && (
@@ -285,7 +296,7 @@ export default function SkillsPageClient({
           <SortSelect
             value={sort}
             options={SORT_OPTIONS}
-            onChange={(value) => { setSort(value as SortOption); updateURL({ sort: value }) }}
+            onChange={(value) => { explicitSort.current = true; setSort(value as SortOption); updateURL({ sort: value }) }}
           />
           {/* Category multi-select combobox */}
           <CategoryFilter
@@ -295,7 +306,10 @@ export default function SkillsPageClient({
             onChange={(newCats) => { setSelectedCategories(newCats); updateURL({ category: newCats }) }}
           />
         </FilterBar>
+        <CatalogDiscovery type="skill" onSelect={(value) => { setSearchQuery(value); if (!explicitSort.current) setSort('relevance') }} />
+        <CatalogSearchResults>
 
+        {loadError && <p role="alert" className="mb-5 text-sm text-muted-foreground">Could not load this catalog. Change the search or reload to retry.</p>}
         {/* Results count */}
         {(selectedCategories.length > 0 || selectedMarketplace !== 'all' || debouncedSearch) && (
           <p className="text-sm text-muted-foreground mb-6">
@@ -338,7 +352,9 @@ export default function SkillsPageClient({
             </p>
           )}
         </div>
+        </CatalogSearchResults>
       </div>
     </div>
+    </CatalogSearchProvider>
   )
 }

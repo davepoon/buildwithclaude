@@ -166,3 +166,17 @@ describe('resolveMarketplaceCategories', () => {
     assert.deepEqual(resolveMarketplaceCategories(undefined, [], repo), ['devtools', 'productivity'])
   })
 })
+
+
+
+describe('canonical skill paths', () => {
+  it('indexes individual source skills while collapsing compatibility mirrors', async () => {
+    const { selectSkillPaths } = await import('./skill-paths.ts')
+    assert.deepEqual(selectSkillPaths([
+      { path: '.cursor/skills/animate/SKILL.md', sha: 'same' },
+      { path: 'skills/animate/SKILL.md', sha: 'same' },
+      { path: 'skills/design/SKILL.md', sha: 'design' },
+      { path: 'tests/fixtures/unsafe/SKILL.md', sha: 'test' },
+    ]), ['skills/animate/SKILL.md', 'skills/design/SKILL.md'])
+  })
+})

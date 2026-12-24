@@ -5,27 +5,18 @@ import { useRouter } from 'next/navigation'
 import { useDebounce } from './use-debounce'
 
 export interface UseSearchOptions<T> {
-  /** API route to query, e.g. '/api/search'. */
   endpoint: string
-  /** Raw search text; the hook debounces it internally. */
   query: string
-  /** Extra query params (filter state). Use `undefined` for default values so
-   *  they're omitted from the URL/request. Pass a value object — it's compared
-   *  by content, so it need not be referentially stable. */
   params?: Record<string, string | undefined>
-  /** Key holding the array in the JSON response (e.g. 'hits', 'plugins', 'servers'). */
   resultsKey?: string
   pageSize?: number
   initialItems?: T[]
   initialHasMore?: boolean
   debounceMs?: number
-  /** When set, mirrors q + params into the URL via router.replace. */
   urlSync?: { path: string }
-  /** Fetch immediately on mount instead of trusting server-provided initialItems.
-   *  Defaults to true only when no initialItems were given (e.g. the /search page). */
   fetchOnMount?: boolean
+  enabled?: boolean
 }
-
 export interface UseSearchResult<T> {
   items: T[]
   hasMore: boolean
@@ -33,150 +24,107 @@ export interface UseSearchResult<T> {
   error: boolean
   total: number
   facets: Record<string, Record<string, number>>
+  retrieval?: string
   loadMore: () => void
+  retry: () => void
   loadMoreRef: React.RefObject<HTMLDivElement | null>
 }
 
-/**
- * Debounced, paginated, URL-synced search against a JSON endpoint, with an
- * IntersectionObserver for infinite scroll and an AbortController so a slow
- * response can't overwrite a newer query. Extracted from the duplicated logic
- * across the browse pages.
- */
+/** One abortable, paginated search lifecycle. Both reset and pagination share
+ * the request identity so an old page cannot append to a new query. */
 export function useSearch<T = unknown>(opts: UseSearchOptions<T>): UseSearchResult<T> {
-  const {
-    endpoint,
-    query,
-    params,
-    resultsKey = 'hits',
-    pageSize = 24,
-    initialItems = [],
-    initialHasMore = false,
-    debounceMs = 300,
-    urlSync,
-    fetchOnMount,
-  } = opts
-  const shouldFetchOnMount = fetchOnMount ?? initialItems.length === 0
-
+  const { endpoint, query, params, resultsKey = 'hits', pageSize = 24, initialItems, initialHasMore = false, debounceMs = 300, urlSync, fetchOnMount, enabled = true } = opts
   const router = useRouter()
-  const [items, setItems] = useState<T[]>(initialItems)
+  const [items, setItems] = useState<T[]>(initialItems ?? [])
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
-  const [total, setTotal] = useState(initialItems.length)
+  const [total, setTotal] = useState(initialItems?.length ?? 0)
   const [facets, setFacets] = useState<Record<string, Record<string, number>>>({})
-
+  const [retrieval, setRetrieval] = useState<string>()
+  const [revision, setRevision] = useState(0)
   const debouncedQuery = useDebounce(query, debounceMs)
-  // Compare params by content so a fresh object each render doesn't refetch.
-  const paramsKey = useMemo(() => JSON.stringify(params ?? {}), [params])
+  const paramsKey = JSON.stringify(params ?? {})
+  const stableParams = useMemo(() => JSON.parse(paramsKey) as Record<string, string | undefined>, [paramsKey])
+  const loadMoreRef = useRef<HTMLDivElement>(null)
+  const offsetRef = useRef(initialItems?.length ?? 0)
+  const first = useRef(true)
+  const generation = useRef(0)
+  const pending = useRef<AbortController | null>(null)
+  const fetching = useRef(false)
+  const syncPath = urlSync?.path
 
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
-  const offsetRef = useRef(initialItems.length)
-  const isFirstRender = useRef(true)
-  const resetAbortRef = useRef<AbortController | null>(null)
+  const buildQuery = useCallback((offset: number) => {
+    const sp = new URLSearchParams({ limit: String(pageSize), offset: String(offset) })
+    if (debouncedQuery) sp.set('q', debouncedQuery)
+    for (const [key, value] of Object.entries(stableParams)) if (value) sp.set(key, value)
+    return sp.toString()
+  }, [pageSize, debouncedQuery, stableParams])
 
-  const buildQuery = useCallback(
-    (offset: number) => {
-      const sp = new URLSearchParams()
-      sp.set('limit', String(pageSize))
-      sp.set('offset', String(offset))
-      if (debouncedQuery) sp.set('q', debouncedQuery)
-      const p: Record<string, string | undefined> = params ?? {}
-      for (const key of Object.keys(p)) {
-        const value = p[key]
-        if (value) sp.set(key, value)
-      }
-      return sp.toString()
-    },
-    // paramsKey stands in for `params` content; debouncedQuery + pageSize complete it.
-    [pageSize, debouncedQuery, paramsKey], // eslint-disable-line react-hooks/exhaustive-deps
-  )
-
-  // Reset + fetch (and URL sync) whenever the debounced query or filters change.
-  useEffect(() => {
-    if (urlSync) {
-      const qs = buildSyncQuery(debouncedQuery, params)
-      router.replace(qs ? `${urlSync.path}?${qs}` : urlSync.path, { scroll: false })
-    }
-
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      // Skip the initial fetch when the server already provided matching items.
-      if (!shouldFetchOnMount) return
-    }
-
+  const fetchPage = useCallback(async (offset: number, reset: boolean, id: number) => {
     const ac = new AbortController()
-    resetAbortRef.current?.abort()
-    resetAbortRef.current = ac
+    pending.current = ac
+    fetching.current = true
     setLoading(true)
     setError(false)
-
-    fetch(`${endpoint}?${buildQuery(0)}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        const list = (data[resultsKey] ?? []) as T[]
-        setItems(list)
-        setHasMore(Boolean(data.hasMore))
-        setTotal(
-          typeof data.totalHits === 'number'
-            ? data.totalHits
-            : typeof data.total === 'number'
-              ? data.total
-              : list.length,
-        )
-        setFacets(data.facetDistribution ?? {})
-        offsetRef.current = list.length
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (err?.name === 'AbortError') return
+    try {
+      const response = await fetch(`${endpoint}?${buildQuery(offset)}`, { signal: ac.signal })
+      if (!response.ok) throw new Error('Search request failed')
+      const data = await response.json()
+      if (id !== generation.current) return
+      const list = (data[resultsKey] ?? []) as T[]
+      setItems((previous) => reset ? list : [...previous, ...list])
+      setHasMore(Boolean(data.hasMore))
+      setTotal(data.totalHits ?? data.total ?? list.length)
+      setFacets(data.facetDistribution ?? {})
+      setRetrieval(data.retrieval)
+      offsetRef.current = offset + list.length
+    } catch (err) {
+      if (!ac.signal.aborted && id === generation.current) {
         setError(true)
-        setLoading(false)
-      })
-
-    return () => ac.abort()
-  }, [debouncedQuery, paramsKey]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const loadMore = useCallback(() => {
-    if (loading || !hasMore) return
-    setLoading(true)
-    fetch(`${endpoint}?${buildQuery(offsetRef.current)}`)
-      .then((r) => r.json())
-      .then((data) => {
-        const list = (data[resultsKey] ?? []) as T[]
-        setItems((prev) => [...prev, ...list])
-        setHasMore(Boolean(data.hasMore))
-        offsetRef.current += list.length
-        setLoading(false)
-      })
-      .catch(() => {
-        setError(true)
-        setLoading(false)
-      })
-  }, [loading, hasMore, endpoint, buildQuery, resultsKey])
+        setHasMore(false)
+        if (reset) { setItems([]); setFacets({}); setTotal(0) }
+      }
+    } finally {
+      if (id === generation.current) { fetching.current = false; setLoading(false) }
+    }
+  }, [endpoint, buildQuery, resultsKey])
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) loadMore()
-      },
-      { threshold: 0.1, rootMargin: '100px' },
-    )
-    const node = loadMoreRef.current
-    if (node) observer.observe(node)
+    const id = ++generation.current
+    pending.current?.abort()
+    fetching.current = false
+    if (!enabled) { setItems([]); setFacets({}); setTotal(0); setHasMore(false); setLoading(false); setError(false); return }
+    if (syncPath) {
+      const sp = new URLSearchParams(stableParams as Record<string, string>)
+      for (const [key, value] of Object.entries(stableParams)) if (!value) sp.delete(key)
+      sp.delete('typeFacets')
+      if (debouncedQuery) sp.set('q', debouncedQuery)
+      router.replace(sp.size ? `${syncPath}?${sp}` : syncPath, { scroll: false })
+    }
+    if (first.current) {
+      first.current = false
+      if (!(fetchOnMount ?? !initialItems?.length)) return
+    }
+    setItems([])
+    setFacets({})
+    offsetRef.current = 0
+    void fetchPage(0, true, id)
+    return () => { pending.current?.abort() }
+  }, [enabled, debouncedQuery, stableParams, revision, fetchPage, syncPath, router, fetchOnMount, initialItems?.length])
+
+  const loadMore = useCallback(() => {
+    if (!enabled || fetching.current || !hasMore) return
+    void fetchPage(offsetRef.current, false, generation.current)
+  }, [enabled, hasMore, fetchPage])
+  useEffect(() => {
+    const element = loadMoreRef.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) loadMore()
+    }, { rootMargin: '100px' })
+    observer.observe(element)
     return () => observer.disconnect()
-  }, [hasMore, loading, loadMore])
-
-  return { items, hasMore, loading, error, total, facets, loadMore, loadMoreRef }
-}
-
-function buildSyncQuery(query: string, params?: Record<string, string | undefined>): string {
-  const sp = new URLSearchParams()
-  if (query) sp.set('q', query)
-  const p: Record<string, string | undefined> = params ?? {}
-  for (const key of Object.keys(p)) {
-    const value = p[key]
-    if (value) sp.set(key, value)
-  }
-  return sp.toString()
+  }, [loadMore])
+  return { items, hasMore, loading, error, total, facets, retrieval, loadMore, loadMoreRef, retry: () => setRevision((r) => r + 1) }
 }

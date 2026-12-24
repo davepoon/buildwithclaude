@@ -14,9 +14,9 @@ const validTypes: (PluginType | 'all')[] = ['all', 'subagent', 'command', 'hook'
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
 
-  const limit = Math.min(parseInt(searchParams.get('limit') || '50', 10), 100)
-  const offset = parseInt(searchParams.get('offset') || '0', 10)
-  const search = searchParams.get('search') || undefined
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10) || 50))
+  const offset = Math.max(0, parseInt(searchParams.get('offset') || '0', 10) || 0)
+  const search = searchParams.get('search') || searchParams.get('q') || undefined
   const sortParam = searchParams.get('sort') as SortOption | null
   const sort =
     sortParam && PLUGIN_LIST_SORT_OPTIONS.includes(sortParam) ? sortParam : 'relevance'
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     // browse/filter/sort path stays on Postgres.
     const result =
       search && isSearchEnabled()
-        ? await searchPluginsHydrated({ query: search, type, category, marketplaceId, limit, offset })
+        ? await searchPluginsHydrated({ query: search.slice(0, 500), sort, type, category, marketplaceId, limit, offset })
         : await getPluginsPaginated({ limit, offset, search, sort, type, marketplaceId, category })
 
     return NextResponse.json(result, {
@@ -40,8 +40,8 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error fetching plugins:', error)
     return NextResponse.json(
-      { plugins: [], total: 0, limit, offset, hasMore: false },
-      { status: 200 }
+      { plugins: [], total: 0, limit, offset, hasMore: false, error: 'Could not load this catalog. Please retry.' },
+      { status: 503 }
     )
   }
 }

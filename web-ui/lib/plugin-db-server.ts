@@ -11,7 +11,7 @@ import { getAllHooks } from './hooks-server'
 import { getAllSkills } from './skills-server'
 import { getAllPlugins as getLocalPlugins } from './plugins-server'
 
-import { sortPlugins, type SortOption } from './plugin-sort'
+import { mergePluginSources, sortPlugins, type SortOption } from './plugin-sort'
 
 export type { SortOption }
 
@@ -352,7 +352,7 @@ export async function getPluginsPaginated(options: {
             WHEN ${plugins.description} ILIKE ${`%${search}%`} THEN 3
             ELSE 4
           END,
-          COALESCE(${plugins.stars}, 0) DESC
+          ${plugins.name} ASC, ${plugins.slug} ASC
         `
       } else {
         orderBy = asc(plugins.name)
@@ -424,28 +424,7 @@ export async function getPluginsPaginated(options: {
           : undefined,
   }))
 
-  // 4. Merge local and DB plugins (local first for relevance sort)
-  // Deduplicate by name+type (local takes precedence)
-  const seen = new Set<string>()
-  const merged: UnifiedPlugin[] = []
-
-  // Add local plugins first
-  for (const p of localPlugins) {
-    const key = `${p.type}:${p.name.toLowerCase()}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      merged.push(p)
-    }
-  }
-
-  // Add database plugins (skip duplicates)
-  for (const p of dbPlugins) {
-    const key = `${p.type}:${p.name.toLowerCase()}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      merged.push(p)
-    }
-  }
+  const merged = mergePluginSources(localPlugins, dbPlugins)
 
   // 5. Re-sort the merged list
   const sortedMerged = sortPlugins(merged, sort, search)

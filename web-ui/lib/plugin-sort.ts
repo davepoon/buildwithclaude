@@ -76,3 +76,16 @@ export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?:
       return sorted.sort((a, b) => a.name.localeCompare(b.name))
   }
 }
+
+
+/** Same-named resources from different repositories remain distinct. */
+export function mergePluginSources(...sources: UnifiedPlugin[][]): UnifiedPlugin[] {
+  const ranked = sortPlugins(sources.flat(), 'relevance')
+  const unique = new Map<string, UnifiedPlugin>()
+  for (const plugin of ranked) {
+    const source = (plugin.repository || plugin.marketplaceId || plugin.marketplaceName || '').replace(/\/$/, '').toLowerCase()
+    const key = [plugin.type, source, (plugin.slug || plugin.name).toLowerCase()].join(':')
+    if (!unique.has(key)) unique.set(key, plugin)
+  }
+  return [...unique.values()]
+}

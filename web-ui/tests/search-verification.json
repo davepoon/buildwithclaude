@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-03",
+  "scope": "Local verification only; no production deployment",
+  "runtime": {
+    "application": "Next.js 16.1.6 standalone",
+    "url": "http://127.0.0.1:3012",
+    "meilisearch": "1.15.1",
+    "index": "bwc_discovery_content",
+    "corpusDocuments": 956,
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2 (local HuggingFace)",
+    "communityRepositories": [
+      "pbakaus/impeccable",
+      "emilkowalski/skills"
+    ]
+  },
+  "productionBuild": "passed",
+  "typecheck": "passed",
+  "unitTests": {
+    "passed": 95,
+    "failed": 0
+  },
+  "postman": {
+    "requests": 29,
+    "assertionsPassed": 68,
+    "assertionsFailed": 0,
+    "cloudReporting": false,
+    "coverage": [
+      "task recommendations",
+      "exact-name lookup",
+      "scope and technology refinement",
+      "explicit sort after hydration",
+      "pagination",
+      "event filtering",
+      "facet context",
+      "input validation",
+      "eight catalog page render checks",
+      "same search field for direct question and name links"
+    ]
+  },
+  "browserChecks": {
+    "desktop1440x900": "Homepage suggested question returned webapp-testing first inline. Exact name frontend-design-pro returned the plugin first.",
+    "mobile390x844": "Question chips wrap in the search area; document width 390. Input and body have identical computed font families.",
+    "keyboardPalette": "Meta+K followed by Enter selects the Playwright question and shows webapp-testing first.",
+    "skillCatalog": "PDF suggestion populated the existing skills filter on /skills.",
+    "previousDiscoveryEntry": "Empty plugin discovery link redirects to /plugins.",
+    "modeToggle": "AI mode button sits inside the existing field on homepage, palette and results. Enabling shows recommendations, disabling returns keyword results and retains query. Separate Search/AI toggle removed. Mobile width 390 verified.",
+    "catalogSearch": "AI mode renders expanded recommendations in the main results area across all eight catalogs, without dropdowns. Plugins/skills return collections and complete descriptions. Keyword dropdown and see-all behavior verified. Mobile width390 verified. Simulated503 retry recovered.",
+    "communityResourceLinks": "Keyword catalog and AI results link imported resources to their verified upstream source when database hydration is unavailable.",
+    "themeAI": "Dark and pastel suggested questions return metadata-matched recommendations in the main results area. Terminal filter retained. Mobile width390 verified. Theme matching uses curated metadata and supports both-mode appearance.",
+    "aiCardResults": "AI results use catalog cards in responsive grids. Theme previews loaded successfully; native install dialog and collection link copying worked. Plugin cards show actual resource names. Desktop and 390px mobile layouts verified. Long recommendation rows removed.",
+    "dropdownSelection": "Pointer and Enter selection apply the chosen name and filter cards on the current catalog page, closing the dropdown. Selecting Impeccable produced one filtered plugin result and zero window.open calls. Homepage and palette selections navigate to type-scoped keyword results in the same tab.",
+    "homepageInlineAI": "Homepage AI Enter, arrow button and question suggestions reveal existing result cards beneath the hero on /, with All/type filters. Clearing the input restores browse content and returns input focus. Heading document position unchanged. Desktop1440 and mobile390 verified; no horizontal overflow.",
+    "paletteAI": "Palette submit button opens the existing results route. Changing a question on that route refreshes the query and results.",
+    "homepageMotion": "260ms expanding/collapsing region and 240ms card arrival. Reduced motion disables transitions, card animation and smooth scrolling. Simulated503 shows retry and recovers.",
+    "homepageClearSearch": "One Clear search button inside the input before AI mode, shown for nonempty queries in AI and keyword modes. No close button among type filters. Pointer and Enter activation clear the query, collapse inline AI results, restore browsing and retain AI mode with input focus. Verified desktop1440 and mobile390 with no overflow."
+  },
+  "actualEngineOutage": {
+    "action": "Stopped and restarted only bwc-discovery-local",
+    "assertionsPassed": 3,
+    "result": "HTTP 200; source=fallback; exact repository result remained available"
+  },
+  "relevance": {
+    "corpus": 932,
+    "expectedResourceInTop3": {
+      "lexical": 2,
+      "discovery": 5,
+      "tasks": 5
+    },
+    "rows": [
+      {
+        "query": "I want to make my Next.js app accessible",
+        "expected": "subagent__accessibility-specialist",
+        "lexicalRank": null,
+        "discoveryRank": 1
+      },
+      {
+        "query": "Test my application with Playwright end-to-end tests",
+        "expected": "skill__webapp-testing",
+        "lexicalRank": null,
+        "discoveryRank": 1
+      },
+      {
+        "query": "Extract text and tables from PDF documents",
+        "expected": "skill__pdf",
+        "lexicalRank": 1,
+        "discoveryRank": 1
+      },
+      {
+        "query": "Review my code for bugs and security vulnerabilities",
+        "expected": "subagent__code-reviewer",
+        "lexicalRank": null,
+        "discoveryRank": 3
+      },
+      {
+        "query": "frontend-design-pro",
+        "expected": "plugin__frontend-design-pro",
+        "lexicalRank": 1,
+        "discoveryRank": 1
+      }
+    ],
+    "passed": true,
+    "limitation": "Five hand-labeled tasks over repository content; excludes database-only catalog records."
+  },
+  "protectedHomepageFiles": {
+    "paths": [
+      "web-ui/app/page.tsx",
+      "web-ui/app/page-client.tsx"
+    ],
+    "gitDiff": "Server page unchanged. Client adds inline search results, type filters and transitions while retaining hero heading, typography and idle layout."
+  },
+  "limits": [
+    "Local corpus includes repository content plus two public community repositories. Database-only MCP servers, marketplaces and full production catalog coverage require database access and a production crawl/reindex.",
+    "Five hand-labeled relevance tasks do not establish catalog-wide quality or production load performance.",
+    "Technology mentions and source descriptions are not compatibility certifications."
+  ],
+  "sourceNeutralRanking": {
+    "mixedSourceMeilisearchFixture": "passed",
+    "communityResultWinsKeywordAndAI": "passed",
+    "ownershipSwapKeepsRanking": "passed",
+    "sameSlugIndependentResourcesPreserved": "passed",
+    "productionDatabaseCoverage": "Unavailable locally. Full production sync required for source-scoped IDs and new ranking settings."
+  },
+  "designRelevance": {
+    "passed": true,
+    "checks": [
+      {
+        "mode": "keywords",
+        "type": "plugin",
+        "top5": [
+          [
+            "impeccable",
+            "pbakaus/impeccable"
+          ],
+          [
+            "emil",
+            "emilkowalski/skills"
+          ],
+          [
+            "agents-design-experience",
+            "build-with-claude"
+          ],
+          [
+            "anode",
+            "build-with-claude"
+          ],
+          [
+            "frontend-design-pro",
+            "build-with-claude"
+          ]
+        ]
+      },
+      {
+        "mode": "AI",
+        "type": "plugin",
+        "top5": [
+          [
+            "impeccable",
+            "pbakaus/impeccable"
+          ],
+          [
+            "emil",
+            "emilkowalski/skills"
+          ],
+          [
+            "agents-design-experience",
+            "build-with-claude"
+          ],
+          [
+            "frontend-design-pro",
+            "build-with-claude"
+          ],
+          [
+            "lagos-diseno-es",
+            "build-with-claude"
+          ]
+        ]
+      },
+      {
+        "mode": "keywords",
+        "type": "skill",
+        "top5": [
+          [
+            "impeccable",
+            "pbakaus/impeccable"
+          ],
+          [
+            "apple-design",
+            "emilkowalski/skills"
+          ],
+          [
+            "break-ui",
+            "emilkowalski/skills"
+          ],
+          [
+            "emil-design-eng",
+            "emilkowalski/skills"
+          ],
+          [
+            "find-animation-opportunities",
+            "emilkowalski/skills"
+          ]
+        ]
+      },
+      {
+        "mode": "AI",
+        "type": "skill",
+        "top5": [
+          [
+            "impeccable",
+            "pbakaus/impeccable"
+          ],
+          [
+            "apple-design",
+            "emilkowalski/skills"
+          ],
+          [
+            "break-ui",
+            "emilkowalski/skills"
+          ],
+          [
+            "emil-design-eng",
+            "emilkowalski/skills"
+          ],
+          [
+            "review-animations",
+            "emilkowalski/skills"
+          ]
+        ]
+      }
+    ],
+    "exactNamePreserved": true,
+    "signals": "UI design capability evidence, bounded AI popularity bonus, dedicated task match bonus. Broad design topic lookup orders relevant capability matches by repository stars."
+  }
+}

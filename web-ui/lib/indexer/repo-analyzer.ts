@@ -1,9 +1,10 @@
 /**
  * Smart repository analyzer for discovering skills in non-standard formats.
- * Uses multi-strategy detection: plugin.json → SKILL.md → skills/ dir → README fallback.
+ * Uses multi-strategy detection: SKILL.md → plugin manifests → skills/ dir → README fallback.
  */
 
 import matter from 'gray-matter'
+import { selectSkillPaths } from './skill-paths'
 import { getGitHubClient, type GitHubTreeEntry } from '@/lib/github/client'
 import { parseMarketplaceJson } from './parser'
 import { normalizeSkillCategory } from '@/lib/category-utils'
@@ -139,20 +140,8 @@ export async function analyzeRepository(repoFullName: string): Promise<RepoAnaly
 
   const filePaths = treeEntries.map(e => e.path)
 
-  // 3. Strategy: Check for .claude-plugin/plugin.json or marketplace.json
-  const marketplaceSkills = await tryMarketplaceJson(repoFullName, filePaths, repo.owner.login)
-  if (marketplaceSkills.length > 0) {
-    return {
-      repoFullName,
-      stars: repo.stargazers_count,
-      owner: repo.owner.login,
-      skills: marketplaceSkills.slice(0, MAX_SKILLS_PER_REPO),
-      detectionMethod: 'marketplace-json',
-    }
-  }
-
-  // 4. Strategy: Look for SKILL.md files
-  const skillMdFiles = filePaths.filter(p => p.endsWith('SKILL.md'))
+  // Prefer individual skill instructions over a collection manifest summary.
+  const skillMdFiles = selectSkillPaths(treeEntries)
   if (skillMdFiles.length > 0) {
     const skills = await parseSkillMdFiles(repoFullName, skillMdFiles, repo.owner.login)
     if (skills.length > 0) {
@@ -163,6 +152,18 @@ export async function analyzeRepository(repoFullName: string): Promise<RepoAnaly
         skills: skills.slice(0, MAX_SKILLS_PER_REPO),
         detectionMethod: 'skill-md',
       }
+    }
+  }
+
+  // Fall back to plugin metadata when no individual skills can be parsed.
+  const marketplaceSkills = await tryMarketplaceJson(repoFullName, filePaths, repo.owner.login)
+  if (marketplaceSkills.length > 0) {
+    return {
+      repoFullName,
+      stars: repo.stargazers_count,
+      owner: repo.owner.login,
+      skills: marketplaceSkills.slice(0, MAX_SKILLS_PER_REPO),
+      detectionMethod: 'marketplace-json',
     }
   }
 
@@ -259,6 +260,7 @@ async function parseSkillMdFiles(
   for (const filePath of paths.slice(0, MAX_SKILLS_PER_REPO)) {
     try {
       const content = await github.fetchFileContent(repoFullName, filePath)
+      if (/^\uFEFF?---/.test(content) && !/^\uFEFF?---[ \t]*(?:yaml|yml)?[ \t]*\r?\n/.test(content)) continue
       const { data, content: body } = matter(content)
 
       // Infer name from frontmatter, H1 heading, or directory/filename
@@ -270,9 +272,11 @@ async function parseSkillMdFiles(
         name = h1Match ? h1Match[1].trim() : humanizeName(dirName || fileName)
       }
 
+      const slug = createSlug(name)
+      if (skills.some(skill => skill.slug === slug)) continue
       skills.push({
         name: truncate(name, MAX_NAME_LENGTH),
-        slug: createSlug(name),
+        slug,
         description: truncate(
           data.description || body.split('\n').find(l => l.trim().length > 0) || `Skill from ${repoFullName}`,
           MAX_DESCRIPTION_LENGTH,

@@ -76,6 +76,8 @@ export interface UnifiedPlugin {
   path?: string
   // Slug for download/install endpoints
   slug?: string
+  // Search fallback records can link directly to their verified source.
+  detailUrl?: string
   // DB-sourced rows (ISO string); local/BWC plugins omit
   updatedAt?: string
 }
