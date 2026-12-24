@@ -10418,6 +10418,34 @@
       ],
       "category": "quality-security",
       "source": "./plugins/slf-guardian"
+    },
+    {
+      "name": "seonix",
+      "description": "SEO for your own website through the hosted Seonix MCP server: Site Health audit and fix plan, Google Search Console and GA4 data, keywords, content calendar, and scoring and publishing of articles the agent writes. Three skills (seonix-seo, seonix-fix-site, seonix-content) and one remote MCP server at https://api.seonix.ai/mcp. OAuth sign-in with a Seonix account; the Free plan works, some tools need a paid plan. No hooks, no local code.",
+      "version": "1.4.5",
+      "author": {
+        "name": "Seonix",
+        "url": "https://seonix.ai"
+      },
+      "homepage": "https://seonix.ai/mcp",
+      "repository": "https://github.com/seonix-ai/mcp",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "site-audit",
+        "search-console",
+        "google-analytics",
+        "keyword-research",
+        "content",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/seonix-ai/mcp.git",
+        "path": "plugins/seonix",
+        "sha": "380e2a43026eb2ec56238943912affc05be23b9f"
+      }
     }
   ]
 }
