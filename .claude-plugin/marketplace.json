@@ -10472,7 +10472,7 @@
     {
       "name": "makersmcp",
       "description": "One MCP server for nine free, open source kits: a website's brand kit, fonts, screenshots and demo video, a launch film, a video reframed for each place, burned captions, music and a voiceover fitted to a video, and sound effects on its moments. It starts the makersmcp npm package at a pinned version on your own machine, with no account or API key. Each tool that writes files saves them in a folder and tells your agent what is in it.",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10495,7 +10495,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/makersmcp",
-        "sha": "1bfc6247132480c6515951adf94d97b0dc3b4798"
+        "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
     }
   ]
