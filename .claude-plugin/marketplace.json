@@ -10475,6 +10475,33 @@
         "path": "plugins/shabash",
         "sha": "d8648b959d2b1d15cd28beff079444278e2bbbf0"
       }
+    },
+    {
+      "name": "zardix",
+      "description": "Verified prices for sealed Pokémon TCG products (booster boxes, Elite Trainer Boxes, collections) from eBay and TCGplayer sales: current prices, price checks, price history, deals, set prices and release dates, through the free Zardix remote MCP server. One HTTP MCP server with 8 read-only tools; no hooks, no local scripts, no account or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Zardix",
+        "url": "https://zardix.com"
+      },
+      "homepage": "https://zardix.com",
+      "repository": "https://github.com/zardixhq/zardix-mcp",
+      "license": "MIT",
+      "keywords": [
+        "pokemon",
+        "pokemon-tcg",
+        "trading-cards",
+        "prices",
+        "price-history",
+        "collectibles",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "zardixhq/zardix-mcp",
+        "sha": "347cb732bff7ca4d653cdf360c77b7f21903fef5"
+      }
     }
   ]
 }
