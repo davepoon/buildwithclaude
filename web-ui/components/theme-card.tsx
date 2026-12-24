@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -32,7 +32,7 @@ function CommandRow({ command }: { command: string }) {
   )
 }
 
-export function ThemeCard({ theme }: { theme: Theme }) {
+export function ThemeCard({ theme, children }: { theme: Theme; children?: ReactNode }) {
   const [imageFailed, setImageFailed] = useState(false)
   const repoUrl = themeRepoUrl(theme)
   const KindIcon = theme.kind === 'desktop' ? Monitor : SquareTerminal
@@ -74,6 +74,7 @@ export function ThemeCard({ theme }: { theme: Theme }) {
 
         <p className="text-sm text-muted-foreground line-clamp-3 flex-1 mb-4">{theme.description}</p>
 
+        {children}
         <div className="flex gap-2">
           {theme.install && (
             <Dialog>

@@ -92,14 +92,14 @@ describe('pageMergedPlugins', () => {
 
   it('interleaves local plugins and keeps local rows over same-named database rows', async () => {
     const local = sortPlugins([
-      plugin('db-00001', { type: 'plugin', marketplaceName: 'Build with Claude' }),
+      plugin('db-00001', { type: 'plugin', author: 'local' }),
       plugin('db-00003-local', { type: 'plugin' }),
     ], 'name')
     const { fetchDbRows } = fakeDb(dbRows(5))
     const page = await pageMergedPlugins({ localPlugins: local, fetchDbRows, offset: 0, limit: 10, sort: 'name' })
 
     assert.deepEqual(names(page), ['db-00000', 'db-00001', 'db-00002', 'db-00003', 'db-00003-local', 'db-00004'])
-    assert.equal(page[1].marketplaceName, 'Build with Claude')
+    assert.equal(page[1].author, 'local')
   })
 
   it('puts local plugins first on a sort tie, like the stable re-sort did', async () => {
@@ -108,6 +108,19 @@ describe('pageMergedPlugins', () => {
     const page = await pageMergedPlugins({ localPlugins: local, fetchDbRows, offset: 0, limit: 10, sort: 'stars' })
 
     assert.deepEqual(names(page), ['local-a', 'db-a', 'db-b'])
+  })
+
+  it('keeps same-named plugins from different sources and collapses relistings', async () => {
+    const repository = 'https://github.com/a/design'
+    const { fetchDbRows } = fakeDb([
+      plugin('design', { type: 'plugin', repository, marketplaceId: 'one' }),
+      plugin('design', { type: 'plugin', repository: repository + '/', marketplaceId: 'two' }),
+      plugin('design', { type: 'plugin', repository: 'https://github.com/b/design' }),
+    ])
+    const local = [plugin('design', { type: 'plugin', marketplaceId: 'build-with-claude' })]
+    const page = await pageMergedPlugins({ localPlugins: local, fetchDbRows, offset: 0, limit: 10, sort: 'name' })
+
+    assert.deepEqual(page.map(p => p.marketplaceId ?? p.repository), ['build-with-claude', 'one', 'https://github.com/b/design'])
   })
 
   it('fetches only the rows a page needs', async () => {

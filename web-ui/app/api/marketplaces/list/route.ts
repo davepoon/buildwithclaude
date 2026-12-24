@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   try {
     const result =
       search && isSearchEnabled()
-        ? await searchMarketplacesHydrated({ query: search, limit, offset })
+        ? await searchMarketplacesHydrated({ query: search.slice(0, 500), sort, limit, offset })
         : await getMarketplacesPaginated({ limit, offset, search, sort })
 
     return NextResponse.json(result, {

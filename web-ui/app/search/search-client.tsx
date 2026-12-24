@@ -3,6 +3,10 @@
 import { CarbonAd } from '@/components/carbon-ad'
 import { useEffect, useMemo, useState } from 'react'
 import { Loader2, Search as SearchIcon } from 'lucide-react'
+import { AiSearchResults } from '@/components/ai-search-results'
+import { SearchAiMode, type SearchMode } from '@/components/search-ai-mode'
+import { CatalogDiscovery } from '@/components/catalog-discovery'
+import { useDebounce } from '@/hooks/use-debounce'
 import { SearchBar } from '@/components/search-bar'
 import { SearchResultCard } from '@/components/search-result-card'
 import { useSearch } from '@/hooks/use-search'
@@ -14,12 +18,28 @@ import {
   type SearchHit,
 } from '@/lib/content-types'
 
-export default function SearchClient({ initialQuery }: { initialQuery: string }) {
+export default function SearchClient({ initialQuery, initialType, initialMode }: { initialQuery: string; initialType: ContentType | 'all'; initialMode: SearchMode }) {
   const [query, setQuery] = useState(initialQuery)
-  const [type, setType] = useState<ContentType | 'all'>('all')
+  const [type, setType] = useState(initialType)
+
+  const [mode, setMode] = useState(initialMode)
+  useEffect(() => {
+    setQuery(initialQuery)
+    setType(initialType)
+    setMode(initialMode)
+  }, [initialQuery, initialType, initialMode])
+  const question = mode === 'question'
+  const settledQuery = useDebounce(query.trim(), 250)
+  useEffect(() => {
+    const sp = new URLSearchParams()
+    sp.set('mode', mode)
+    if (settledQuery) sp.set('q', settledQuery)
+    if (type !== 'all') sp.set('type', type)
+    window.history.replaceState(window.history.state, '', sp.size ? '/search?' + sp : '/search')
+  }, [settledQuery, type, mode])
 
   // Keep the type out of params when "all" so it isn't sent/synced.
-  const params = useMemo(() => ({ type: type === 'all' ? undefined : type }), [type])
+  const params = useMemo(() => ({ typeFacets: 'true', mode: 'keywords', type: type === 'all' ? undefined : type }), [type])
 
   const { items, hasMore, loading, error, total, facets, loadMoreRef } = useSearch<SearchHit>({
     endpoint: '/api/search',
@@ -27,24 +47,17 @@ export default function SearchClient({ initialQuery }: { initialQuery: string })
     params,
     resultsKey: 'hits',
     pageSize: 24,
-    urlSync: { path: '/search' },
+    enabled: !question,
     fetchOnMount: true,
   })
 
-  // Type facet counts. When a type is selected the API only returns that type's
-  // facet, so remember the full distribution from the unfiltered ("all") view.
-  const [allFacets, setAllFacets] = useState<Record<string, number>>({})
-  useEffect(() => {
-    if (type === 'all' && facets.type) setAllFacets(facets.type)
-  }, [type, facets])
-  const typeFacets = type === 'all' ? facets.type ?? allFacets : allFacets
-
+  const typeFacets = facets.type ?? {}
   const tabs: { value: ContentType | 'all'; label: string; count?: number }[] = [
-    { value: 'all', label: 'All', count: type === 'all' ? total : undefined },
-    ...TYPE_ORDER.filter((t) => (typeFacets[t] ?? 0) > 0).map((t) => ({
+    { value: 'all', label: 'All', count: !question && type === 'all' ? total : undefined },
+    ...TYPE_ORDER.filter((t) => question || t === type || (typeFacets[t] ?? 0) > 0).map((t) => ({
       value: t,
       label: TYPE_LABELS_PLURAL[t],
-      count: typeFacets[t],
+      count: question ? undefined : typeFacets[t],
     })),
   ]
 
@@ -64,9 +77,10 @@ export default function SearchClient({ initialQuery }: { initialQuery: string })
         </div>
 
         <div className="mb-6 max-w-2xl">
-          <SearchBar value={query} onChange={setQuery} placeholder="Search everything…" />
+          <SearchBar action={<SearchAiMode mode={mode} onChange={setMode} />} value={query} onChange={setQuery} placeholder={question ? 'Ask a question…' : 'Search names or keywords…'} />
         </div>
 
+        {!trimmed && <CatalogDiscovery type={type === 'all' ? undefined : type} onSelect={text => { setMode('question'); setQuery(text) }} />}
         {/* Type facet tabs */}
         <div className="mb-8 flex flex-wrap gap-2">
           {tabs.map((tab) => (
@@ -88,6 +102,7 @@ export default function SearchClient({ initialQuery }: { initialQuery: string })
           ))}
         </div>
 
+        {question ? <AiSearchResults query={query} type={type} /> : <>
         {trimmed && !loading && (
           <p className="mb-6 text-sm text-muted-foreground">
             {total.toLocaleString()} result{total !== 1 ? 's' : ''} for “{trimmed}”
@@ -127,6 +142,7 @@ export default function SearchClient({ initialQuery }: { initialQuery: string })
             </p>
           )}
         </div>
+        </>}
       </div>
     </div>
   )

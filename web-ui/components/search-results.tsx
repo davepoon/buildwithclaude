@@ -13,6 +13,9 @@ import {
   Webhook,
 } from 'lucide-react'
 import { CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command'
+import { SEARCH_QUESTIONS } from '@/components/catalog-discovery'
+import { suggestCollection, type Recommendation } from '@/lib/search/discovery'
+import { SuggestedCollection } from '@/components/suggested-collection'
 import { HighlightedText } from '@/components/highlighted-text'
 import {
   TYPE_LABELS,
@@ -63,23 +66,37 @@ function groupByType(hits: SearchHit[]): [ContentType, SearchHit[]][] {
  */
 export function SearchResults({
   hits,
+  recommendations,
   facets,
   loading,
   errored,
   trimmed,
   onSelect,
+  onSelectHit,
   showBrowseLinks = false,
+  onQuestion,
+  question,
 }: {
+  recommendations: Recommendation[]
   hits: SearchHit[]
   facets: Record<string, number>
   loading: boolean
   errored: boolean
   trimmed: string
   onSelect: (url: string) => void
+  onSelectHit: (hit: SearchHit) => void
   /** Show the "Browse" quick links when the query is empty (palette idle state). */
+  onQuestion: (query: string) => void
+  question: boolean
   showBrowseLinks?: boolean
 }) {
-  const grouped = groupByType(hits)
+  const collection = question ? suggestCollection(trimmed, recommendations) : null
+  const remaining = hits.filter(hit => !collection?.members.some(m => m.recommendation.item.objectID === hit.objectID))
+  const groups = question
+    ? [{ heading: collection ? 'More matches' : 'Recommended for your question', list: remaining }]
+    : groupByType(hits).map(([type, list]) => ({
+      heading: TYPE_LABELS_PLURAL[type] + (facets[type] ? ` (${facets[type].toLocaleString()})` : ''), list,
+    }))
 
   return (
     <>
@@ -104,6 +121,14 @@ export function SearchResults({
         <CommandEmpty>No results for “{trimmed}”. Try fewer or different keywords.</CommandEmpty>
       )}
 
+      {!trimmed && (
+        <CommandGroup heading="Suggested questions" className="[&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-wrap [&_[cmdk-group-items]]:gap-2 [&_[cmdk-group-items]]:px-2 [&_[cmdk-group-items]]:pb-2">
+          {SEARCH_QUESTIONS.map(q => (
+            <CommandItem key={q} value={q} onSelect={() => onQuestion(q)}
+              className="rounded-full border border-border px-3 py-2 text-xs data-[selected=true]:bg-secondary">{q}</CommandItem>
+          ))}
+        </CommandGroup>
+      )}
       {/* Idle state: quick links to the browse pages. */}
       {!trimmed && showBrowseLinks && (
         <CommandGroup heading="Browse">
@@ -123,23 +148,21 @@ export function SearchResults({
         </CommandGroup>
       )}
 
+      {collection && <SuggestedCollection key={trimmed} collection={collection} onSelect={onSelect} />}
       {/* Grouped results. */}
-      {grouped.map(([type, list]) => (
-        <CommandGroup
-          key={type}
-          heading={`${TYPE_LABELS_PLURAL[type]}${facets[type] ? ` (${facets[type].toLocaleString()})` : ''}`}
-        >
+      {groups.filter(group => group.list.length > 0).map(({ heading, list }) => (
+        <CommandGroup key={heading} heading={heading}>
           {list.map((hit) => (
             <CommandItem
               key={hit.objectID}
               value={hit.objectID}
-              onSelect={() => onSelect(hit.url)}
+              onSelect={() => onSelectHit(hit)}
               className="gap-3 data-[selected=true]:bg-primary/15 data-[selected=true]:text-foreground"
             >
               <span
-                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${getTypeBadgeClasses(type)}`}
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${getTypeBadgeClasses(hit.type)}`}
               >
-                {TYPE_LABELS[type]}
+                {TYPE_LABELS[hit.type]}
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm">
@@ -157,11 +180,11 @@ export function SearchResults({
       ))}
 
       {/* See-all footer. */}
-      {trimmed && hits.length > 0 && (
+      {trimmed && !question && hits.length > 0 && (
         <CommandGroup>
           <CommandItem
             value="__see_all__"
-            onSelect={() => onSelect(`/search?q=${encodeURIComponent(trimmed)}`)}
+            onSelect={() => onSelect(`/search?mode=keywords&q=${encodeURIComponent(trimmed)}`)}
             className="gap-2 text-sm text-primary data-[selected=true]:bg-primary/15 data-[selected=true]:text-primary"
           >
             <CornerDownLeft className="h-4 w-4" />

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { Download, Star } from 'lucide-react'
 import { HighlightedText } from '@/components/highlighted-text'
 import {
@@ -9,7 +10,7 @@ import {
 } from '@/lib/content-types'
 
 /** Mixed-type result card for the /search results grid. */
-export function SearchResultCard({ hit }: { hit: SearchHit }) {
+export function SearchResultCard({ hit, children }: { hit: SearchHit; children?: ReactNode }) {
   const isExternal = hit.url.startsWith('http')
   const snippet = hit._formatted?.description || hit._formatted?.content || hit.description
 
@@ -38,6 +39,8 @@ export function SearchResultCard({ hit }: { hit: SearchHit }) {
       <p className="line-clamp-2 flex-1 text-sm text-muted-foreground">
         <HighlightedText text={snippet} />
       </p>
+
+      {children}
 
       {(hit.stars || hit.installs) ? (
         <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">

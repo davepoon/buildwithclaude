@@ -408,3 +408,33 @@ textarea {
 .carbon-ad #carbon-responsive .carbon-img img {
   border-radius: 0.375rem;
 }
+
+.discovery-evidence[open] summary svg { transform: rotate(180deg); }
+
+
+/* The lower homepage expands into results while the search stays anchored. */
+.home-search-region {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms ease-out;
+}
+.home-search-region[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.home-search-region-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.home-ai-content [aria-label="AI search results"][data-ready="true"] > .grid {
+  animation: home-results-arrive 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes home-results-arrive {
+  from { opacity: .3; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-search-region { transition: none; }
+  .home-ai-content [aria-label="AI search results"][data-ready="true"] > .grid { animation: none; }
+}

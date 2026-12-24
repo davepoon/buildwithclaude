@@ -1,19 +1,21 @@
 'use client'
 
+import { CatalogDiscovery } from '@/components/catalog-discovery'
 import { CarbonAd } from '@/components/carbon-ad'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { MCPCard } from '@/components/mcp-card'
-import { Input } from '@/components/ui/input'
+import { CatalogSearchField, CatalogSearchProvider, CatalogSearchResults } from '@/components/catalog-search'
 import { Loader2, Store } from 'lucide-react'
 import { FilterBar, FilterHeading, FilterSearch, CategoryFilter, SingleSelectFilter, SortSelect } from '@/components/filter-controls'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useSearch } from '@/hooks/use-search'
+import type { SearchHit } from '@/lib/content-types'
 import { type MCPServer, SOURCE_INDICATORS } from '@/lib/mcp-types'
 import { type MCPCategoryMetadata } from '@/lib/mcp-server'
 
 const ITEMS_PER_PAGE = 24
 const AD_CELL = 'row-start-3 md:col-start-2 md:row-start-1 lg:col-start-3'
-const SEARCH_LIMIT = 100
 
 const SORT_OPTIONS = [
   { value: 'stars', label: 'Most Stars' },
@@ -55,10 +57,15 @@ export default function MCPPageClient({
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
   // Meilisearch results: ranked slugs for the current query (null = browse mode).
-  const [searchedSlugs, setSearchedSlugs] = useState<string[] | null>(null)
-  const [searchTotal, setSearchTotal] = useState(0)
-  const [searching, setSearching] = useState(false)
   const debouncedQuery = useDebounce(searchQuery, 300)
+  const search = useSearch<SearchHit>({
+    endpoint: '/api/search', query: searchQuery, params: { type: 'mcp-server', category: selectedCategory === 'all' ? undefined : selectedCategory, source: selectedSource === 'all' ? undefined : selectedSource, sort: sortBy },
+    pageSize: ITEMS_PER_PAGE, enabled: Boolean(searchQuery.trim()),
+  })
+  const isSearching = Boolean(debouncedQuery.trim())
+  const searchedSlugs = useMemo(() => isSearching ? search.items.map((hit) => hit.slug) : null, [isSearching, search.items])
+  const searching = search.loading
+
 
   useEffect(() => {
     const categoryParam = searchParams.get('category')
@@ -109,29 +116,9 @@ export default function MCPPageClient({
     updateURL({ source })
   }
 
-  // Run Meilisearch on query change; category/source filters are applied
-  // client-side after hydration (relevance order is preserved during search).
+  // Keep the URL in sync. Category/source filters and sorting run before pagination.
   useEffect(() => {
-    const q = debouncedQuery.trim()
-    updateURL({ q })
-    if (!q) {
-      setSearchedSlugs(null)
-      setSearching(false)
-      return
-    }
-    const ac = new AbortController()
-    setSearching(true)
-    fetch(`/api/search?type=mcp-server&q=${encodeURIComponent(q)}&limit=${SEARCH_LIMIT}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        setSearchedSlugs((data.hits ?? []).map((h: { slug: string }) => h.slug))
-        setSearchTotal(data.totalHits ?? 0)
-        setSearching(false)
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') setSearching(false)
-      })
-    return () => ac.abort()
+    updateURL({ q: debouncedQuery.trim() })
   }, [debouncedQuery]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const bySlug = useMemo(() => new Map(allServers.map((s) => [s.path, s])), [allServers])
@@ -191,13 +178,12 @@ export default function MCPPageClient({
     [sourceCounts],
   )
 
-  const isSearching = searchedSlugs !== null
   const hasActiveFilters = isSearching || selectedCategory !== 'all' || selectedSource !== 'all'
   // The ad goes in whichever grid is first on the page: Popular when browsing, the results grid otherwise.
   const hasPopular = !hasActiveFilters && popularServers.length > 0
 
-  const displayedServers = filteredServers.slice(0, displayCount)
-  const hasMore = displayCount < filteredServers.length
+  const displayedServers = isSearching ? filteredServers : filteredServers.slice(0, displayCount)
+  const hasMore = isSearching ? search.hasMore : displayCount < filteredServers.length
 
   useEffect(() => {
     setDisplayCount(ITEMS_PER_PAGE)
@@ -206,7 +192,7 @@ export default function MCPPageClient({
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore) {
+        if (entries[0].isIntersecting && hasMore && !isSearching) {
           setDisplayCount((prev) => prev + ITEMS_PER_PAGE)
         }
       },
@@ -214,11 +200,11 @@ export default function MCPPageClient({
     )
     if (loadMoreRef.current) observer.observe(loadMoreRef.current)
     return () => observer.disconnect()
-  }, [hasMore])
+  }, [hasMore, isSearching])
 
-  const cappedResults = isSearching && searchTotal > filteredServers.length
 
   return (
+    <CatalogSearchProvider query={searchQuery} type="mcp-server" filters={{ category: selectedCategory, sourceRegistry: selectedSource }}>
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-12">
         {/* Header: the h1 docks into the sticky filter area while scrolling */}
@@ -228,17 +214,12 @@ export default function MCPPageClient({
         {/* Search, category and source filters, and sort */}
         <FilterBar>
           <FilterSearch>
-            <Input
-              type="text"
+            <CatalogSearchField
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onValueChange={(value) => setSearchQuery(value)}
               placeholder="Search MCP servers..."
               aria-label="Search MCP servers"
-              className="bg-card border-border"
             />
-            {searching && (
-              <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-            )}
           </FilterSearch>
           <SingleSelectFilter
             icon={Store}
@@ -267,6 +248,8 @@ export default function MCPPageClient({
             onChange={(next) => handleCategoryChange(next[0] ?? 'all')}
           />
         </FilterBar>
+        <CatalogDiscovery type="mcp-server" onSelect={setSearchQuery} />
+        <CatalogSearchResults>
 
         {/* Featured Sections - Only show when no filters/search active */}
         {!hasActiveFilters && (popularServers.length > 0 || featuredServers.length > 0) && (
@@ -303,12 +286,13 @@ export default function MCPPageClient({
           <h2 className="text-xl font-medium mb-4 mt-8">All Servers</h2>
         )}
 
+        {search.error && isSearching && <div role="alert" className="mb-5 text-sm text-muted-foreground">Search could not load. <button type="button" onClick={search.retry} className="underline underline-offset-4">Try again</button></div>}
+        {isSearching && !searching && !search.error && <p className="mb-4 text-sm text-muted-foreground">{search.total.toLocaleString()} matches · {search.items.length} loaded</p>}
         {/* Results count */}
         {hasActiveFilters && (
           <p className="text-sm text-muted-foreground mb-6">
             {filteredServers.length} result{filteredServers.length !== 1 ? 's' : ''}
             {selectedCategory !== 'all' && ` in ${categories.find((c) => c.id === selectedCategory)?.displayName || selectedCategory}`}
-            {cappedResults && ` (top matches of ${searchTotal.toLocaleString()} — refine to narrow)`}
           </p>
         )}
 
@@ -327,7 +311,7 @@ export default function MCPPageClient({
         )}
 
         {/* Load more trigger / Loading indicator */}
-        <div ref={loadMoreRef} className="pt-8 flex justify-center">
+        <div ref={isSearching ? search.loadMoreRef : loadMoreRef} className="pt-8 flex justify-center">
           {hasMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
           {!hasMore && displayedServers.length > 0 && (
             <p className="text-sm text-muted-foreground">
@@ -335,7 +319,9 @@ export default function MCPPageClient({
             </p>
           )}
         </div>
+        </CatalogSearchResults>
       </div>
     </div>
+    </CatalogSearchProvider>
   )
 }

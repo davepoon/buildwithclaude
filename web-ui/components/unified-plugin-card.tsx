@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -9,6 +9,8 @@ import type { UnifiedPlugin } from '@/lib/plugin-types'
 
 interface UnifiedPluginCardProps {
   plugin: UnifiedPlugin
+  showType?: boolean
+  children?: ReactNode
 }
 
 const typeLabels: Record<string, string> = {
@@ -67,6 +69,7 @@ function getInstallCommand(plugin: UnifiedPlugin): string {
 }
 
 function getDetailUrl(plugin: UnifiedPlugin): string {
+  if (plugin.detailUrl) return plugin.detailUrl
   switch (plugin.type) {
     case 'subagent': return `/subagent/${plugin.name}`
     case 'command': return `/command/${plugin.name}`
@@ -90,7 +93,7 @@ function getOpenClawCommand(plugin: UnifiedPlugin): string {
   return `curl -sL https://buildwithclaude.com/api/skills/${name}/download -o /tmp/${name}.zip && unzip -o /tmp/${name}.zip -d ~/.claude/skills/ && rm /tmp/${name}.zip`
 }
 
-export function UnifiedPluginCard({ plugin }: UnifiedPluginCardProps) {
+export function UnifiedPluginCard({ plugin, children, showType }: UnifiedPluginCardProps) {
   const [copied, setCopied] = useState(false)
   const [copiedClaw, setCopiedClaw] = useState(false)
   const [copiedInstall, setCopiedInstall] = useState(false)
@@ -150,7 +153,7 @@ export function UnifiedPluginCard({ plugin }: UnifiedPluginCardProps) {
             // Show the category (the "kind") instead of the type label — skills keep
             // the skill (yellow) accent, plugins keep purple.
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${plugin.type === 'skill' ? getTypeBadgeClasses('skill') : 'bg-purple-500/10 text-purple-500'}`}>
-              {formatCategoryName(plugin.category)}
+              {showType && typeLabels[plugin.type] + ' · '}{formatCategoryName(plugin.category)}
             </span>
           ) : (
             // Fallback to the type badge for uncategorized items.
@@ -177,6 +180,7 @@ export function UnifiedPluginCard({ plugin }: UnifiedPluginCardProps) {
         {plugin.description}
       </p>
 
+      {children}
       {/* Action Buttons */}
       <TooltipProvider>
         <div className="flex flex-wrap gap-2">

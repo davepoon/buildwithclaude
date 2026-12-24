@@ -84,11 +84,15 @@ export function sortPlugins(plugins: UnifiedPlugin[], sort: SortOption, search?:
 }
 
 /**
- * Key the plugin list dedupes on: one row per type + case-insensitive name.
- * The database side counts the same key as `type || ':' || lower(name)`.
+ * Key the plugin list dedupes on: type + source + slug, like the search index.
+ * Relistings of one repository's plugin collapse; same-named resources from
+ * different sources stay separate. getPluginsPaginated counts the same key in SQL.
  */
-export function pluginDedupeKey(p: Pick<UnifiedPlugin, 'type' | 'name'>): string {
-  return `${p.type}:${p.name.toLowerCase()}`
+export function pluginDedupeKey(
+  p: Pick<UnifiedPlugin, 'type' | 'name' | 'slug' | 'repository' | 'marketplaceId' | 'marketplaceName'>,
+): string {
+  const source = (p.repository || p.marketplaceId || p.marketplaceName || '').replace(/\/$/, '')
+  return `${p.type}:${source}:${p.slug || p.name}`.toLowerCase()
 }
 
 /**

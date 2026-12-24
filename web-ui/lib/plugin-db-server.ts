@@ -356,7 +356,7 @@ export async function getPluginsPaginated(options: {
             WHEN ${plugins.description} ILIKE ${`%${search}%`} THEN 3
             ELSE 4
           END,
-          COALESCE(${plugins.stars}, 0) DESC
+          ${plugins.name} ASC, ${plugins.slug} ASC
         `]
       } else {
         orderBy = [asc(lowerName), asc(plugins.name)]
@@ -429,7 +429,7 @@ export async function getPluginsPaginated(options: {
 
   // 5. Count what the merged list holds: distinct DB rows by the same key the
   // merge dedupes on, plus local plugins that don't already have a DB row.
-  const dedupeKey = sql<string>`${plugins.type} || ':' || lower(${plugins.name})`
+  const dedupeKey = sql<string>`lower(${plugins.type} || ':' || regexp_replace(coalesce(nullif(${plugins.repository}, ''), ${plugins.marketplaceId}::text, ${plugins.marketplaceName}, ''), '/$', '') || ':' || coalesce(nullif(${plugins.slug}, ''), ${plugins.name}))`
   const localKeys = Array.from(new Set(localPlugins.map(pluginDedupeKey)))
 
   const [paginatedResults, { data: [dbCountResult, localKeysInDb] }] = await Promise.all([

@@ -1,20 +1,21 @@
 'use client'
 
+import { CatalogDiscovery } from '@/components/catalog-discovery'
 import { CarbonAd } from '@/components/carbon-ad'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { SubagentCard } from '@/components/subagent-card'
-import { Input } from '@/components/ui/input'
+import { CatalogSearchField, CatalogSearchProvider, CatalogSearchResults } from '@/components/catalog-search'
 import { Bot, Loader2 } from 'lucide-react'
 import { FilterBar, FilterHeading, FilterSearch, CategoryFilter } from '@/components/filter-controls'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useSearch } from '@/hooks/use-search'
+import type { SearchHit } from '@/lib/content-types'
 import { generateCategoryDisplayName } from '@/lib/subagents-types'
 import type { Subagent, CategoryMetadata } from '@/lib/subagents-types'
 
 const ITEMS_PER_PAGE = 24
-// Meilisearch returns ranked matches; we hydrate full items (with complete
-// content for copy/download) from the in-memory list keyed by slug.
-const SEARCH_LIMIT = 100
+// Ranked, server-paginated matches retain the existing catalog cards.
 
 interface SubagentsPageClientProps {
   allSubagents: Subagent[]
@@ -30,10 +31,15 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
   // Meilisearch results: ordered slugs for the current query (null = browse mode).
-  const [searchedSlugs, setSearchedSlugs] = useState<string[] | null>(null)
-  const [searchTotal, setSearchTotal] = useState(0)
-  const [searching, setSearching] = useState(false)
   const debouncedQuery = useDebounce(searchQuery, 300)
+  const search = useSearch<SearchHit>({
+    endpoint: '/api/search', query: searchQuery, params: { type: 'subagent', marketplaceId: 'build-with-claude', category: selectedCategory === 'all' ? undefined : selectedCategory },
+    pageSize: ITEMS_PER_PAGE, enabled: Boolean(searchQuery.trim()),
+  })
+  const isSearching = Boolean(debouncedQuery.trim())
+  const searchedSlugs = useMemo(() => isSearching ? search.items.map((hit) => hit.slug) : null, [isSearching, search.items])
+  const searching = search.loading
+
 
   // Initialize from URL on mount.
   useEffect(() => {
@@ -64,31 +70,10 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
     updateURL({ category })
   }
 
-  // Run Meilisearch when the debounced query (or category) changes; sync q to URL.
+  // Keep the query URL in sync with the shared search lifecycle.
   useEffect(() => {
-    const q = debouncedQuery.trim()
-    updateURL({ q })
-    if (!q) {
-      setSearchedSlugs(null)
-      setSearching(false)
-      return
-    }
-    const ac = new AbortController()
-    setSearching(true)
-    const params = new URLSearchParams({ type: 'subagent', q, limit: String(SEARCH_LIMIT) })
-    if (selectedCategory !== 'all') params.set('category', selectedCategory)
-    fetch(`/api/search?${params}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        setSearchedSlugs((data.hits ?? []).map((h: { slug: string }) => h.slug))
-        setSearchTotal(data.totalHits ?? 0)
-        setSearching(false)
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') setSearching(false)
-      })
-    return () => ac.abort()
-  }, [debouncedQuery, selectedCategory]) // eslint-disable-line react-hooks/exhaustive-deps
+    updateURL({ q: debouncedQuery.trim() })
+  }, [debouncedQuery]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const categoryOptions = useMemo(
     () => categories.map((cat) => ({ value: cat.id, label: cat.displayName, count: cat.count })),
@@ -108,8 +93,8 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
       : allSubagents.filter((s) => s.category === selectedCategory)
   }, [searchedSlugs, bySlug, allSubagents, selectedCategory])
 
-  const displayedSubagents = filteredSubagents.slice(0, displayCount)
-  const hasMore = displayCount < filteredSubagents.length
+  const displayedSubagents = isSearching ? filteredSubagents : filteredSubagents.slice(0, displayCount)
+  const hasMore = isSearching ? search.hasMore : displayCount < filteredSubagents.length
 
   useEffect(() => {
     setDisplayCount(ITEMS_PER_PAGE)
@@ -118,7 +103,7 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore) {
+        if (entries[0].isIntersecting && hasMore && !isSearching) {
           setDisplayCount((prev) => prev + ITEMS_PER_PAGE)
         }
       },
@@ -126,12 +111,11 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
     )
     if (loadMoreRef.current) observer.observe(loadMoreRef.current)
     return () => observer.disconnect()
-  }, [hasMore])
+  }, [hasMore, isSearching])
 
-  const isSearching = searchedSlugs !== null
-  const cappedResults = isSearching && searchTotal > filteredSubagents.length
 
   return (
+    <CatalogSearchProvider query={searchQuery} type="subagent" filters={{ category: selectedCategory }}>
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-12">
         {/* Header: the h1 docks into the sticky filter area while scrolling */}
@@ -144,17 +128,12 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
         {/* Search and category filter */}
         <FilterBar>
           <FilterSearch>
-            <Input
-              type="text"
+            <CatalogSearchField
               placeholder="Search subagents..."
               aria-label="Search subagents"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-card border-border"
+              onValueChange={(value) => setSearchQuery(value)}
             />
-            {searching && (
-              <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-            )}
           </FilterSearch>
           {/* Category filter, single-select */}
           <CategoryFilter
@@ -164,13 +143,16 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
             onChange={(next) => handleCategoryChange(next[0] ?? 'all')}
           />
         </FilterBar>
+        <CatalogDiscovery type="subagent" onSelect={setSearchQuery} />
+        <CatalogSearchResults>
 
+        {search.error && isSearching && <div role="alert" className="mb-5 text-sm text-muted-foreground">Search could not load. <button type="button" onClick={search.retry} className="underline underline-offset-4">Try again</button></div>}
+        {isSearching && !searching && !search.error && <p className="mb-4 text-sm text-muted-foreground">{search.total.toLocaleString()} matches · {search.items.length} loaded</p>}
         {/* Results count */}
         {(selectedCategory !== 'all' || isSearching) && (
           <p className="text-sm text-muted-foreground mb-6">
             {filteredSubagents.length} result{filteredSubagents.length !== 1 ? 's' : ''}
             {selectedCategory !== 'all' && ` in ${generateCategoryDisplayName(selectedCategory)}`}
-            {cappedResults && ` (top ${filteredSubagents.length} of ${searchTotal.toLocaleString()} — refine to narrow)`}
           </p>
         )}
 
@@ -190,7 +172,7 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
         )}
 
         {/* Load more trigger / Loading indicator */}
-        <div ref={loadMoreRef} className="pt-8 flex justify-center">
+        <div ref={isSearching ? search.loadMoreRef : loadMoreRef} className="pt-8 flex justify-center">
           {hasMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
           {!hasMore && displayedSubagents.length > 0 && (
             <p className="text-sm text-muted-foreground">
@@ -198,7 +180,9 @@ export default function SubagentsPageClient({ allSubagents, categories }: Subage
             </p>
           )}
         </div>
+        </CatalogSearchResults>
       </div>
     </div>
+    </CatalogSearchProvider>
   )
 }

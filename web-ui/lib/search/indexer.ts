@@ -1,3 +1,5 @@
+import { themeToSearchDocument } from './theme-discovery'
+import { enrichDocument } from './discovery'
 import { and, eq, ne } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import { plugins, mcpServers, marketplaces } from '@/lib/db/schema'
@@ -11,6 +13,7 @@ import { getMeiliClient, getContentIndex, CONTENT_INDEX } from './meilisearch-cl
 import {
   CONTENT_INDEX_SETTINGS,
   makeObjectID,
+  makeSourceObjectID,
   collapseRelistings,
   urlForDocument,
   SEARCH_CONTENT_TYPES,
@@ -30,7 +33,8 @@ const ADD_CHUNK = 1000
 // thousands of docs). Outer route/cron limits are the real ceiling.
 const WAIT = { timeout: 240_000 }
 
-function splitList(value?: string | null): string[] {
+function splitList(value?: string | string[] | null): string[] {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === 'string')
   return value ? value.split(',').map((v) => v.trim()).filter(Boolean) : []
 }
 
@@ -59,6 +63,8 @@ export function subagentsToDocs(): SearchDocument[] {
     return getAllSubagents().map((s) => ({
       objectID: makeObjectID('subagent', s.slug),
       type: 'subagent',
+      marketplace: 'Build with Claude',
+      marketplaceId: 'build-with-claude',
       slug: s.slug,
       name: s.name,
       description: s.description,
@@ -82,6 +88,8 @@ export function commandsToDocs(): SearchDocument[] {
     return getAllCommands().map((c) => ({
       objectID: makeObjectID('command', c.slug),
       type: 'command',
+      marketplace: 'Build with Claude',
+      marketplaceId: 'build-with-claude',
       slug: c.slug,
       name: c.slug, // commands have no name field; the slug is the display title
       description: c.description,
@@ -106,6 +114,8 @@ export function hooksToDocs(): SearchDocument[] {
     return getAllHooks().map((h) => ({
       objectID: makeObjectID('hook', h.slug),
       type: 'hook',
+      marketplace: 'Build with Claude',
+      marketplaceId: 'build-with-claude',
       slug: h.slug,
       name: h.name,
       description: h.description,
@@ -132,6 +142,8 @@ export function localSkillsToDocs(): SearchDocument[] {
     return getAllSkills().map((s) => ({
       objectID: makeObjectID('skill', s.slug),
       type: 'skill',
+      marketplace: 'Build with Claude',
+      marketplaceId: 'build-with-claude',
       slug: s.slug,
       name: s.name,
       description: s.description,
@@ -140,6 +152,9 @@ export function localSkillsToDocs(): SearchDocument[] {
       tags: splitList(s.allowedTools),
       content: truncate(s.content),
       model: s.model,
+      parentPluginId: makeObjectID('plugin', 'all-skills'),
+      sourcePath: `plugins/all-skills/skills/${s.slug}/SKILL.md`,
+      sourceUrl: `https://github.com/davepoon/buildwithclaude/blob/main/plugins/all-skills/skills/${encodeURIComponent(s.slug)}/SKILL.md`,
       stars: 0,
       installs: 0,
       updatedAt: 0,
@@ -153,20 +168,7 @@ export function localSkillsToDocs(): SearchDocument[] {
 
 /** Themes come from the curated lib/themes.json listing (changes only on deploy). */
 export function themesToDocs(): SearchDocument[] {
-  return themes.map((t) => ({
-    objectID: makeObjectID('theme', t.slug),
-    type: 'theme',
-    slug: t.slug,
-    name: t.name,
-    description: t.description,
-    category: t.kind,
-    categories: [t.kind],
-    tags: dedupe(['theme', t.kind, t.author, t.appearance]),
-    stars: 0,
-    installs: 0,
-    updatedAt: 0,
-    url: urlForDocument('theme', t.slug, t.name),
-  }))
+  return themes.map(themeToSearchDocument)
 }
 
 // ---------------------------------------------------------------------------
@@ -208,6 +210,8 @@ export async function pluginsToDocs(): Promise<SearchDocument[]> {
         marketplaceName: plugins.marketplaceName,
         marketplaceId: plugins.marketplaceId,
         repository: plugins.repository,
+        sourcePath: plugins.sourcePath,
+        installCommand: plugins.installCommand,
         stars: plugins.stars,
         installs: plugins.installs,
         updatedAt: plugins.updatedAt,
@@ -252,6 +256,8 @@ export async function pluginsToDocs(): Promise<SearchDocument[]> {
         stars: p.stars ?? 0,
         installs: p.installs ?? 0,
         updatedAt: epoch(p.updatedAt),
+        sourceUrl: p.repository ?? undefined,
+        installCommand: p.installCommand ?? undefined,
         url: pluginDetailUrl(p.marketplaceName, p.name, p.repository),
       })
     }
@@ -293,9 +299,13 @@ export async function pluginsToDocs(): Promise<SearchDocument[]> {
 /**
  * DB-imported skills live in the `plugins` table with type='skill' (this is the
  * source the skill detail page resolves from). Local file skills are indexed
- * separately by localSkillsToDocs(); dedupe keeps the local copy on collision.
+ * separately by localSkillsToDocs(); source-scoped IDs preserve both records.
  */
 export async function dbSkillsToDocs(): Promise<SearchDocument[]> {
+  return dbResourcesToDocs('skill')
+}
+
+async function dbResourcesToDocs(type: 'skill' | 'subagent' | 'command' | 'hook'): Promise<SearchDocument[]> {
   try {
     const rows = await db
       .select({
@@ -307,6 +317,9 @@ export async function dbSkillsToDocs(): Promise<SearchDocument[]> {
         keywords: plugins.keywords,
         marketplaceName: plugins.marketplaceName,
         marketplaceId: plugins.marketplaceId,
+        repository: plugins.repository,
+        sourcePath: plugins.sourcePath,
+        installCommand: plugins.installCommand,
         stars: plugins.stars,
         installs: plugins.installs,
         updatedAt: plugins.updatedAt,
@@ -315,13 +328,13 @@ export async function dbSkillsToDocs(): Promise<SearchDocument[]> {
       .where(
         and(
           eq(plugins.active, true),
-          eq(plugins.type, 'skill'),
+          eq(plugins.type, type),
           ne(plugins.submissionStatus, 'rejected'),
         ),
       )
     return rows.map((p) => ({
-      objectID: makeObjectID('skill', p.slug),
-      type: 'skill',
+      objectID: makeSourceObjectID(type, p.slug, p.repository || p.marketplaceId || p.marketplaceName || 'database'),
+      type,
       slug: p.slug,
       name: p.name,
       description: p.description ?? '',
@@ -334,12 +347,26 @@ export async function dbSkillsToDocs(): Promise<SearchDocument[]> {
       stars: p.stars ?? 0,
       installs: p.installs ?? 0,
       updatedAt: epoch(p.updatedAt),
-      url: urlForDocument('skill', p.slug),
+      sourceUrl: p.sourcePath && p.repository ? p.repository.replace(/\/$/, '') + '/blob/HEAD/' + p.sourcePath : p.repository ?? undefined,
+      sourcePath: p.sourcePath ?? undefined,
+      installCommand: p.installCommand ?? undefined,
+      url: type === 'skill' ? urlForDocument(type, p.slug) : p.repository || '/plugins',
     }))
   } catch (e) {
     console.warn('[search] dbSkillsToDocs failed:', e)
     return []
   }
+}
+
+/** Preserve the catalog's Docker-availability filter even for servers whose
+ * primary registry is the official registry. */
+function mcpSourceRegistries(primary: string, methods: string | null): string[] {
+  const sources = [primary]
+  try {
+    const parsed: unknown = JSON.parse(methods ?? '[]')
+    if (Array.isArray(parsed) && parsed.some((m) => m && typeof m === 'object' && ['docker', 'docker-mcp'].includes(m.type))) sources.push('docker')
+  } catch { /* A malformed optional field does not remove the primary source. */ }
+  return [...new Set(sources)]
 }
 
 export async function mcpServersToDocs(): Promise<SearchDocument[]> {
@@ -354,6 +381,8 @@ export async function mcpServersToDocs(): Promise<SearchDocument[]> {
         tags: mcpServers.tags,
         vendor: mcpServers.vendor,
         sourceRegistry: mcpServers.sourceRegistry,
+        verification: mcpServers.verificationStatus,
+        installationMethods: mcpServers.installationMethods,
         githubStars: mcpServers.githubStars,
         dockerPulls: mcpServers.dockerPulls,
         npmDownloads: mcpServers.npmDownloads,
@@ -372,6 +401,8 @@ export async function mcpServersToDocs(): Promise<SearchDocument[]> {
       tags: dedupe(m.tags ?? [], [m.vendor]),
       vendor: m.vendor ?? undefined,
       sourceRegistry: m.sourceRegistry,
+      sourceRegistries: mcpSourceRegistries(m.sourceRegistry, m.installationMethods),
+      verification: m.verification ?? undefined,
       stars: m.githubStars ?? 0,
       installs: Math.max(m.dockerPulls ?? 0, m.npmDownloads ?? 0),
       updatedAt: epoch(m.updatedAt),
@@ -424,22 +455,21 @@ export async function marketplacesToDocs(): Promise<SearchDocument[]> {
 // Aggregation
 // ---------------------------------------------------------------------------
 
-/** Skill docs from both sources, deduped by objectID with the local file winning. */
+/** Source-scoped database IDs preserve same-slug resources from different sources. */
 async function skillDocs(): Promise<SearchDocument[]> {
   const local = localSkillsToDocs()
   const dbSkills = await dbSkillsToDocs()
-  const seen = new Set(local.map((d) => d.objectID))
-  return [...local, ...dbSkills.filter((d) => !seen.has(d.objectID))]
+  return [...local, ...dbSkills]
 }
 
-export async function docsForType(type: SearchContentType): Promise<SearchDocument[]> {
+async function rawDocsForType(type: SearchContentType): Promise<SearchDocument[]> {
   switch (type) {
     case 'subagent':
-      return subagentsToDocs()
+      return [...subagentsToDocs(), ...await dbResourcesToDocs('subagent')]
     case 'command':
-      return commandsToDocs()
+      return [...commandsToDocs(), ...await dbResourcesToDocs('command')]
     case 'hook':
-      return hooksToDocs()
+      return [...hooksToDocs(), ...await dbResourcesToDocs('hook')]
     case 'skill':
       return skillDocs()
     case 'plugin':
@@ -453,29 +483,17 @@ export async function docsForType(type: SearchContentType): Promise<SearchDocume
   }
 }
 
-/** Every document for a full rebuild (markdown + DB), deduped by objectID. */
+/** Enrich every source through one boundary; hashes include this metadata. */
+export async function docsForType(type: SearchContentType): Promise<SearchDocument[]> {
+  return (await rawDocsForType(type)).map(enrichDocument)
+}
+
+/** Every document for a full rebuild, deduped by stable identity. */
 export async function allDocs(): Promise<SearchDocument[]> {
-  const groups = await Promise.all([
-    Promise.resolve(subagentsToDocs()),
-    Promise.resolve(commandsToDocs()),
-    Promise.resolve(hooksToDocs()),
-    skillDocs(),
-    pluginsToDocs(),
-    mcpServersToDocs(),
-    marketplacesToDocs(),
-    Promise.resolve(themesToDocs()),
-  ])
-  const seen = new Set<string>()
-  const out: SearchDocument[] = []
-  for (const group of groups) {
-    for (const doc of group) {
-      if (!seen.has(doc.objectID)) {
-        seen.add(doc.objectID)
-        out.push(doc)
-      }
-    }
-  }
-  return out
+  const groups = await Promise.all(SEARCH_CONTENT_TYPES.map(docsForType))
+  const unique = new Map<string, SearchDocument>()
+  for (const group of groups) for (const doc of group) if (!unique.has(doc.objectID)) unique.set(doc.objectID, doc)
+  return [...unique.values()]
 }
 
 // ---------------------------------------------------------------------------
@@ -489,11 +507,11 @@ export async function ensureContentIndex(): Promise<boolean> {
   try {
     await client.getIndex(CONTENT_INDEX) // throws if missing
   } catch {
-    await client.createIndex(CONTENT_INDEX, { primaryKey: 'objectID' }).waitTask(WAIT)
+    assertSucceeded(await client.createIndex(CONTENT_INDEX, { primaryKey: 'objectID' }).waitTask(WAIT))
   }
   // WAIT, not the client's 5s default: the task queue is FIFO and shared, so a
   // settings task can sit behind another reindex's document batches for a while.
-  await client.index(CONTENT_INDEX).updateSettings(CONTENT_INDEX_SETTINGS).waitTask(WAIT)
+  assertSucceeded(await client.index(CONTENT_INDEX).updateSettings(CONTENT_INDEX_SETTINGS).waitTask(WAIT))
   return true
 }
 

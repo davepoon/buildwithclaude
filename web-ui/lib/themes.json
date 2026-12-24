@@ -556,7 +556,7 @@
     "path": "plugins/catppuccin",
     "kind": "terminal",
     "appearance": "both",
-    "description": "Latte, Frappé, Macchiato and Mocha. Includes ANSI variants.",
+    "description": "Pastel Catppuccin palettes: Latte, Frappé, Macchiato and Mocha. Includes ANSI variants.",
     "preview": "https://raw.githubusercontent.com/matcra587/claude-themes/main/plugins/catppuccin/renders/catppuccin-mocha.png",
     "install": [
       "/plugin marketplace add matcra587/claude-themes",
@@ -571,7 +571,7 @@
     "path": "plugins/catppuccin-accents",
     "kind": "terminal",
     "appearance": "both",
-    "description": "All four Catppuccin flavours with 13 alternative accent colours.",
+    "description": "All four pastel Catppuccin flavours with 13 alternative accent colours.",
     "preview": "https://raw.githubusercontent.com/matcra587/claude-themes/main/plugins/catppuccin-accents/renders/catppuccin-frappe-mauve.png",
     "install": [
       "/plugin marketplace add matcra587/claude-themes",

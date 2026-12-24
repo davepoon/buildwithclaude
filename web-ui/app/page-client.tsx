@@ -1,9 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Bot, Check, Copy, Package, Palette, Server, Sparkles, SquareTerminal, Store, Webhook } from 'lucide-react'
 import { CarbonAd } from '@/components/carbon-ad'
+import { AiSearchResults } from '@/components/ai-search-results'
+import { TYPE_LABELS_PLURAL, TYPE_ORDER, type ContentType } from '@/lib/content-types'
 import { HeroSearch } from '@/components/hero-search'
 import { StoriesStrip } from '@/components/stories/stories-strip'
 import { ThemeCard } from '@/components/theme-card'
@@ -171,10 +173,10 @@ function TileFace({ tile, i }: { tile: HeroTile; i: number }) {
  * the ad's height (a short card or a tall cover), so the tiles take whatever room is left and fade out.
  * Below 1100px the tiles are hidden and there is no room beside the search: the ad sits centered under the hero.
  */
-function HeroAdColumn({ tiles }: { tiles: Array<HeroTile & { slot: number }> }) {
+function HeroAdColumn({ tiles, compact = false }: { tiles: Array<HeroTile & { slot: number }>; compact?: boolean }) {
   return (
-    <div className="relative px-4 pb-14 md:pb-20 min-[1100px]:absolute min-[1100px]:bottom-0 min-[1100px]:right-[1.5%] min-[1100px]:top-10 min-[1100px]:flex min-[1100px]:w-[clamp(10.5rem,calc(23vw-5.2rem),15rem)] min-[1100px]:flex-col min-[1100px]:gap-7 min-[1100px]:p-0">
-      <CarbonAd className="mx-auto shrink-0 min-[1100px]:min-h-[230px]" />
+    <div className={`relative px-4 ${compact ? 'pb-6' : 'pb-14 md:pb-20'} min-[1100px]:absolute min-[1100px]:bottom-0 min-[1100px]:right-[1.5%] min-[1100px]:top-10 min-[1100px]:flex min-[1100px]:w-[clamp(10.5rem,calc(23vw-5.2rem),15rem)] min-[1100px]:flex-col min-[1100px]:gap-7 min-[1100px]:p-0`}>
+      <CarbonAd className={`mx-auto shrink-0 ${compact ? 'min-h-0' : ''} min-[1100px]:min-h-[230px]`} />
       <div className="hidden min-h-0 flex-1 flex-col gap-6 overflow-hidden px-1 [mask-image:linear-gradient(to_bottom,#000_55%,transparent_96%)] min-[1100px]:flex">
         {tiles.map((tile, n) => (
           <ItemLink
@@ -298,6 +300,29 @@ function CopyCommand() {
 }
 
 export default function HomePageClient({ counts, trending, picks, heroThemes, featuredStories, featuredThemes }: HomePageClientProps) {
+  const [aiQuery, setAiQuery] = useState('')
+  const [aiOpen, setAiOpen] = useState(false)
+  const [aiType, setAiType] = useState<ContentType | 'all'>('all')
+  const heroInputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (aiOpen || !aiQuery) return
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260
+    const timer = window.setTimeout(() => setAiQuery(''), duration)
+    return () => window.clearTimeout(timer)
+  }, [aiOpen, aiQuery])
+  const submitAiSearch = (query: string) => {
+    setAiQuery(query)
+    setAiType('all')
+    setAiOpen(true)
+    window.requestAnimationFrame(() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      heroInputRef.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })
+    })
+  }
+  const aiFilters: { value: ContentType | 'all'; label: string }[] = [
+    { value: 'all', label: 'All' },
+    ...TYPE_ORDER.map(value => ({ value, label: TYPE_LABELS_PLURAL[value] })),
+  ]
   const types = [
     { href: '/plugins', label: 'Plugins', count: counts.plugins, icon: Package },
     { href: '/skills', label: 'Skills', count: counts.skills, icon: Sparkles },
@@ -380,7 +405,7 @@ export default function HomePageClient({ counts, trending, picks, heroThemes, fe
       <section className="relative">
         <HeroBackdrop />
         <HeroTiles tiles={heroTiles} />
-        <div className="container relative mx-auto px-4 pb-10 pt-16 text-center md:pt-28 min-[1100px]:pb-20 xl:pb-28 xl:pt-36">
+        <div className={`container relative mx-auto px-4 pt-16 text-center md:pt-28 xl:pt-36 ${aiOpen ? 'pb-6 md:pb-8' : 'pb-10 min-[1100px]:pb-20 xl:pb-28'}`}>
           <h1 className="mx-auto max-w-4xl text-balance font-serif text-[clamp(2.75rem,7.2vw,5rem)] leading-[1.04] tracking-[-0.02em]">
             Discover <span className="text-[#e89a7a]">everything</span> for Claude
           </h1>
@@ -389,11 +414,17 @@ export default function HomePageClient({ counts, trending, picks, heroThemes, fe
           </p>
 
           <div className="mx-auto mt-9 max-w-[42rem] text-left">
-            <HeroSearch />
+            <HeroSearch inputRef={heroInputRef} onAiSearch={submitAiSearch} onAiReset={() => setAiOpen(false)} />
           </div>
 
-          <nav aria-label="Browse by type" className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-x-1 gap-y-1 min-[1100px]:max-[1699px]:max-w-[42rem]">
-            {types.map(({ href, label, count, icon: Icon }) => (
+          <nav aria-label={aiOpen ? 'Filter search results' : 'Browse by type'} className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-x-1 gap-y-1 min-[1100px]:max-[1699px]:max-w-[42rem]">
+            {aiOpen ? <>
+              {aiFilters.map(filter => <button key={filter.value} type="button" aria-pressed={aiType === filter.value}
+                onClick={() => setAiType(filter.value)}
+                className={`min-h-10 rounded-full px-3.5 py-2 text-sm transition-colors ${aiType === filter.value ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'} ${focusRing}`}>
+                {filter.label}
+              </button>)}
+            </> : types.map(({ href, label, count, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
@@ -407,8 +438,20 @@ export default function HomePageClient({ counts, trending, picks, heroThemes, fe
           </nav>
 
         </div>
-        <HeroAdColumn tiles={[5, 7, 9].flatMap((slot) => (heroTiles[slot] ? [{ ...heroTiles[slot], slot }] : []))} />
+        <HeroAdColumn compact={aiOpen} tiles={[5, 7, 9].flatMap((slot) => (heroTiles[slot] ? [{ ...heroTiles[slot], slot }] : []))} />
       </section>
+
+      <div id="homepage-ai-results" className="home-search-region" data-open={aiOpen}
+        aria-hidden={!aiOpen} inert={!aiOpen}>
+        <div className="home-search-region-inner">
+          <div className="home-ai-content container mx-auto min-h-[60vh] px-4 pb-12">
+            {aiQuery && <AiSearchResults key={aiQuery + aiType} query={aiQuery} type={aiType} />}
+          </div>
+        </div>
+      </div>
+
+      <div className="home-search-region" data-open={!aiOpen} aria-hidden={aiOpen} inert={aiOpen}>
+        <div className="home-search-region-inner">
 
       {hasRankings ? (
         <Ticker label="Trending" items={tickerItems.map((t) => ({ name: t.name, href: t.href, icon: KIND_ICON[t.kind], detail: `${compact(t.metric)} ${t.unit}` }))} />
@@ -513,6 +556,8 @@ export default function HomePageClient({ counts, trending, picks, heroThemes, fe
           <CopyCommand />
         </div>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

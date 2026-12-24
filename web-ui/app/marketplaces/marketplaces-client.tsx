@@ -1,9 +1,10 @@
 'use client'
 
+import { CatalogDiscovery } from '@/components/catalog-discovery'
 import { CarbonAd } from '@/components/carbon-ad'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { MarketplaceRegistryItem } from '@/components/marketplace-registry-item'
-import { Input } from '@/components/ui/input'
+import { CatalogSearchField, CatalogSearchProvider, CatalogSearchResults } from '@/components/catalog-search'
 import { Package, Sparkles, Loader2 } from 'lucide-react'
 import { CreateMarketplaceBanner } from '@/components/create-marketplace-banner'
 import { FilterBar, FilterHeading, FilterSearch, SortSelect } from '@/components/filter-controls'
@@ -154,6 +155,7 @@ export default function MarketplacesPageClient({
   }, [hasMore, isLoading, loadMore])
 
   return (
+    <CatalogSearchProvider query={query} type="marketplace">
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-12">
         {/* Header: the h1 docks into the sticky filter area while scrolling */}
@@ -195,13 +197,11 @@ export default function MarketplacesPageClient({
         {/* Search and Sort */}
         <FilterBar>
           <FilterSearch>
-            <Input
-              type="text"
+            <CatalogSearchField
               placeholder="Search marketplaces..."
               aria-label="Search marketplaces"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="bg-card border-border"
+              onValueChange={(value) => setQuery(value)}
             />
           </FilterSearch>
           <SortSelect
@@ -210,6 +210,8 @@ export default function MarketplacesPageClient({
             onChange={(value) => setSort(value as SortOption)}
           />
         </FilterBar>
+        <CatalogDiscovery type="marketplace" onSelect={setQuery} />
+        <CatalogSearchResults>
 
         {/* Marketplace list */}
         {marketplaces.length > 0 ? (
@@ -239,7 +241,9 @@ export default function MarketplacesPageClient({
           )}
         </div>
 
+        </CatalogSearchResults>
       </div>
     </div>
+    </CatalogSearchProvider>
   )
 }

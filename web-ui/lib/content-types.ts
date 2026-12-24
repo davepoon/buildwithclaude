@@ -26,6 +26,10 @@ export interface SearchHit {
   stars?: number
   installs?: number
   url: string
+  sourceUrl?: string
+  installCommand?: string
+  capabilities?: string[]
+  technologies?: string[]
   /** Highlighted/cropped variants; values contain sentinel tags (see HighlightedText). */
   _formatted?: Partial<Omit<SearchHit, '_formatted'>>
 }
@@ -38,6 +42,7 @@ export interface SearchResponse {
   hasMore: boolean
   facetDistribution: Record<string, Record<string, number>>
   source: 'meilisearch' | 'fallback'
+  retrieval?: 'keyword' | 'hybrid' | 'fallback'
 }
 
 export const TYPE_LABELS: Record<ContentType, string> = {

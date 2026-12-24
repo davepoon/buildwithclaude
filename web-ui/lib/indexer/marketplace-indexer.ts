@@ -78,6 +78,8 @@ export const KNOWN_MARKETPLACE_REPOS = new Set(KNOWN_MARKETPLACES.map((m) => m.r
 // equivalent coverage to skills.sh without using its key-gated API. These flow
 // through processRepository → processSkillRepository like any discovered repo.
 const SEED_SKILL_REPOS = [
+  'pbakaus/impeccable',
+  'emilkowalski/skills',
   'anthropics/skills',
   'vercel-labs/skills',
   'obra/superpowers',
@@ -196,13 +198,16 @@ export async function indexMarketplaces(): Promise<IndexResult> {
       continue
     }
     const indexedPushedAt = known.get(`@${repoMeta.owner.login}/${repoMeta.name}`)
-    if (indexedPushedAt && repoMeta.pushed_at && new Date(repoMeta.pushed_at) <= indexedPushedAt) {
+    if (!SEED_SKILL_REPOS.includes(repoFullName) && indexedPushedAt && repoMeta.pushed_at && new Date(repoMeta.pushed_at) <= indexedPushedAt) {
       unchanged++
       continue
     }
     try {
       const result = await processRepository(repoFullName, repoMeta)
       if (result) {
+        // Seed collections may also publish marketplace manifests. Extract
+        // individual skills even when marketplace detection succeeds.
+        if (SEED_SKILL_REPOS.includes(repoFullName)) await processSkillRepository(repoFullName)
         indexed++
       } else {
         // Not a marketplace — check if it has skill indicators

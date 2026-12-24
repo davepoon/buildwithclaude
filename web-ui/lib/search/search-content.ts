@@ -1,27 +1,20 @@
 import { getContentIndex } from './meilisearch-client'
-import {
-  HIGHLIGHT_PRE_TAG,
-  HIGHLIGHT_POST_TAG,
-  type SearchContentType,
-  type SearchDocument,
-} from './search-types'
-import { allDocs, docsForType } from './indexer'
+import { HIGHLIGHT_PRE_TAG, HIGHLIGHT_POST_TAG, type SearchDocument } from './search-types'
+import { broadCapability, interpretTask } from './discovery'
+import { buildSearchFilter, buildSearchSort, type SearchFilters, type SearchSort } from './search-params'
 
-export interface SearchOptions {
+export interface SearchOptions extends SearchFilters {
   query: string
-  type?: SearchContentType | 'all'
-  /** One or more categories (comma-separated → OR). Matched against the `categories` array. */
-  category?: string
-  marketplace?: string
-  /** Marketplace id or name (matched against marketplaceId OR marketplace). */
-  marketplaceId?: string
   limit?: number
   offset?: number
-  sort?: 'relevance' | 'stars' | 'installs' | 'updated'
+  sort?: SearchSort
+  /** Counts across types for this query, independent of the selected type. */
+  typeFacets?: boolean
+  /** Request semantic retrieval for a submitted task, including short tasks. */
+  keywordsOnly?: boolean
+  semantic?: boolean
 }
-
-export type SearchHit = SearchDocument & { _formatted?: Partial<SearchDocument> }
-
+export type SearchHit = SearchDocument & { _formatted?: Partial<SearchDocument>; _rankingScore?: number }
 export interface SearchResult {
   items: SearchHit[]
   total: number
@@ -30,187 +23,129 @@ export interface SearchResult {
   hasMore: boolean
   facets: Record<string, Record<string, number>>
   source: 'meilisearch' | 'fallback'
+  retrieval: 'keyword' | 'hybrid' | 'fallback'
 }
 
-const DEFAULT_LIMIT = 20
-const MAX_LIMIT = 100
-
-// Circuit breaker (mirrors lib/db/safe-query.ts): once a Meilisearch query
-// fails, skip it for a cooldown window so a flapping/down instance doesn't add
-// latency to every request — go straight to the DB/file fallback instead.
-let circuitOpen = false
-let circuitOpenedAt = 0
+let circuitUntil = 0
 const CIRCUIT_TTL_MS = 30_000
+// Bounds user-facing queries only; bulk indexing calls may legitimately take longer.
+const queryTimeout = () => ({ signal: AbortSignal.timeout(5_000) })
 
-function clampLimit(n?: number): number {
-  if (!n || Number.isNaN(n)) return DEFAULT_LIMIT
-  return Math.min(Math.max(1, n), MAX_LIMIT)
-}
-
-function buildFilter(opts: SearchOptions): (string | string[])[] {
-  // Top-level array entries are AND'd; a nested array is OR'd (Meilisearch).
-  const filter: (string | string[])[] = []
-  if (opts.type && opts.type !== 'all') filter.push(`type = "${opts.type}"`)
-  if (opts.category) {
-    const cats = opts.category.split(',').map((c) => c.trim()).filter(Boolean)
-    if (cats.length === 1) filter.push(`categories = "${escapeFilter(cats[0])}"`)
-    else if (cats.length > 1) filter.push(cats.map((c) => `categories = "${escapeFilter(c)}"`))
-  }
-  if (opts.marketplaceId) {
-    const v = escapeFilter(opts.marketplaceId)
-    filter.push([`marketplaceId = "${v}"`, `marketplace = "${v}"`])
-  } else if (opts.marketplace) {
-    filter.push(`marketplace = "${escapeFilter(opts.marketplace)}"`)
-  }
-  return filter
-}
-
-function escapeFilter(value: string): string {
-  return value.replace(/"/g, '\\"')
-}
-
-function buildSort(sort?: SearchOptions['sort']): string[] | undefined {
-  switch (sort) {
-    case 'stars':
-      return ['stars:desc']
-    case 'installs':
-      return ['installs:desc']
-    case 'updated':
-      return ['updatedAt:desc']
-    default:
-      return undefined // relevance → use the index ranking rules
-  }
-}
-
-/**
- * Unified search over the `bwc_content` index, with a DB/file fallback so search
- * never hard-fails. Returns highlighted hits (`_formatted` uses sentinel tags,
- * rendered safely on the client) plus facet distributions for type/category.
- */
-export async function searchContent(opts: SearchOptions): Promise<SearchResult> {
-  const limit = clampLimit(opts.limit)
-  const offset = Math.max(0, opts.offset ?? 0)
+/** Shared retrieval for global search and every catalog. Search settings are
+ * provisioned separately; querying never mutates an index or its embedders. */
+export async function searchContent(opts: SearchOptions, useTopic = true): Promise<SearchResult> {
+  const limit = Math.min(100, Math.max(1, Math.floor(opts.limit || 20)))
+  const offset = Math.max(0, Math.floor(opts.offset || 0))
+  const topic = useTopic ? broadCapability(opts.query) : undefined
+  const scoped = topic ? { ...opts, capability: topic } : opts
+  const intent = opts.keywordsOnly ? undefined : interpretTask(opts.query)
   const index = getContentIndex()
-
-  if (index) {
-    if (circuitOpen && Date.now() - circuitOpenedAt > CIRCUIT_TTL_MS) circuitOpen = false
-    if (!circuitOpen) {
-      try {
-        const res = await index.search<SearchDocument>(opts.query, {
-          offset,
-          limit,
-          filter: buildFilter(opts),
-          sort: buildSort(opts.sort),
-          facets: ['type', 'category', 'marketplace'],
-          attributesToHighlight: ['name', 'description', 'content'],
-          attributesToCrop: ['content'],
-          cropLength: 30,
-          highlightPreTag: HIGHLIGHT_PRE_TAG,
-          highlightPostTag: HIGHLIGHT_POST_TAG,
-        })
-        const total = res.estimatedTotalHits ?? res.hits.length
-        return {
-          items: res.hits as SearchHit[],
-          total,
-          limit,
-          offset,
-          hasMore: offset + res.hits.length < total,
-          facets: res.facetDistribution ?? {},
-          source: 'meilisearch',
+  if (index && Date.now() >= circuitUntil) {
+    const embedder = process.env.MEILISEARCH_SEARCH_EMBEDDER
+    const useHybrid = Boolean(!topic && intent && embedder && opts.query.trim() && (intent.descriptive || opts.semantic) && (!opts.sort || opts.sort === 'relevance'))
+    const query = topic ? '' : intent?.searchQuery ?? opts.query
+    const filters = buildSearchFilter(scoped)
+    if (intent?.descriptive && intent.capabilities.length) filters.push(intent.capabilities.map((c) => `capabilities = ${JSON.stringify(c)}`))
+    const request = {
+      offset, limit, filter: filters, sort: buildSearchSort(opts.sort && opts.sort !== 'relevance' ? opts.sort : topic ? 'stars' : opts.sort),
+      facets: ['type', 'category', 'marketplace'],
+      attributesToHighlight: ['name', 'description', 'content'],
+      attributesToCrop: ['content'], cropLength: 30,
+      highlightPreTag: HIGHLIGHT_PRE_TAG, highlightPostTag: HIGHLIGHT_POST_TAG,
+      showRankingScore: true,
+    }
+    const ratio = Number(process.env.MEILISEARCH_SEARCH_SEMANTIC_RATIO ?? '0.5')
+    const hybrid = useHybrid ? { embedder: embedder!, semanticRatio: Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0.5 } : undefined
+    try {
+      let retrieval: SearchResult['retrieval'] = useHybrid ? 'hybrid' : 'keyword'
+      const run = async () => {
+        try {
+          return await index.search<SearchDocument>(query, { ...request, ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) }, queryTimeout())
+        } catch (error) {
+          if (!hybrid) throw error
+          // Embedder unavailable/unconfigured: keep lexical search working.
+          console.warn('[search] hybrid unavailable; retrying keyword retrieval')
+          retrieval = 'keyword'
+          return index.search<SearchDocument>(query, request, queryTimeout())
         }
-      } catch (error) {
-        console.error('[searchContent] Meilisearch query failed, using fallback:', error)
-        circuitOpen = true
-        circuitOpenedAt = Date.now()
       }
+      const [res, counts] = await Promise.all([
+        run(),
+        opts.typeFacets && opts.type && opts.type !== 'all'
+          ? index.search<SearchDocument>(query, { limit: 0, filter: [...buildSearchFilter({ ...scoped, type: 'all' }), ...(intent?.descriptive && intent.capabilities.length ? [intent.capabilities.map((c) => `capabilities = ${JSON.stringify(c)}`)] : [])], facets: ['type'], ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) }, queryTimeout()).catch(() => null)
+          : Promise.resolve(null),
+      ])
+      const total = res.estimatedTotalHits ?? res.hits.length
+      // Nothing carries the capability here (e.g. terse marketplace blurbs): match the words instead.
+      if (topic && total === 0) return searchContent(opts, false)
+      const facets = res.facetDistribution ?? {}
+      if (counts?.facetDistribution?.type) facets.type = counts.facetDistribution.type
+      return { items: res.hits, total, limit, offset, hasMore: offset + res.hits.length < total, facets, source: 'meilisearch', retrieval }
+    } catch (error) {
+      console.error('[search] Meilisearch unavailable; using source fallback:', error instanceof Error ? error.message : 'request failed')
+      circuitUntil = Date.now() + CIRCUIT_TTL_MS
     }
   }
-
   return fallbackSearch(opts, limit, offset)
 }
 
-function countBy(docs: SearchDocument[], key: 'type' | 'category' | 'marketplace'): Record<string, number> {
-  const counts: Record<string, number> = {}
-  for (const d of docs) {
-    const v = d[key]
-    if (v) counts[v] = (counts[v] ?? 0) + 1
+// A short-lived source cache prevents reparsing thousands of Markdown files
+// and rereading the database on every keystroke during an engine outage.
+let fallbackCache: { expires: number; promise: Promise<SearchDocument[]> } | undefined
+async function sourceDocs(): Promise<SearchDocument[]> {
+  if (!fallbackCache || Date.now() >= fallbackCache.expires) {
+    const promise = import('./indexer').then(({ allDocs }) => allDocs())
+    fallbackCache = { expires: Date.now() + 60_000, promise }
+    promise.catch(() => { fallbackCache = undefined })
   }
-  return counts
+  return fallbackCache.promise
 }
 
-/**
- * Degraded path: rebuild candidate docs from the source loaders and do an
- * in-memory substring match. Only runs when Meilisearch is unconfigured or down;
- * the circuit breaker keeps it from running on every request.
- */
-async function fallbackSearch(opts: SearchOptions, limit: number, offset: number): Promise<SearchResult> {
-  let docs: SearchDocument[]
-  try {
-    docs = opts.type && opts.type !== 'all' ? await docsForType(opts.type) : await allDocs()
-  } catch (error) {
-    console.error('[searchContent] fallback source load failed:', error)
-    return { items: [], total: 0, limit, offset, hasMore: false, facets: {}, source: 'fallback' }
-  }
-
+export async function fallbackSearch(opts: SearchOptions, limit: number, offset: number): Promise<SearchResult> {
+  const docs = await sourceDocs()
+  const topic = broadCapability(opts.query)
+  const searchQuery = topic ? '' : opts.keywordsOnly ? opts.query : interpretTask(opts.query).searchQuery
+  const words = searchQuery.toLowerCase().split(/\s+/).filter(Boolean)
   const q = opts.query.trim().toLowerCase()
-  let filtered = q
-    ? docs.filter(
-        (d) =>
-          d.name.toLowerCase().includes(q) ||
-          d.description.toLowerCase().includes(q) ||
-          d.tags.some((t) => t.toLowerCase().includes(q)) ||
-          (d.content ? d.content.toLowerCase().includes(q) : false),
-      )
-    : docs
-  if (opts.category) {
-    const cats = opts.category.split(',').map((c) => c.trim()).filter(Boolean)
-    if (cats.length) {
-      filtered = filtered.filter(
-        (d) => d.categories?.some((c) => cats.includes(c)) || (d.category ? cats.includes(d.category) : false),
-      )
-    }
+  let filtered = docs.filter((d) => {
+    const text = `${d.name} ${d.description} ${d.tags.join(' ')} ${d.content ?? ''}`.toLowerCase()
+    return !words.length || words.every((w) => text.includes(w)) || d.name.toLowerCase() === q
+  })
+  const cats = opts.category?.split(',').map((c) => c.trim()).filter(Boolean) ?? []
+  filtered = filtered.filter((d) =>
+    (!cats.length || d.categories.some((c) => cats.includes(c))) &&
+    (!opts.marketplaceId || opts.marketplaceId === 'all' || d.marketplaceId === opts.marketplaceId || d.marketplace === opts.marketplaceId) &&
+    (!opts.marketplace || d.marketplace === opts.marketplace) &&
+    (!opts.event || opts.event === 'all' || d.event === opts.event) &&
+    (!opts.sourceRegistry || opts.sourceRegistry === 'all' || (d.sourceRegistries ?? [d.sourceRegistry]).includes(opts.sourceRegistry)) &&
+    (!opts.verification || opts.verification === 'all' || d.verification === opts.verification) &&
+    (!opts.technology || d.technologies?.includes(opts.technology)) &&
+    (!(opts.capability || topic) || d.capabilities?.includes(opts.capability || topic!)),
+  )
+  const count = (items: SearchDocument[], key: 'type' | 'category' | 'marketplace') => {
+    const values: Record<string, number> = {}
+    for (const item of items) { const value = item[key]; if (value) values[value] = (values[value] ?? 0) + 1 }
+    return values
   }
-  if (opts.marketplaceId) {
-    filtered = filtered.filter((d) => d.marketplaceId === opts.marketplaceId || d.marketplace === opts.marketplaceId)
-  } else if (opts.marketplace) {
-    filtered = filtered.filter((d) => d.marketplace === opts.marketplace)
-  }
-
-  const facets = {
-    type: countBy(filtered, 'type'),
-    category: countBy(filtered, 'category'),
-    marketplace: countBy(filtered, 'marketplace'),
-  }
-
-  const sorted = [...filtered].sort((a, b) => {
-    switch (opts.sort) {
-      case 'stars':
-        return b.stars - a.stars || a.name.localeCompare(b.name)
-      case 'installs':
-        return b.installs - a.installs || a.name.localeCompare(b.name)
-      case 'updated':
-        return b.updatedAt - a.updatedAt || a.name.localeCompare(b.name)
+  const typeCounts = count(filtered, 'type')
+  if (opts.type && opts.type !== 'all') filtered = filtered.filter((d) => d.type === opts.type)
+  if (opts.types?.length) filtered = filtered.filter((d) => opts.types!.includes(d.type))
+  const facets = { type: opts.typeFacets ? typeCounts : count(filtered, 'type'), category: count(filtered, 'category'), marketplace: count(filtered, 'marketplace') }
+  const sorted = filtered.sort((a, b) => {
+    let delta = 0
+    switch (opts.sort && opts.sort !== 'relevance' ? opts.sort : topic ? 'stars' : opts.sort) {
+      case 'stars': delta = b.stars - a.stars; break
+      case 'installs': delta = b.installs - a.installs; break
+      case 'updated': case 'newest': delta = b.updatedAt - a.updatedAt; break
+      case 'oldest': delta = a.updatedAt - b.updatedAt; break
+      case 'name': delta = a.name.localeCompare(b.name); break
+      case 'name-desc': delta = b.name.localeCompare(a.name); break
       default: {
-        // relevance-ish: exact/prefix name match first, then popularity, then name
-        if (q) {
-          const aExact = a.name.toLowerCase() === q ? 0 : a.name.toLowerCase().startsWith(q) ? 1 : 2
-          const bExact = b.name.toLowerCase() === q ? 0 : b.name.toLowerCase().startsWith(q) ? 1 : 2
-          if (aExact !== bExact) return aExact - bExact
-        }
-        return b.stars - a.stars || a.name.localeCompare(b.name)
+        const rank = (d: SearchDocument) => d.name.toLowerCase() === q ? 0 : d.name.toLowerCase().startsWith(q) ? 1 : 2
+        delta = rank(a) - rank(b)
       }
     }
+    return delta || a.objectID.localeCompare(b.objectID)
   })
-
-  const total = sorted.length
-  const items = sorted.slice(offset, offset + limit) as SearchHit[]
-  return {
-    items,
-    total,
-    limit,
-    offset,
-    hasMore: offset + items.length < total,
-    facets,
-    source: 'fallback',
-  }
+  return { items: sorted.slice(offset, offset + limit), total: sorted.length, limit, offset, hasMore: offset + limit < sorted.length, facets, source: 'fallback', retrieval: 'fallback' }
 }

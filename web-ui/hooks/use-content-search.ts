@@ -1,59 +1,52 @@
 import { useEffect, useState } from 'react'
-import { useDebounce } from '@/hooks/use-debounce'
-import type { SearchHit } from '@/lib/content-types'
+import type { SearchFilters } from '@/lib/search/search-params'
+import type { ContentType, SearchHit } from '@/lib/content-types'
+import type { SearchMode } from '@/components/search-ai-mode'
+import type { Recommendation } from '@/lib/search/discovery'
 
-export interface ContentSearchState {
+interface ContentSearchState {
   hits: SearchHit[]
-  /** Per-type result counts from the facet distribution (for group headings). */
+  recommendations: Recommendation[]
   facets: Record<string, number>
-  loading: boolean
   errored: boolean
-  /** The debounced, trimmed query the current results correspond to. */
-  trimmed: string
 }
 
-/**
- * Debounced search against the unified `/api/search` endpoint. Shared by the ⌘K
- * palette and the homepage hero dropdown so both surface identical results.
- * When `enabled` is false (the palette/dropdown is closed) no request is made
- * and results are cleared, so the next open starts fresh.
- */
-export function useContentSearch(
-  query: string,
-  { enabled = true, limit = 24 }: { enabled?: boolean; limit?: number } = {},
-): ContentSearchState {
-  const debounced = useDebounce(query, 250)
-  const [hits, setHits] = useState<SearchHit[]>([])
-  const [facets, setFacets] = useState<Record<string, number>>({})
-  const [loading, setLoading] = useState(false)
-  const [errored, setErrored] = useState(false)
+const empty: ContentSearchState = { hits: [], recommendations: [], facets: {}, errored: false }
+
+export function useContentSearch(query: string, { enabled = true, limit = 24, type = 'all', mode = 'keywords', filters = {} }: {
+  filters?: Omit<SearchFilters, 'type' | 'types'>; mode?: SearchMode; enabled?: boolean; limit?: number; type?: ContentType | 'all'
+} = {}) {
+  const [revision, setRevision] = useState(0)
+  const trimmed = query.trim()
+  const question = mode === 'question'
+  const filterKey = JSON.stringify(filters)
+  const key = JSON.stringify([trimmed, type, limit, mode, filterKey, revision])
+  const [result, setResult] = useState<{ key: string; state: ContentSearchState } | null>(null)
 
   useEffect(() => {
-    const q = debounced.trim()
-    if (!enabled || !q) {
-      setHits([])
-      setFacets({})
-      setLoading(false)
-      setErrored(false)
-      return
-    }
+    if (!enabled || !trimmed || (question && trimmed.length < 2)) { setResult(null); return }
+    const selected = JSON.parse(filterKey) as Record<string, string>
+    const filterParams = Object.fromEntries(Object.entries(selected).filter(([, value]) => Boolean(value) && value !== 'all').map(([key, value]) => [key === 'sourceRegistry' ? 'source' : key, value]))
     const ac = new AbortController()
-    setLoading(true)
-    setErrored(false)
-    fetch(`/api/search?q=${encodeURIComponent(q)}&limit=${limit}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        setHits(data.hits ?? [])
-        setFacets(data.facetDistribution?.type ?? {})
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (err?.name === 'AbortError') return
-        setErrored(true)
-        setLoading(false)
-      })
-    return () => ac.abort()
-  }, [debounced, enabled, limit])
+    const timer = setTimeout(async () => {
+      try {
+        const response = question
+          ? await fetch('/api/discover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: trimmed, type, limit: Math.min(limit, 60), ...selected }), signal: ac.signal })
+          : await fetch('/api/search?' + new URLSearchParams({ ...filterParams, q: trimmed, mode: 'keywords', type, limit: String(limit) }), { signal: ac.signal })
+        if (!response.ok) throw new Error('Search unavailable')
+        const data = await response.json()
+        const recommendations: Recommendation[] = data.recommendations ?? []
+        if (!ac.signal.aborted) setResult({ key, state: {
+          hits: question ? recommendations.map(r => r.item) : data.hits,
+          recommendations, facets: data.facetDistribution?.type ?? {}, errored: false,
+        } })
+      } catch {
+        if (!ac.signal.aborted) setResult({ key, state: { ...empty, errored: true } })
+      }
+    }, 250)
+    return () => { clearTimeout(timer); ac.abort() }
+  }, [enabled, trimmed, question, key, type, limit, filterKey])
 
-  return { hits, facets, loading, errored, trimmed: debounced.trim() }
+  return { ...(enabled && result?.key === key ? result.state : empty), trimmed, question, retry: () => setRevision(value => value + 1),
+    loading: Boolean(enabled && trimmed.length >= (question ? 2 : 1) && result?.key !== key) }
 }

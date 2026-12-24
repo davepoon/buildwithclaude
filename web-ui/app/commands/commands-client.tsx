@@ -1,18 +1,20 @@
 'use client'
 
+import { CatalogDiscovery } from '@/components/catalog-discovery'
 import { CarbonAd } from '@/components/carbon-ad'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { CommandCard } from '@/components/command-card'
-import { Input } from '@/components/ui/input'
+import { CatalogSearchField, CatalogSearchProvider, CatalogSearchResults } from '@/components/catalog-search'
 import { Terminal, Loader2 } from 'lucide-react'
 import { FilterBar, FilterHeading, FilterSearch, CategoryFilter } from '@/components/filter-controls'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useSearch } from '@/hooks/use-search'
+import type { SearchHit } from '@/lib/content-types'
 import { generateCategoryDisplayName } from '@/lib/commands-types'
 import type { Command, CategoryMetadata } from '@/lib/commands-types'
 
 const ITEMS_PER_PAGE = 24
-const SEARCH_LIMIT = 100
 
 interface CommandsPageClientProps {
   allCommands: Command[]
@@ -27,10 +29,15 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
   const [displayCount, setDisplayCount] = useState(ITEMS_PER_PAGE)
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
-  const [searchedSlugs, setSearchedSlugs] = useState<string[] | null>(null)
-  const [searchTotal, setSearchTotal] = useState(0)
-  const [searching, setSearching] = useState(false)
   const debouncedQuery = useDebounce(searchQuery, 300)
+  const search = useSearch<SearchHit>({
+    endpoint: '/api/search', query: searchQuery, params: { type: 'command', marketplaceId: 'build-with-claude', category: selectedCategory === 'all' ? undefined : selectedCategory },
+    pageSize: ITEMS_PER_PAGE, enabled: Boolean(searchQuery.trim()),
+  })
+  const isSearching = Boolean(debouncedQuery.trim())
+  const searchedSlugs = useMemo(() => isSearching ? search.items.map((hit) => hit.slug) : null, [isSearching, search.items])
+  const searching = search.loading
+
 
   useEffect(() => {
     const categoryParam = searchParams.get('category')
@@ -61,29 +68,8 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
   }
 
   useEffect(() => {
-    const q = debouncedQuery.trim()
-    updateURL({ q })
-    if (!q) {
-      setSearchedSlugs(null)
-      setSearching(false)
-      return
-    }
-    const ac = new AbortController()
-    setSearching(true)
-    const params = new URLSearchParams({ type: 'command', q, limit: String(SEARCH_LIMIT) })
-    if (selectedCategory !== 'all') params.set('category', selectedCategory)
-    fetch(`/api/search?${params}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        setSearchedSlugs((data.hits ?? []).map((h: { slug: string }) => h.slug))
-        setSearchTotal(data.totalHits ?? 0)
-        setSearching(false)
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') setSearching(false)
-      })
-    return () => ac.abort()
-  }, [debouncedQuery, selectedCategory]) // eslint-disable-line react-hooks/exhaustive-deps
+    updateURL({ q: debouncedQuery.trim() })
+  }, [debouncedQuery]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const categoryOptions = useMemo(
     () => categories.map((cat) => ({ value: cat.id, label: cat.displayName, count: cat.count })),
@@ -101,8 +87,8 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
       : allCommands.filter((c) => c.category === selectedCategory)
   }, [searchedSlugs, bySlug, allCommands, selectedCategory])
 
-  const displayedCommands = filteredCommands.slice(0, displayCount)
-  const hasMore = displayCount < filteredCommands.length
+  const displayedCommands = isSearching ? filteredCommands : filteredCommands.slice(0, displayCount)
+  const hasMore = isSearching ? search.hasMore : displayCount < filteredCommands.length
 
   useEffect(() => {
     setDisplayCount(ITEMS_PER_PAGE)
@@ -111,7 +97,7 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore) {
+        if (entries[0].isIntersecting && hasMore && !isSearching) {
           setDisplayCount((prev) => prev + ITEMS_PER_PAGE)
         }
       },
@@ -119,12 +105,11 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
     )
     if (loadMoreRef.current) observer.observe(loadMoreRef.current)
     return () => observer.disconnect()
-  }, [hasMore])
+  }, [hasMore, isSearching])
 
-  const isSearching = searchedSlugs !== null
-  const cappedResults = isSearching && searchTotal > filteredCommands.length
 
   return (
+    <CatalogSearchProvider query={searchQuery} type="command" filters={{ category: selectedCategory }}>
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-12">
         {/* Header: the h1 docks into the sticky filter area while scrolling */}
@@ -137,17 +122,12 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
         {/* Search and category filter */}
         <FilterBar>
           <FilterSearch>
-            <Input
-              type="text"
+            <CatalogSearchField
               placeholder="Search commands..."
               aria-label="Search commands"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-card border-border"
+              onValueChange={(value) => setSearchQuery(value)}
             />
-            {searching && (
-              <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-            )}
           </FilterSearch>
           {/* Category filter, single-select */}
           <CategoryFilter
@@ -157,13 +137,16 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
             onChange={(next) => handleCategoryChange(next[0] ?? 'all')}
           />
         </FilterBar>
+        <CatalogDiscovery type="command" onSelect={setSearchQuery} />
+        <CatalogSearchResults>
 
+        {search.error && isSearching && <div role="alert" className="mb-5 text-sm text-muted-foreground">Search could not load. <button type="button" onClick={search.retry} className="underline underline-offset-4">Try again</button></div>}
+        {isSearching && !searching && !search.error && <p className="mb-4 text-sm text-muted-foreground">{search.total.toLocaleString()} matches · {search.items.length} loaded</p>}
         {/* Results count */}
         {(selectedCategory !== 'all' || isSearching) && (
           <p className="text-sm text-muted-foreground mb-6">
             {filteredCommands.length} result{filteredCommands.length !== 1 ? 's' : ''}
             {selectedCategory !== 'all' && ` in ${generateCategoryDisplayName(selectedCategory)}`}
-            {cappedResults && ` (top ${filteredCommands.length} of ${searchTotal.toLocaleString()} — refine to narrow)`}
           </p>
         )}
 
@@ -183,7 +166,7 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
         )}
 
         {/* Load more trigger / Loading indicator */}
-        <div ref={loadMoreRef} className="pt-8 flex justify-center">
+        <div ref={isSearching ? search.loadMoreRef : loadMoreRef} className="pt-8 flex justify-center">
           {hasMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
           {!hasMore && displayedCommands.length > 0 && (
             <p className="text-sm text-muted-foreground">
@@ -191,7 +174,9 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
             </p>
           )}
         </div>
+        </CatalogSearchResults>
       </div>
     </div>
+    </CatalogSearchProvider>
   )
 }
