@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "getascraper-google-lens-ocr": {
+      "type": "http",
+      "url": "https://mcp.apify.com?tools=getascraper/google-lens-ocr,getascraper/google-lens-visual-search"
+    }
+  }
+}

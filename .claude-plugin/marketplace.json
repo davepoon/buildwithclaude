@@ -10528,6 +10528,67 @@
         "repo": "Veer376/browser-sense",
         "sha": "0dd7c5f5a90549afefeea64e6192ea5cb75568d2"
       }
+    },
+    {
+      "name": "getascraper-india-jobs",
+      "description": "India job listings through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed across Naukri, Foundit, Internshala, Instahyre, Apna and other boards, plus single-board tools for Instahyre, CutShort, Internshala and Apna.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/india-job-inventory-feed",
+      "keywords": [
+        "jobs",
+        "india",
+        "hiring",
+        "salaries",
+        "job-monitoring",
+        "apify",
+        "mcp"
+      ],
+      "category": "research",
+      "source": "./plugins/getascraper-india-jobs"
+    },
+    {
+      "name": "getascraper-google-lens-ocr",
+      "description": "Image to text and scanned PDF OCR with word boxes, plus Google Lens reverse image search, through two Apify Actors by getascraper, called over the hosted Apify MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/google-lens-ocr",
+      "keywords": [
+        "ocr",
+        "image-to-text",
+        "pdf",
+        "reverse-image-search",
+        "apify",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": "./plugins/getascraper-google-lens-ocr"
+    },
+    {
+      "name": "getascraper-china-jobs-company-data",
+      "description": "China jobs and company records through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed over nine Chinese job boards, Zhaopin, 51job and Liepin salary data, and Tianyancha company lookups.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/china-jobs-feed",
+      "keywords": [
+        "jobs",
+        "china",
+        "company-data",
+        "due-diligence",
+        "apify",
+        "mcp"
+      ],
+      "category": "research",
+      "source": "./plugins/getascraper-china-jobs-company-data"
     }
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "getascraper-china-jobs-company-data": {
+      "type": "http",
+      "url": "https://mcp.apify.com?tools=getascraper/china-jobs-feed,getascraper/zhaopin-jobs-scraper,getascraper/51job-scraper,getascraper/liepin-scraper,getascraper/tianyancha-company-scraper"
+    }
+  }
+}
