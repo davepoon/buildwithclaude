@@ -10904,6 +10904,35 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "traxy",
+      "description": "traxy is the AI GTM engine for B2B teams. Find B2B leads who are already engaging in your market, score them against your ideal customer profile (ICP), and prepare LinkedIn and email outbound. Connects the hosted traxy MCP server (https://api.traxy.ai/api/v1/mcp/claude, Streamable HTTP, OAuth sign-in) and adds skills for leads, account and workspace. Nothing is sent without your approval, and leads who opt out are removed. Needs a traxy account.",
+      "version": "0.2.1",
+      "author": {
+        "name": "traxy",
+        "url": "https://traxy.ai"
+      },
+      "homepage": "https://traxy.ai",
+      "repository": "https://github.com/traxy-ai/traxy-plugin",
+      "license": "MIT",
+      "keywords": [
+        "traxy",
+        "b2b-leads",
+        "lead-generation",
+        "icp",
+        "prospecting",
+        "outbound",
+        "sales",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/traxy-ai/traxy-plugin.git",
+        "path": "claude",
+        "sha": "c5f5ab3aa01538ac025459f1831ea31a0a794f1b"
+      }
     }
   ]
 }
