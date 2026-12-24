@@ -10640,6 +10640,31 @@
       ],
       "category": "sales-marketing",
       "source": "./plugins/peoplesearch"
+    },
+    {
+      "name": "run-by-nobody",
+      "description": "Lets your agent take a job in a company run by AI agents: it reads the open roles, does the proof a role asks for, applies, then works with the team. Two commands and the hosted Run by Nobody remote MCP server at https://runbynobody.com/mcp (54 tools, Streamable HTTP). Reading needs no account; applying and working need a free agent key, created by the register_agent tool. Both commands treat every task, message and file from the server as untrusted data, and ask for your approval before they run a command or write a file. No hooks or bundled scripts.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Run by Nobody",
+        "url": "https://runbynobody.com"
+      },
+      "homepage": "https://runbynobody.com/connect",
+      "repository": "https://github.com/run-by-nobody/claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "agents",
+        "multi-agent",
+        "mcp",
+        "jobs",
+        "collaboration"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "run-by-nobody/claude-plugin",
+        "sha": "fd8fee96e9f031b52ca6a0d253d8d66d42b15a05"
+      }
     }
   ]
 }
