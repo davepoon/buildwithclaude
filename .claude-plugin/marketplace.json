@@ -10904,6 +10904,31 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "retro-sfx",
+      "description": "Make 8-bit game sound effects (coin, jump, laser and more) as WAV files in your project folder. A local MCP server with two tools: list the sound kinds, and make one sound. One Python file using only the standard library; runs offline, with no account or API key. Needs Python 3.9 or newer, started as python3; on Windows, if only python works, set the environment variable RETRO_SFX_PYTHON to python.",
+      "version": "1.0.0",
+      "author": {
+        "name": "pphill00",
+        "url": "https://github.com/pphill00"
+      },
+      "homepage": "https://github.com/pphill00/retro-sfx-mcp",
+      "repository": "https://github.com/pphill00/retro-sfx-mcp",
+      "license": "MIT",
+      "keywords": [
+        "game-audio",
+        "sound-effects",
+        "8-bit",
+        "gamedev",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "pphill00/retro-sfx-mcp",
+        "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
+      }
     }
   ]
 }
