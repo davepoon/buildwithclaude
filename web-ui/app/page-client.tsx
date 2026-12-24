@@ -406,7 +406,7 @@ export default function HomePageClient({ counts, trending, picks, heroThemes, fe
         <HeroBackdrop />
         <HeroTiles tiles={heroTiles} />
         <div className={`container relative mx-auto px-4 pt-16 text-center md:pt-28 xl:pt-36 ${aiOpen ? 'pb-6 md:pb-8' : 'pb-10 min-[1100px]:pb-20 xl:pb-28'}`}>
-          <h1 className="mx-auto max-w-4xl text-balance font-serif text-[clamp(2.75rem,7.2vw,5rem)] leading-[1.04] tracking-[-0.02em]">
+          <h1 className="mx-auto max-w-2xl text-balance font-serif text-[clamp(2.75rem,7.2vw,5rem)] leading-[1.04] tracking-[-0.02em]">
             Discover <span className="text-[#e89a7a]">everything</span> for Claude
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
