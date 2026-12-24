@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "slf-guardian": {
+      "type": "http",
+      "url": "https://mcp.slfguardian.com/mcp"
+    }
+  }
+}

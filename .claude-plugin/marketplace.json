@@ -10395,6 +10395,29 @@
         "path": "plugins/local-business-data",
         "sha": "4c8554701642d1521017e00c00c0cf82e4004400"
       }
+    },
+    {
+      "name": "slf-guardian",
+      "description": "Pre-action security checks for AI coding agents: packages, commands, generated code, prompt injection, domains, sites, MCP servers and data leaks through the hosted SLF Guardian MCP server (8 tools; returns pass/warn/review/block).",
+      "version": "1.0.0",
+      "author": {
+        "name": "SLF Guardian",
+        "url": "https://slfguardian.com"
+      },
+      "repository": "https://github.com/slfguardian/slf-guardian-plugins",
+      "homepage": "https://slfguardian.com",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "supply-chain",
+        "packages",
+        "mcp",
+        "code-review",
+        "prompt-injection",
+        "agent-security"
+      ],
+      "category": "quality-security",
+      "source": "./plugins/slf-guardian"
     }
   ]
 }

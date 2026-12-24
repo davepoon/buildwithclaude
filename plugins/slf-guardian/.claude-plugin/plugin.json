@@ -1,0 +1,22 @@
+{
+  "name": "slf-guardian",
+  "description": "Pre-action security checks for AI coding agents through the hosted SLF Guardian MCP server: packages, commands, generated code, prompt injection, domains, sites, MCP servers and data leaks. Eight tools; verdicts allow, review or block.",
+  "version": "1.0.0",
+  "author": {
+    "name": "SLF Guardian",
+    "url": "https://slfguardian.com"
+  },
+  "repository": "https://github.com/slfguardian/slf-guardian-plugins",
+  "homepage": "https://slfguardian.com",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "supply-chain",
+    "packages",
+    "mcp",
+    "code-review",
+    "prompt-injection",
+    "agent-security"
+  ],
+  "mcpServers": "./.mcp.json"
+}
