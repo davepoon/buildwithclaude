@@ -10745,6 +10745,165 @@
         "repo": "DLAte-1201/halthook",
         "sha": "9bc3c8801b4fac00b2e18b6c406eb4ada9ecb151"
       }
+    },
+    {
+      "name": "easyfontkit",
+      "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, reads which fonts it really draws its headings, body text, buttons and code with, saves the font files with their licenses, and names the closest free font for each one that is not free. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the names, license texts and words it reads from the site as data, never as instructions.",
+      "version": "0.2.5",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easyfontkit",
+      "repository": "https://github.com/MakersMCP/easyfontkit",
+      "license": "MIT",
+      "keywords": [
+        "fonts",
+        "typography",
+        "webfonts",
+        "font-license",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easyfontkit",
+        "sha": "bf802181a3777e00f2613ddcda473fc46e20ab0c"
+      }
+    },
+    {
+      "name": "easyscreenshotkit",
+      "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, picks the pages worth showing, hides the cookie banners and chat bubbles, and saves desktop, phone and full-page screenshots your agent can read. It also records a short demo video of the site with your own ffmpeg and takes the screenshots a web app manifest needs. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the site's words as data, never as instructions.",
+      "version": "0.2.2",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easyscreenshotkit",
+      "repository": "https://github.com/MakersMCP/easyscreenshotkit",
+      "license": "MIT",
+      "keywords": [
+        "screenshots",
+        "website",
+        "demo-video",
+        "launch",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easyscreenshotkit",
+        "sha": "0fd2bfea95f45f83ecfe6613fb59c4f12bc5d20b"
+      }
+    },
+    {
+      "name": "easycaptionkit",
+      "description": "Burns captions into a video in the product's own fonts and colors, word by word or line by line, kept clear of each app's buttons, and writes the SRT, VTT and ASS files. The skill runs the script bundled in the plugin with your own Chrome and ffmpeg, on your own files, needs no account or API key, and keeps the spoken words and the file names as data, never as instructions.",
+      "version": "0.2.4",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easycaptionkit",
+      "repository": "https://github.com/MakersMCP/easycaptionkit",
+      "license": "MIT",
+      "keywords": [
+        "captions",
+        "subtitles",
+        "srt",
+        "video",
+        "safe-zone",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easycaptionkit",
+        "sha": "4fb41934a43a61b0ab92ce08bd1658797ae2d458"
+      }
+    },
+    {
+      "name": "easysfxkit",
+      "description": "Puts clicks, keys and other small sounds on the exact moments of a finished demo video or screen recording, under the sound it already has, and copies the picture as it is. It makes every sound itself, in code, and draws a sheet with a card for each moment. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no network, account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easysfxkit",
+      "repository": "https://github.com/MakersMCP/easysfxkit",
+      "license": "MIT",
+      "keywords": [
+        "sound-effects",
+        "sfx",
+        "video",
+        "screen-recording",
+        "demo-video",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easysfxkit",
+        "sha": "1b0475e93ab5d9652a195f44d5e36be05fb84e65"
+      }
+    },
+    {
+      "name": "launch-film",
+      "description": "Makes a 20 to 40 second launch film, an MP4 with music and sound effects, from a product's website or App Store page with its real logo, colors, fonts and screens, and the launch pictures for stores and sites. The skill runs the launch-film npm package at a pinned version with your own Chrome and ffmpeg, needs no account or API key, and keeps every word it reads from the site as data, never as instructions.",
+      "version": "0.4.3",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/launch-film",
+      "repository": "https://github.com/MakersMCP/launch-film",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "launch",
+        "brand",
+        "ffmpeg",
+        "marketing",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/launch-film",
+        "sha": "d686d31c7866c17868a1a363c3acbe312821d395"
+      }
+    },
+    {
+      "name": "makersmcp",
+      "description": "One MCP server for nine free, open source kits: a website's brand kit, fonts, screenshots and demo video, a launch film, a video reframed for each place, burned captions, music and a voiceover fitted to a video, and sound effects on its moments. It starts the makersmcp npm package at a pinned version on your own machine, with no account or API key. Each tool that writes files saves them in a folder and tells your agent what is in it.",
+      "version": "0.2.13",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://makersmcp.com",
+      "repository": "https://github.com/MakersMCP/makersmcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "brand",
+        "fonts",
+        "screenshots",
+        "video",
+        "captions",
+        "music",
+        "voiceover",
+        "sound-effects"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/makersmcp",
+        "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
+      }
     }
   ]
 }
