@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Check, Copy, Download, Github, Terminal } from 'lucide-react'
 import type { UnifiedPlugin } from '@/lib/plugin-types'
+import { httpUrl } from '@/lib/safe-url'
 
 interface UnifiedPluginCardProps {
   plugin: UnifiedPlugin
@@ -93,7 +94,8 @@ function getOpenClawCommand(plugin: UnifiedPlugin): string {
   return `curl -sL https://buildwithclaude.com/api/skills/${name}/download -o /tmp/${name}.zip && unzip -o /tmp/${name}.zip -d ~/.claude/skills/ && rm /tmp/${name}.zip`
 }
 
-export function UnifiedPluginCard({ plugin, children, showType }: UnifiedPluginCardProps) {
+export function UnifiedPluginCard({ plugin: source, children, showType }: UnifiedPluginCardProps) {
+  const plugin = { ...source, repository: httpUrl(source.repository) }
   const [copied, setCopied] = useState(false)
   const [copiedClaw, setCopiedClaw] = useState(false)
   const [copiedInstall, setCopiedInstall] = useState(false)
