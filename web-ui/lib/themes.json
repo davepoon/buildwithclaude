@@ -1683,4 +1683,18 @@
       "/plugin install night-harbor@night-harbor"
     ]
   }
+    {
+    "slug": "rainy-night-manhattan",
+    "name": "Rainy Night Manhattan",
+    "author": "ahmedxhisham",
+    "repo": "ahmedxhisham/rainy-night-manhattan",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A pixel-art night in a Manhattan apartment: rain or December snow past a corner window, quiet sound, a rottweiler on the window seat and a tiny Claude on the message box.",
+    "preview": "https://raw.githubusercontent.com/ahmedxhisham/rainy-night-manhattan/main/images/hero.png",
+    "install": [
+      "/plugin marketplace add ahmedxhisham/rainy-night-manhattan",
+      "/plugin install rainy-night-manhattan@rainy-night-manhattan"
+    ]
+  }
 ]
