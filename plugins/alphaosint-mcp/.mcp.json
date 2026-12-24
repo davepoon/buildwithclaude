@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "alphaosint-mcp": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=johnvc/YoutubeTranscripts,johnvc/Google-Jobs-Scraper,johnvc/Google-Flights-Data-Scraper-Flight-and-Price-Search,johnvc/google-scholar-api,johnvc/Google-AI-Overview-API"
+    }
+  }
+}

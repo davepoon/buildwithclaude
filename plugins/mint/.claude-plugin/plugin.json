@@ -1,0 +1,19 @@
+{
+  "name": "mint",
+  "displayName": "Mint",
+  "version": "1.0.0",
+  "description": "Generate and revise static 3D models from text or reference images inside Claude Code through Mint's remote MCP server, then download GLB. Tool discovery is public; account operations use Mint OAuth and generation uses Mint Credits.",
+  "author": {
+    "name": "Mint",
+    "url": "https://mint.gg"
+  },
+  "homepage": "https://mcp.mint.gg/",
+  "repository": "https://github.com/mintdotgg/mint-agent-skills",
+  "keywords": [
+    "3d",
+    "3d-models",
+    "glb",
+    "text-to-3d",
+    "mcp"
+  ]
+}

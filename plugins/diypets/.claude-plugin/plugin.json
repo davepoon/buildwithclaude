@@ -1,0 +1,19 @@
+{
+  "name": "diypets",
+  "version": "0.4.3",
+  "description": "Desktop mascot engine with a local MCP server and a skill for creating custom pets.",
+  "author": {
+    "name": "Shivam Mahajan",
+    "url": "https://shivammahajan.com/diypets/"
+  },
+  "repository": "https://github.com/smresponsibilities/diypets",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "desktop-pet",
+    "mascot",
+    "mcp",
+    "rust"
+  ],
+  "skills": "./skills",
+  "homepage": "https://shivammahajan.com/diypets/"
+}

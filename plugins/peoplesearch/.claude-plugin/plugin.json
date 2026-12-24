@@ -1,0 +1,13 @@
+{
+  "name": "peoplesearch",
+  "description": "Find professionals by role, company, industry and place, open their profiles, and find or verify work emails for one person or a whole list through the hosted PeopleSearch.im remote MCP server.",
+  "version": "1.0.0",
+  "author": {
+    "name": "PeopleSearch.im",
+    "url": "https://peoplesearch.im"
+  },
+  "homepage": "https://peoplesearch.im/mcp",
+  "repository": "https://github.com/founden-bot/peoplesearch-mcp",
+  "license": "MIT",
+  "keywords": ["people-search", "work-email", "email-finder", "email-verification", "prospecting", "recruiting", "b2b", "mcp"]
+}

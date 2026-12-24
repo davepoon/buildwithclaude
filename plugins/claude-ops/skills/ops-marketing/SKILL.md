@@ -1857,13 +1857,13 @@ Cross-platform ad optimization agent. Reads Meta + Google Ads data, computes ble
 
 Spawn the marketing optimizer agent:
 ```
-Agent(prompt="Run the marketing optimizer agent. Read ops-marketing-dash data for Meta Ads and Google Ads spend/conversions/ROAS. Compute blended ROAS across platforms. Identify the highest-ROAS platform. Recommend budget shifts with specific dollar amounts. List top 3 actions by expected impact. Use the marketing-optimizer.md agent instructions.", model="claude-sonnet-4-5")
+Agent(prompt="Run the marketing optimizer agent. Read ops-marketing-dash data for Meta Ads and Google Ads spend/conversions/ROAS. Compute blended ROAS across platforms as a top-line number only, then segment (Google brand vs non-brand, Meta prospecting vs retargeting) and base every recommendation on the segmented ROAS and the multi-week trend. Recommend budget shifts with specific dollar amounts. List top 3 actions by expected impact. Use the marketing-optimizer.md agent instructions.", model="claude-sonnet-4-5")
 ```
 
 If Agent Teams are available (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`):
 ```
 TeamCreate("optimizer")
-Agent(team_name="optimizer", name="marketing-optimizer", prompt="You are the marketing optimizer. Read ops-marketing-dash pre-gathered data. Compute blended ROAS for Meta + Google. Recommend budget reallocation. Show unified attribution table.")
+Agent(team_name="optimizer", name="marketing-optimizer", prompt="You are the marketing optimizer. Read ops-marketing-dash pre-gathered data. Compute blended ROAS for Meta + Google as a top-line number only, then segment (brand vs non-brand, prospecting vs retargeting) and recommend budget reallocation from the segmented ROAS and the multi-week trend. Show unified attribution table.")
 ```
 
 ### Output format

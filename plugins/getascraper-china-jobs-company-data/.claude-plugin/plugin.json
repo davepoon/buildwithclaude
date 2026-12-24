@@ -1,0 +1,18 @@
+{
+  "name": "getascraper-china-jobs-company-data",
+  "description": "China jobs and company records through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed over nine Chinese job boards, Zhaopin, 51job and Liepin salary data, and Tianyancha company lookups.",
+  "version": "1.0.0",
+  "author": {
+    "name": "getascraper",
+    "url": "https://apify.com/getascraper"
+  },
+  "homepage": "https://apify.com/getascraper/china-jobs-feed",
+  "keywords": [
+    "jobs",
+    "china",
+    "company-data",
+    "due-diligence",
+    "apify",
+    "mcp"
+  ]
+}

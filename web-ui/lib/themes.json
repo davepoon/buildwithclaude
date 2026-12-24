@@ -1385,17 +1385,17 @@
     ]
   },
   {
-    "slug": "matrix-rain",
-    "name": "Matrix Rain",
+    "slug": "desktop-matrix-rain",
+    "name": "Desktop Matrix Rain",
     "author": "MoebiuS451",
-    "repo": "MoebiuS451/matrix-rain",
+    "repo": "MoebiuS451/claude-desktop-matrix-rain",
     "kind": "desktop",
     "appearance": "both",
     "description": "Phosphor-green digital rain drawn by a GPU shader: original vector glyphs light up under a white head and fade in place, part under the pointer and ripple on click. A context gauge glows along the bottom, the rain turns cyan when the prompt cache goes cold, and a light Ink variant writes it in navy on paper.",
-    "preview": "https://raw.githubusercontent.com/MoebiuS451/matrix-rain/main/docs/preview.png",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-matrix-rain/main/docs/preview.png",
     "install": [
-      "/plugin marketplace add MoebiuS451/matrix-rain",
-      "/plugin install matrix-rain@matrix-rain"
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-matrix-rain@moebius451"
     ]
   },
   {
@@ -1410,6 +1410,305 @@
     "install": [
       "/plugin marketplace add deguzmp/theme-mission-control",
       "/plugin install theme-mission-control@theme-mission-control"
+    ]
+  },
+  {
+    "slug": "desktop-blue-marble",
+    "name": "Desktop Blue Marble",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-blue-marble",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "The Earth seen from orbit, drawn by a GPU shader from NASA Blue Marble land and Natural Earth coastlines: six slow camera sequences from sun glint to a sunrise behind the limb, drifting clouds, an aurora on the night side, and storms that follow the pointer, with cyclones on click. An orbit ring fills as the context grows, and the Earth freezes when the prompt cache goes cold.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-blue-marble/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-blue-marble@moebius451"
+    ]
+  },
+  {
+    "slug": "aurora-curtains",
+    "name": "Aurora Curtains",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/aurora-curtains-theme",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Curtains of aurora in a starry night, drawn live on the GPU: rays slide along folding sheets, a substorm makes them flare up and dance every few minutes, and the pointer stirs them as it passes. Buttons above the prompt switch between green, violet, crimson and rainbow aurora, fading from one to the next while the app's colors follow, and Dance starts a substorm.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/aurora-curtains-theme/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/aurora-curtains-theme",
+      "/plugin install aurora-curtains-theme@aurora-curtains-theme"
+    ]
+  },
+  {
+    "slug": "desktop-event-horizon",
+    "name": "Desktop Event Horizon",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-event-horizon",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A supermassive black hole ray-traced through curved spacetime on the GPU: a thin accretion disk lensed into its double arch over and under the shadow, a razor-thin photon ring and bent stars, in five slow views from edge-on to an eclipse lensed into a ring. The pointer slows time around it and a click feeds it a stream of matter. A glow round the shadow follows the context, the scene redshifts when the prompt cache goes cold, and light mode shows its photographic negative.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-event-horizon/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-event-horizon@moebius451"
+    ]
+  },
+  {
+    "slug": "desktop-fourfiveone",
+    "name": "Desktop FourFiveOne",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-fourfiveone",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Fire along the bottom of the window, after Fahrenheit 451: a fluid simulated on the GPU every frame, black-body flames in high dynamic range, rising embers, smoke and heat haze, over a blue-black night or a page scorched along its edge. The pointer fans the flames and a click drops a burning book page; the context gauge is a heat halo, a burn front and a reading in degrees Fahrenheit (231K tokens reads 231 °F).",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-fourfiveone/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-fourfiveone@moebius451"
+    ]
+  },
+  {
+    "slug": "celestial-blade",
+    "name": "Celestial Blade",
+    "author": "nghhung",
+    "repo": "nghhung/celestial-blade",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A xianxia night theme: animated sword-and-moon scenes, flying-sword formations that follow your cursor and answer your clicks, and a matching terminal look with snippet cards.",
+    "preview": "https://raw.githubusercontent.com/nghhung/celestial-blade/main/docs/images/demo-night-sea.gif",
+    "install": [
+      "/plugin marketplace add nghhung/celestial-blade",
+      "/plugin install celestial-blade@celestial-blade"
+    ]
+  },
+  {
+    "slug": "pixel-candy",
+    "name": "Pixel Candy",
+    "author": "AllieQQQ",
+    "repo": "AllieQQQ/pixel-candy",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Strawberry-milk pink by day and soft plum by night, with 52 hand-drawn pixel sweets (cake slices, swiss rolls, lollipops, macarons, little hearts and more) drifting down both sides of the window.",
+    "preview": "https://raw.githubusercontent.com/AllieQQQ/pixel-candy/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add AllieQQQ/pixel-candy",
+      "/plugin install pixel-candy@pixel-candy"
+    ]
+  },
+  {
+    "slug": "ares-grid",
+    "name": "Ares Grid",
+    "author": "sn-sniper",
+    "repo": "sn-sniper/ares-grid",
+    "kind": "terminal",
+    "appearance": "dark",
+    "description": "Red-on-black neon /theme in a single #F00 red with cyan accents, plus a plugin that swaps the welcome mascot for a red identity disc. Optional Ghostty shaders add an animated grid floor and a cursor light trail.",
+    "preview": "https://raw.githubusercontent.com/sn-sniper/ares-grid/main/docs/preview.png",
+    "install": [
+      "mkdir -p ~/.claude/themes && curl -fsSL https://raw.githubusercontent.com/sn-sniper/ares-grid/main/themes/ares-grid.json -o ~/.claude/themes/ares-grid.json",
+      "/plugin marketplace add sn-sniper/ares-grid",
+      "/plugin install ares-grid-disc@ares-grid"
+    ]
+  },
+  {
+    "slug": "cat-parade",
+    "name": "Cat Parade",
+    "author": "nyancodex",
+    "repo": "nyancodex/nyanthemes",
+    "path": "cat-parade",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Storybook kittens of seven coats live in a cozy room behind the chat and react to the session: ears up when you send, a storm prayer while Claude thinks, laptops while it answers, and little scenes for commits, pushes, merges and deploys. A storybook year turns outside the window, sunny in light mode and moonlit in dark.",
+    "preview": "https://raw.githubusercontent.com/nyancodex/nyanthemes/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add nyancodex/nyanthemes",
+      "/plugin install cat-parade@nyanthemes"
+    ]
+  },
+  {
+    "slug": "sparks-of-civilization",
+    "name": "Sparks of Civilization",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/sparks-of-civilization-theme",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "The night side of the Earth from the International Space Station, drawn live on the GPU: city lights from NASA's Black Marble stream toward you along coasts and roads, clouds lit by the real moon flicker with lightning, fishing fleets glow at sea, aurora hangs toward the poles, and Starlink trains and meteors pass. Click the ground to hear its name, country and local time, and drag the ✥ pad above the prompt to look around and stay there.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/sparks-of-civilization-theme/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/sparks-of-civilization-theme",
+      "/plugin install sparks-of-civilization-theme@sparks-of-civilization-theme"
+    ]
+  },
+  {
+    "slug": "paper-sunset",
+    "name": "Paper Sunset",
+    "author": "gani-pibit",
+    "repo": "gani-pibit/paper-sunset",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A cut-paper sunset over a layered sea: drifting waves, clouds, gulls and a sailboat by day, a paper moon and twinkling stars by night. Your messages are sunset-coloured paper notes; Claude's replies are plain paper cards.",
+    "preview": "https://raw.githubusercontent.com/gani-pibit/paper-sunset/main/docs/preview-light.png",
+    "install": [
+      "/plugin marketplace add gani-pibit/paper-sunset",
+      "/plugin install paper-sunset@paper-sunset"
+    ]
+  },
+  {
+    "slug": "theme-shelf",
+    "name": "Theme Shelf",
+    "author": "guinea19820623-star",
+    "repo": "guinea19820623-star/theme-shelf",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Keeps one desktop theme on at a time and switches between the themes you have in the same session, no new session needed: a Themes button above the prompt lists them, Off turns them all off, and Remove uninstalls the ones you tick, only after asking. Browse opens a pane of the desktop and terminal themes listed here, with previews and search, and installs one only after asking, naming whose code it is and saying when its marketplace name is already taken on your computer.",
+    "preview": "https://raw.githubusercontent.com/guinea19820623-star/theme-shelf/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add guinea19820623-star/theme-shelf",
+      "/plugin install theme-shelf@theme-shelf"
+    ]
+  },
+  {
+    "slug": "reskin-light",
+    "name": "Reskin light (17 themes)",
+    "author": "gregts",
+    "repo": "gregts/reskin-for-claude",
+    "path": "reskin-light",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Seventeen classic editor palettes, each with a light and a dark half: Nord, Dracula, Catppuccin, Tokyo Night, Solarized, Gruvbox, Rosé Pine, Kanagawa, a pure black OLED and more. Colours only. Pick one with /skin <name>.",
+    "preview": "https://raw.githubusercontent.com/gregts/reskin-for-claude/main/screenshots/nord.png",
+    "install": [
+      "/plugin marketplace add gregts/reskin-for-claude",
+      "/plugin install reskin-light@reskin-for-claude"
+    ]
+  },
+  {
+    "slug": "claudecord",
+    "name": "Claudecord",
+    "author": "NassCT",
+    "repo": "NassCT/claudecord",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "Discord's colors for the Claude app, in its four themes (Light, Ash, Dark, Onyx) plus sync with the system, picked with /claudecord. Your messages sit in a blurple-framed bubble, tool calls in embed-style cards with a blurple bar, and the spinner becomes Discord's typing indicator. Unofficial, not affiliated with Discord.",
+    "preview": "https://raw.githubusercontent.com/NassCT/claudecord/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add NassCT/claudecord",
+      "/plugin install claudecord@claudecord"
+    ]
+  },
+  {
+    "slug": "navarasu-one-dark-classic",
+    "name": "One Dark Classic",
+    "author": "navarasu",
+    "repo": "navarasu/onedark.nvim",
+    "path": "extras/claude-code",
+    "kind": "terminal",
+    "appearance": "both",
+    "description": "One Dark in 6 dark styles (Dark, Darker, Cool, Deep, Warm, Warmer) and a light version of each, the same colours as onedark.nvim, VS Code and your terminal.",
+    "preview": "https://raw.githubusercontent.com/navarasu/onedark.nvim/master/.github/screenshots/ai-clis.png",
+    "install": [
+      "/plugin marketplace add navarasu/onedark.nvim",
+      "/plugin install onedark-classic@navarasu"
+    ]
+  },
+  {
+    "slug": "desktop-moebius",
+    "name": "Desktop Moebius",
+    "author": "MoebiuS451",
+    "repo": "MoebiuS451/claude-desktop-moebius",
+    "kind": "desktop",
+    "appearance": "both",
+    "description": "A one-sided band laid out as an infinity sign, drawn by a GPU shader: its half-twist travels round the loop as the camera sways and the band leans toward it, an iridescent film glides along it, MoebiuS on one lobe and an animated cat on the other, over Cassini ovals flowing behind. The pointer is a second light and a click sends a pulse round the infinity; the band's edges glow with the context gauge, a ripple runs round when work is delivered, and the band frosts when the prompt cache goes cold.",
+    "preview": "https://raw.githubusercontent.com/MoebiuS451/claude-desktop-moebius/main/docs/preview.png",
+    "install": [
+      "/plugin marketplace add MoebiuS451/claude-plugins",
+      "/plugin install desktop-moebius@moebius451"
+    ]
+  },
+  {
+    "slug": "raphael-core",
+    "name": "Raphael Core",
+    "author": "bhurn02",
+    "repo": "bhurn02/raphael-core",
+    "path": "mod",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Raphael from Tensura as a gold or teal voice core in the margin that pulses while Claude works, then speaks a one-line report of each reply in a local Kokoro voice, with English subtitles.",
+    "preview": "https://raw.githubusercontent.com/bhurn02/raphael-core/main/docs/images/app-raphael.png",
+    "install": [
+      "/plugin marketplace add bhurn02/raphael-core",
+      "/plugin install raphael-core@raphael-core"
+    ]
+  },
+  {
+    "slug": "ambient-themes",
+    "name": "Ambient Themes",
+    "author": "SebasJavela14",
+    "repo": "SebasJavela14/claude-code-themes",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Four dark looks with moving scenes, switched with /look: a calm orbit over a planet's night side drawn by a GPU shader, a Japanese garden in soft rain made only of text characters, a 16-bit pixel beach at dawn, and a woodblock style night of line art mountains. The middle stays quiet so the chat is easy to read.",
+    "preview": "https://raw.githubusercontent.com/SebasJavela14/claude-code-themes/main/previews/universe.png",
+    "install": [
+      "/plugin marketplace add SebasJavela14/claude-code-themes",
+      "/plugin install ambient-themes@ambient-themes"
+    ]
+  },
+  {
+    "slug": "zeetabit-ascii-splash",
+    "name": "ASCII Splash",
+    "author": "zeetabit",
+    "repo": "zeetabit/ascii-splash",
+    "kind": "terminal",
+    "appearance": "both",
+    "description": "An animated ASCII scene (digital rain, snowfall, aurora cabin or Acropolis dusk) as the welcome screen or the full-window terminal background in fullscreen mode.",
+    "preview": "https://raw.githubusercontent.com/zeetabit/ascii-splash/main/docs/preview.gif",
+    "install": [
+      "/plugin marketplace add zeetabit/ascii-splash",
+      "/plugin install ascii-splash@ascii-splash"
+    ]
+  },
+  {
+    "slug": "night-harbor",
+    "name": "Night Harbor",
+    "author": "pavlovicjosip",
+    "repo": "pavlovicjosip/night-harbor",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A dark cyan look for the Claude desktop app: tinted near-black surfaces, a #3edae8 accent and frosted panels over a slowly breathing art-deco harbor skyline with a sweeping searchlight. The animation stops when reduced motion is on.",
+    "preview": "https://raw.githubusercontent.com/pavlovicjosip/night-harbor/main/assets/preview.png",
+    "install": [
+      "/plugin marketplace add pavlovicjosip/night-harbor",
+      "/plugin install night-harbor@night-harbor"
+    ]
+  },
+  {
+    "slug": "cipher-neon",
+    "name": "Cipher Neon",
+    "author": "mrzeappleGit",
+    "repo": "mrzeappleGit/cipher-neon",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A dark cyberpunk city that shows your usage: one of its 100 windows lights up for each percent of your 5-hour or weekly limit, and the rain or winter snow gets heavier as context fills.",
+    "preview": "https://raw.githubusercontent.com/mrzeappleGit/cipher-neon/main/images/snow.png",
+    "install": [
+      "/plugin marketplace add mrzeappleGit/cipher-neon",
+      "/plugin install cipher-neon@cipher-neon"
+    ]
+  },
+  {
+    "slug": "rainy-night-manhattan",
+    "name": "Rainy Night Manhattan",
+    "author": "ahmedxhisham",
+    "repo": "ahmedxhisham/rainy-night-manhattan",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "A pixel-art night in a Manhattan apartment: rain or December snow past a corner window, quiet sound, a rottweiler on the window seat and a tiny Claude on the message box.",
+    "preview": "https://raw.githubusercontent.com/ahmedxhisham/rainy-night-manhattan/main/images/hero.png",
+    "install": [
+      "/plugin marketplace add ahmedxhisham/rainy-night-manhattan",
+      "/plugin install rainy-night-manhattan@rainy-night-manhattan"
     ]
   }
 ]

@@ -1,0 +1,18 @@
+{
+  "name": "getascraper-google-lens-ocr",
+  "description": "Image to text and scanned PDF OCR with word boxes, plus Google Lens reverse image search, through two Apify Actors by getascraper, called over the hosted Apify MCP server.",
+  "version": "1.0.0",
+  "author": {
+    "name": "getascraper",
+    "url": "https://apify.com/getascraper"
+  },
+  "homepage": "https://apify.com/getascraper/google-lens-ocr",
+  "keywords": [
+    "ocr",
+    "image-to-text",
+    "pdf",
+    "reverse-image-search",
+    "apify",
+    "mcp"
+  ]
+}

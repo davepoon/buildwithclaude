@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "getascraper-india-jobs": {
+      "type": "http",
+      "url": "https://mcp.apify.com?tools=getascraper/india-job-inventory-feed,getascraper/instahyre-jobs-scraper,getascraper/cutshort-scraper,getascraper/internshala-scraper,getascraper/apna-co-scraper"
+    }
+  }
+}

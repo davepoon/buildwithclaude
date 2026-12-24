@@ -57,7 +57,9 @@ curl -s "https://graph.facebook.com/v20.0/${META_ACCOUNT}/insights?fields=spend,
 # Use credentials from Credential Resolution in ops-marketing SKILL.md
 # GAQL query:
 # SELECT campaign.name, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.impressions, metrics.clicks
-# FROM campaign WHERE segments.date DURING LAST_7_DAYS AND campaign.status = ENABLED
+# FROM campaign WHERE segments.date DURING LAST_7_DAYS
+# No status predicate: status is today's, metrics are the period's. Keep PAUSED and REMOVED
+# campaigns that spent in the window and drop zero-impression REMOVED rows after the query.
 # ORDER BY metrics.cost_micros DESC LIMIT 20
 ```
 
@@ -73,7 +75,7 @@ curl -s "https://graph.facebook.com/v20.0/${META_ACCOUNT}/insights?fields=spend,
 
 1. **Compute blended ROAS** — reporting top-line only, **not** an optimization target: (Meta revenue + Google revenue) / (Meta spend + Google spend)
 2. **Compute segmented ROAS**: non-brand vs brand (Google), prospecting vs retargeting (Meta) — these drive every recommendation below
-3. **Compare platform ROAS**: Identify which platform has higher ROAS
+3. **Compare platform ROAS**: Identify which platform has higher ROAS. The 7-day pull above is a pacing read only; before recommending a shift, check the weekly trend over at least the last 6 weeks, since one week's swing is usually reversion to the mean
 4. **Identify campaigns**: Find top 3 and bottom 3 campaigns by ROAS on each platform (evaluate on the segmented figure, not blended)
 5. **Spot inefficiencies**: Campaigns with spend > $50 and ROAS < 1x
 6. **Budget shift math**: Calculate specific dollar amounts to reallocate — grow non-brand/prospecting toward its target; never scale brand/retargeting on reported ROAS alone

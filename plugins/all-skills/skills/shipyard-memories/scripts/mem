@@ -1,0 +1,5 @@
+#!/bin/sh
+# Unix wrapper; on Windows run: python mem.py <command>
+# Git Bash / MSYS / Cygwin: python3 there is usually the Microsoft Store stub, so use python.
+case "${OSTYPE:-}" in msys*|cygwin*) py=python ;; *) py=python3 ;; esac
+exec "$py" -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); import mem; mem.entry()' "$(dirname "$0")" "$@"

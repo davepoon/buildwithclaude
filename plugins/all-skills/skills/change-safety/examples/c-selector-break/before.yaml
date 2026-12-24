@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: checkout}
+  template:
+    metadata:
+      labels: {app: checkout, tier: web}
+    spec:
+      containers:
+        - name: checkout
+          image: registry.example.com/checkout:1.4.2
+          ports: [{containerPort: 8080}]
+          resources:
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout
+  namespace: prod
+spec:
+  selector: {app: checkout}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: checkout-config, namespace: prod}
+data:
+  feature_new_cart: "false"
+  upstream_timeout_ms: "1500"

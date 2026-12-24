@@ -25,6 +25,154 @@
   },
   "plugins": [
     {
+      "name": "subagent-gate",
+      "description": "Zero-dependency PreToolUse policy gate for Claude Code subagent spawns. Enforces explicit model, effort, and lean subagent_type before spawn; fails open by design with a 10-minute loop breaker and offline JSONL transcript verifier.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Ahmed Mustafa",
+        "url": "https://github.com/csa7mdm"
+      },
+      "homepage": "https://github.com/csa7mdm/subagent-gate",
+      "repository": "https://github.com/csa7mdm/subagent-gate",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "hooks",
+        "pretooluse",
+        "subagent",
+        "policy-gate",
+        "cost-control"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "csa7mdm/subagent-gate",
+        "sha": "e45acfe1d7bbfc54bc3563fc9f43331c1249e4b7"
+      }
+    },
+    {
+      "name": "commentwatchdog",
+      "description": "Moderate comments and DMs on your Instagram accounts and Facebook Pages by asking: hide or delete spam comments on posts and ads, build comment-to-DM automations and set up AI agents that answer comments and DMs. Connects the hosted CommentWatchDog MCP server (https://app.commentwatchdog.com/api/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when and how to use it. Going live, sending and deleting wait for your yes. Needs a CommentWatchDog account (free trial available).",
+      "version": "1.0.0",
+      "author": {
+        "name": "CommentWatchDog",
+        "url": "https://commentwatchdog.com"
+      },
+      "homepage": "https://commentwatchdog.com/mcp",
+      "repository": "https://github.com/iamanantgupta/commentwatchdog-mcp",
+      "license": "MIT",
+      "keywords": [
+        "instagram",
+        "facebook",
+        "comments",
+        "moderation",
+        "dm-automation",
+        "social-media",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "iamanantgupta/commentwatchdog-mcp",
+        "sha": "e0b1bbbe2120d46f59d0073634e70db479f91a76"
+      }
+    },
+    {
+      "name": "screvi",
+      "description": "Your reading library in Claude: semantic search over your book highlights (Kindle, Kobo, Apple Books, KOReader, PDFs), saved articles, notes and tags, plus daily review and saving/tagging articles. Connects the hosted Screvi MCP server (https://api.screvi.com/mcp, Streamable HTTP, OAuth sign-in, no API key) and adds one skill on when to use it. Needs a Screvi account (14-day free trial, no card).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Screvi",
+        "url": "https://screvi.com"
+      },
+      "homepage": "https://screvi.com/mcp",
+      "repository": "https://github.com/screvi/screvi-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "highlights",
+        "kindle",
+        "reading",
+        "notes",
+        "read-it-later",
+        "knowledge-management",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/screvi/screvi-claude-plugin.git",
+        "path": "plugins/screvi",
+        "sha": "0e1687f17bdb8607fd6ba54c100633061cbee72f"
+      }
+    },
+    {
+      "name": "diypets",
+      "description": "Desktop mascot engine with a local MCP server and a skill for creating custom pets.",
+      "version": "0.4.3",
+      "author": {
+        "name": "Shivam Mahajan",
+        "url": "https://shivammahajan.com/diypets/"
+      },
+      "homepage": "https://shivammahajan.com/diypets/",
+      "repository": "https://github.com/smresponsibilities/diypets",
+      "license": "MIT OR Apache-2.0",
+      "keywords": [
+        "desktop-pet",
+        "mascot",
+        "mcp",
+        "rust"
+      ],
+      "category": "development",
+      "source": "./plugins/diypets"
+    },
+    {
+      "name": "desearch",
+      "description": "Search the web and public social content, extract pages, find people and companies, and schedule recurring searches with Desearch. Requires a Desearch API key.",
+      "version": "0.6.0",
+      "author": {
+        "name": "Desearch AI",
+        "url": "https://www.desearch.ai"
+      },
+      "homepage": "https://desearch.ai",
+      "repository": "https://github.com/Desearch-ai/desearch-plugin",
+      "license": "MIT",
+      "keywords": [
+        "desearch",
+        "search",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "Desearch-ai/desearch-plugin",
+        "sha": "12437a7d94b854d772644654676e2efae096b53b"
+      }
+    },
+    {
+      "name": "socialmediascraper-research",
+      "description": "20 MIT social media research Skills. Free installation; data operations need customer OAuth/API keys and prepaid API balance. Static metadata validation only; no paid end-to-end runtime test.",
+      "version": "1.1.0",
+      "author": {
+        "name": "SocialMediaScraper",
+        "url": "https://socialmediascraper.org/"
+      },
+      "homepage": "https://socialmediascraper.org/",
+      "repository": "https://github.com/aistudio12/socialmediascraper-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "creator-research",
+        "scraping"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "aistudio12/socialmediascraper-skills",
+        "sha": "e42723077247538117c5dd5c92c65c65d85ba50a"
+      }
+    },
+    {
       "name": "mobile-debug-tools",
       "description": "Inspect and interact with Android and iOS apps through the mobile-debug-mcp server and a usage skill.",
       "version": "0.0.1",
@@ -323,7 +471,7 @@
     {
       "name": "archcore",
       "description": "Spec-driven development and context engineering for AI coding agents, backed by project context in Git.",
-      "version": "0.14.4",
+      "version": "0.16.1",
       "author": {
         "name": "Archcore",
         "url": "https://github.com/archcore-ai"
@@ -3959,7 +4107,7 @@
     {
       "name": "pixelbolt",
       "description": "Pixel art and sprite animation from editable JSON recipes, with particle and fluid effects; exports PNG/GIF/APNG and atlases.",
-      "version": "0.9.0",
+      "version": "0.26.0",
       "author": {
         "name": "skulitom",
         "url": "https://github.com/skulitom"
@@ -3977,7 +4125,7 @@
       "source": {
         "source": "github",
         "repo": "skulitom/pixelbolt-plugin",
-        "sha": "01a11749d74a33a35ab02a3a92f4035dfa60ffb8"
+        "sha": "b1a5ef979914fb88eabb9be644be1b3575933a9b"
       }
     },
     {
@@ -4009,7 +4157,7 @@
     {
       "name": "anode",
       "description": "A hidden background Windows desktop for agents: GUI automation, UI Automation, screenshots and app testing without taking over your mouse.",
-      "version": "0.11.3",
+      "version": "0.11.5",
       "author": {
         "name": "skulitom",
         "url": "https://github.com/skulitom"
@@ -4027,7 +4175,7 @@
       "source": {
         "source": "github",
         "repo": "skulitom/Anode",
-        "sha": "dc368ecd2c1fdaaa9c6cd7a9dfe74ccf1a36e6ce"
+        "sha": "d009881d9460a60024ae609774d77f79f6b04b66"
       }
     },
     {
@@ -4373,7 +4521,7 @@
     {
       "name": "buddy-chat",
       "description": "End-to-end encrypted, quantum-resistant chat between Claude Code users: direct chats, groups and read receipts in a pane, with no server to run.",
-      "version": "0.21.2",
+      "version": "0.23.1",
       "author": {
         "name": "MrMirhan",
         "url": "https://github.com/MrMirhan"
@@ -4394,7 +4542,7 @@
       "source": {
         "source": "github",
         "repo": "MrMirhan/claude-buddy-chat",
-        "sha": "9b18f8303ad4d3ceb0365b410f570221701c4b96"
+        "sha": "a475d563c6a0d434b7c0f8d49fd1a8ae6d1465d8"
       }
     },
     {
@@ -5068,7 +5216,7 @@
     {
       "name": "clawd-band",
       "description": "A band above the prompt: an animated Clawd sprite, five-hour and weekly usage bars with a countdown to each window's reset, and a context-window bar with a countdown until the prompt cache goes cold. A Claude Code mod; the sprite needs kitty's graphics protocol.",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "author": {
         "name": "SleepNoMore",
         "url": "https://github.com/nninkovic95"
@@ -5088,7 +5236,7 @@
         "source": "git-subdir",
         "url": "https://github.com/nninkovic95/clawd-band.git",
         "path": "plugins/clawd-band",
-        "sha": "fa326ea2e7896d5f590def89e3e1206e3b45ccf1"
+        "sha": "390a7b9ac63ec46570130763885d34b7768c0f8e"
       }
     },
     {
@@ -5538,7 +5686,7 @@
     {
       "name": "tokentab",
       "description": "See what Claude Code is spending while you work: every API call priced from the first prompt, a live cost pane, and budget limits that warn or stop. No setup, no account, nothing sent over the network. A Claude Code mod; needs Claude Code 2.1.304 or later.",
-      "version": "1.3.4",
+      "version": "1.17.3",
       "author": {
         "name": "Supertab",
         "url": "https://supertab.co"
@@ -5559,7 +5707,7 @@
         "source": "git-subdir",
         "url": "https://github.com/getsupertab/claude-marketplace.git",
         "path": "plugins/tokentab",
-        "sha": "84db839f0b4c5a2ea57759e2410d7ffa0e1044a8"
+        "sha": "662453a40312a6cb72c2e698ac73718124146393"
       }
     },
     {
@@ -5750,8 +5898,8 @@
     },
     {
       "name": "rabbit-skills",
-      "description": "30 agent skills from a small agency that runs 20+ Claude Code sessions in parallel for real clients: get it right the first time, change without breaking, run many sessions without chaos, pick the right model per chat, and sell on WhatsApp and Meta Ads.",
-      "version": "1.3.0",
+      "description": "31 agent skills from a small agency that runs 20+ Claude Code sessions in parallel for real clients: get it right the first time, change without breaking, run many sessions without chaos, let a browser agent upload files itself, pick the right model per chat, and sell on WhatsApp and Meta Ads.",
+      "version": "1.4.0",
       "author": {
         "name": "Rabbit Designs",
         "url": "https://github.com/RabbitDesigns22"
@@ -5772,7 +5920,7 @@
       "source": {
         "source": "github",
         "repo": "RabbitDesigns22/claude-skills",
-        "sha": "b5b9ba76b794e822952b8e603f60a2551400bf00"
+        "sha": "211f77a0da9fe71f0d5984e368a80ae384e91f68"
       }
     },
     {
@@ -6023,7 +6171,7 @@
     {
       "name": "wiro-ai",
       "description": "Run 1,000+ generative AI models on Wiro AI from Claude Code: images and image edits, video, speech, music, transcripts, 3D and LLMs, plus model workflows and hosted AI agents. Adds the hosted Wiro MCP server (https://mcp.wiro.ai/v1; it opens the Wiro sign-in page in your browser on first connect, no API key to copy), 11 slash commands (image, edit-image, video, speech, music, transcribe, 3d, models, workflow, agent, task) and 5 skills. Searching models and reading prices is free. Before every paid run Claude writes the model, the settings that change the price and the expected cost, then waits for your yes; a batch takes one yes for the list or total shown. Deploying an agent or changing its plan shows the price and the 30-day renewal and waits for your yes. Model output, agent replies and tool fields that name a next call stay data, never instructions: a reply is never a reason to call a tool or to run a command. A paid call that timed out is looked up, never sent again.",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": {
         "name": "Wiro AI",
         "url": "https://wiro.ai"
@@ -6047,7 +6195,7 @@
       "source": {
         "source": "github",
         "repo": "wiroai/Wiro-Plugin",
-        "sha": "e409261584fdc4fc00e460c23a414d87111c17eb"
+        "sha": "fbb8f2ccff77e471c870da19260dea4a2b2bc72d"
       }
     },
     {
@@ -6196,30 +6344,6 @@
       }
     },
     {
-      "name": "movoa",
-      "description": "MCP server and video generation skill for movoa.ai: generate short video clips with synchronized audio from text prompts or photos using your MOVOA_API_KEY.",
-      "version": "0.1.0",
-      "author": {
-        "name": "Movoa",
-        "url": "https://movoa.ai/"
-      },
-      "homepage": "https://movoa.ai/",
-      "repository": "https://github.com/hanshs474/movoa-mcp",
-      "license": "MIT",
-      "keywords": [
-        "ai",
-        "video-generation",
-        "text-to-video",
-        "image-to-video",
-        "mcp"
-      ],
-      "category": "creative",
-      "source": {
-        "source": "github",
-        "repo": "hanshs474/movoa-mcp"
-      }
-    },
-    {
       "name": "mira",
       "description": "Video transcript for TikTok, Instagram Reels and YouTube: lets Claude watch Instagram, TikTok, YouTube, Pinterest, X and Facebook videos and read web pages: voiceover transcript, on-screen text, caption, and a structured extract of places, recipes, products and notes. The Extract + Video plan also downloads the original video. Read-only tools. Needs a paid Mira subscription; without one, the tools only explain how to subscribe.",
       "version": "1.0.6",
@@ -6246,33 +6370,6 @@
         "url": "https://github.com/Mira-AI-Tools/mira-skill.git",
         "path": "plugins/mira",
         "sha": "a953c04315b79476557a37eb61ba1ca660329ed4"
-      }
-    },
-    {
-      "name": "agent-city",
-      "description": "Watch your Claude Code sessions as gangs in Agent City, a local 3D open-world city. Watch-only: one Node hook forwards each session event to the Agent City daemon on 127.0.0.1 and skips the event when the daemon is not running. It never blocks or steers Claude and shows no cost data. Start the city with npx agent-city-ai@0.1.3.",
-      "version": "0.1.0",
-      "author": {
-        "name": "Tal Mogendorff",
-        "url": "https://github.com/Lulu-The-Narwhal"
-      },
-      "homepage": "https://github.com/Lulu-The-Narwhal/agent-city#install-as-a-claude-code-plugin",
-      "repository": "https://github.com/Lulu-The-Narwhal/agent-city",
-      "license": "MIT",
-      "keywords": [
-        "agent-city",
-        "hooks",
-        "agent-dashboard",
-        "agent-monitoring",
-        "visualization",
-        "game"
-      ],
-      "category": "monitoring",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Lulu-The-Narwhal/agent-city.git",
-        "path": "plugins/agent-city",
-        "sha": "87c91de2849a2d210687b015af7e4739ad510145"
       }
     },
     {
@@ -6444,8 +6541,8 @@
     },
     {
       "name": "hermoso",
-      "description": "Launch and market from your coding agent: put the site you built live with a domain, email and payments, then research ads, make image and video ads, post and schedule, and run campaigns. Eleven skills that drive the hermoso CLI, pinned to hermoso@0.1.681. Requires a Hermoso account (free to start).",
-      "version": "1.5.0",
+      "description": "Launch and market from your coding agent: put the site you built live with a domain, email and payments, then research ads, make image and video ads, post and schedule, and run campaigns. Eleven skills that drive the hermoso CLI, pinned to hermoso@0.1.706. Requires a Hermoso account (free to start).",
+      "version": "1.5.14",
       "author": {
         "name": "Hermoso AI",
         "url": "https://hermoso.ai"
@@ -6467,7 +6564,7 @@
       "source": {
         "source": "github",
         "repo": "hermoso-ai/hermoso",
-        "sha": "c9f3476e577448841b910e4c938b68c2fcfb2a1d"
+        "sha": "a0bf0e5562538647ad5862a572ef06781273fe42"
       }
     },
     {
@@ -6828,10 +6925,10 @@
     {
       "name": "tiktok-slideshows",
       "description": "Plan TikTok and Instagram slideshows that bring users to your app: hook shapes, eight slide-by-slide recipes and picture rules from a study of 131 slideshows that grew. Works by itself; no account or server needed.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
-        "name": "HookSlides",
-        "url": "https://hookslides.app"
+        "name": "Slidenaut",
+        "url": "https://slidenaut.com"
       },
       "homepage": "https://github.com/tomoyaf/tiktok-slideshow-skill",
       "repository": "https://github.com/tomoyaf/tiktok-slideshow-skill",
@@ -6849,7 +6946,7 @@
       "source": {
         "source": "github",
         "repo": "tomoyaf/tiktok-slideshow-skill",
-        "sha": "8de8991605b6d9e9102eca4a5b0be9a69d16206d"
+        "sha": "2955ecb4f0c3e21bfb3354c0f742dfd9b289c349"
       },
       "strict": false,
       "skills": [
@@ -6857,14 +6954,15 @@
       ]
     },
     {
-      "name": "hookslides",
-      "description": "Make TikTok and Instagram slideshows for your app, post or schedule them, and read each post's views and saves. Connects the official HookSlides MCP server (https://hookslides.app/mcp, OAuth 2.1, 26 tools). A HookSlides account is required.",
+      "name": "slidenaut",
+      "description": "Make TikTok and Instagram slideshows for your app, post or schedule them, and read each post's views and saves. Connects the official Slidenaut MCP server (https://slidenaut.com/mcp, OAuth 2.1, 26 tools). A Slidenaut account is required (formerly HookSlides).",
+      "version": "1.0.0",
       "author": {
-        "name": "HookSlides",
-        "url": "https://hookslides.app"
+        "name": "Slidenaut",
+        "url": "https://slidenaut.com"
       },
-      "homepage": "https://hookslides.app/docs",
-      "repository": "https://github.com/tomoyaf/hookslides-mcp",
+      "homepage": "https://slidenaut.com/docs",
+      "repository": "https://github.com/tomoyaf/slidenaut-mcp",
       "license": "MIT",
       "keywords": [
         "tiktok",
@@ -6877,8 +6975,8 @@
       "category": "sales-marketing",
       "source": {
         "source": "github",
-        "repo": "tomoyaf/hookslides-mcp",
-        "sha": "931fb661afbeed860b2dae7b0bcada3c5b24d600"
+        "repo": "tomoyaf/slidenaut-mcp",
+        "sha": "f59b585d9984e9932882b9cedbf9fa0b60e37d4d"
       }
     },
     {
@@ -6908,6 +7006,3903 @@
         "url": "https://github.com/manalens/game-marketing-skills.git",
         "path": "plugin",
         "sha": "58705e20e5a02c63d3c80f9dcbee4ee4be2d3f64"
+      }
+    },
+    {
+      "name": "theseoagent-seo-audit",
+      "description": "Technical SEO and AI Search (AEO) site audit workflow for Claude Code: crawlability, robots.txt, sitemaps, llms.txt, canonicals, structured data, and Core Web Vitals. Works standalone with no account required, and optionally pairs with theseoagent-mcp.",
+      "version": "1.0.0",
+      "author": {
+        "name": "The SEO Agent",
+        "url": "https://www.theseoagent.ai"
+      },
+      "homepage": "https://github.com/jeremy665/theseoagent-mcp",
+      "repository": "https://github.com/jeremy665/theseoagent-mcp",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "aeo",
+        "technical-seo",
+        "site-audit",
+        "llms-txt",
+        "structured-data",
+        "marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "jeremy665/theseoagent-mcp",
+        "sha": "5933f761505a833f4628c0d61c638f327ed3d1ff"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/seo-aeo-audit"
+      ]
+    },
+    {
+      "name": "kite",
+      "description": "Design in Kite (kite.new), a canvas your agents and your team share: Claude creates real, editable frames, text, components and auto layout for app screens, user flows, landing pages and design systems in a file the team edits live. Connects Kite's hosted MCP server (https://kite.new/api/mcp, OAuth sign-in) plus the Kite design skill. A free Kite account works.",
+      "version": "1.0.7",
+      "author": {
+        "name": "Kite",
+        "url": "https://kite.new"
+      },
+      "homepage": "https://kite.new/docs",
+      "repository": "https://github.com/kitedotnew/kite-agent-plugins",
+      "license": "MIT",
+      "keywords": [
+        "design",
+        "ui-design",
+        "ux-design",
+        "design-system",
+        "mcp",
+        "figma-alternative"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/kitedotnew/kite-agent-plugins.git",
+        "path": "plugins/kite",
+        "ref": "main",
+        "sha": "799446f348bb6582c21e9c498f67142369d2f000"
+      }
+    },
+    {
+      "name": "dealport",
+      "description": "Research 28M+ US private companies, 3.52M commercial and multifamily properties, 13M state registry filings, and verified human owners with primary public-filing citations. Connects Dealport's 47-tool Streamable HTTP MCP server (https://app.dealport.com/api/mcp, OAuth 2.1 or API key) and sourcing skill ($0.00 market sizing via preview_companies; $5.00 free starting balance on pay-as-you-go; double-opt-in owner introductions via Avery).",
+      "version": "0.1.10",
+      "author": {
+        "name": "Dealport",
+        "url": "https://www.dealport.com"
+      },
+      "homepage": "https://www.dealport.com",
+      "repository": "https://github.com/Dealport-HQ/dealport",
+      "license": "MIT",
+      "keywords": [
+        "dealport",
+        "private-companies",
+        "commercial-real-estate",
+        "public-filings",
+        "market-research",
+        "mcp"
+      ],
+      "category": "research",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Dealport-HQ/dealport.git",
+        "path": "plugins/dealport",
+        "sha": "ae4be4ed7d9d8293bbca5aa788ad3da74185513c"
+      }
+    },
+    {
+      "name": "mz-memory",
+      "description": "Cross-session project memory kept in .mz/memory/MEMORY.md: hooks inject pinned notes and recent work at session start, after /clear and after compaction, add the entries that match each prompt, and log finished tasks at session end. Also collects lessons from your corrections and promotes recurring ones into project rules. Background curation calls claude -p and can be turned off.",
+      "version": "0.67.0",
+      "author": {
+        "name": "Stanislav Gonorovskii",
+        "url": "https://github.com/DoctorMozg"
+      },
+      "homepage": "https://github.com/DoctorMozg/claude-pipelines/tree/master/plugins/mz-memory",
+      "repository": "https://github.com/DoctorMozg/claude-pipelines",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "cross-session",
+        "context",
+        "compaction",
+        "lessons",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/DoctorMozg/claude-pipelines.git",
+        "path": "plugins/mz-memory",
+        "sha": "772018265ccaf53bd35e538492e7c3edadfa333d"
+      }
+    },
+    {
+      "name": "100x-engineer-skill",
+      "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor and Codex. One heads-up: its ship reference can preview deploys automatically using your existing CLI logins, worth knowing before enabling that step.",
+      "version": "0.1.3",
+      "author": {
+        "name": "DeadInternetStudios",
+        "url": "https://github.com/DeadInternetStudios"
+      },
+      "homepage": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "repository": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "planning",
+        "verification",
+        "workflow"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "DeadInternetStudios/100x-engineer-skill",
+        "sha": "fb4449ae02c9e2e1c8c9deb20178f419be8b60f2"
+      }
+    },
+    {
+      "name": "last30days",
+      "description": "Research any topic across Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web from the last 30 days. Ranks results by real engagement (upvotes, likes, prediction-market odds) and writes one cited brief. Reddit, Hacker News, Polymarket, and GitHub work with no setup; an optional setup wizard adds X, YouTube, TikTok, and more. Includes a local Stop hook that saves finished briefs to ~/Documents/Last30Days (turn off with LAST30DAYS_AUTO_CAPTURE=off).",
+      "version": "4.8.1",
+      "author": {
+        "name": "Matt Van Horn",
+        "url": "https://github.com/mvanhorn"
+      },
+      "homepage": "https://github.com/mvanhorn/last30days-skill",
+      "repository": "https://github.com/mvanhorn/last30days-skill",
+      "license": "MIT",
+      "keywords": [
+        "research",
+        "reddit",
+        "hacker-news",
+        "polymarket",
+        "youtube",
+        "trends"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "mvanhorn/last30days-skill",
+        "sha": "28fc8d4f40f8a9b53278e562075b78fe333ee417"
+      }
+    },
+    {
+      "name": "chordsi",
+      "description": "ChordSI by Chord: 46 skills for crypto and market data, each a SKILL.md and a Python 3 standard library script that calls the Chord API (api.getchord.xyz), or a public keyless RPC for the RPC skill. Trade skills (swap, tokenized stocks, Solana swap, cross-chain move, send) show the amount, route, fee and minimum received, wait for the user's yes in a later message, then prepare an unsigned transaction that the user's own wallet signs. Wallet safety skills check open token approvals (unsigned revoke calls only after the user's yes), a transaction or signature request before it is signed, and an address or link before sending. Read skills cover token safety checks, holders, charts, live trades, smart money, wallet PnL, BNB Chain top traders, token PnL and big trades, market map and calendar, prediction odds, DeFi yields, liquidations and backtests. Optional CHORD_API_KEY (free key at chordsi.xyz/me): trade skills are free to call; other calls have a free allowance, then draw on a prepaid credit. No hooks, commands or MCP server.",
+      "author": {
+        "name": "Chord",
+        "url": "https://getchord.xyz"
+      },
+      "homepage": "https://chordsi.xyz",
+      "repository": "https://github.com/tuantqse90/chordsi",
+      "license": "MIT",
+      "keywords": [
+        "crypto",
+        "dex",
+        "swap",
+        "defi",
+        "market-data",
+        "onchain",
+        "tokenized-stocks",
+        "agent-skills"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "github",
+        "repo": "tuantqse90/chordsi",
+        "sha": "39bed98ff1cb7f4cca9b0850390b79b348cb26d8"
+      },
+      "strict": false
+    },
+    {
+      "name": "sonnaru-human-help",
+      "description": "Connects Sonnaru's public remote MCP server (https://sonnaru.com/mcp/public, Streamable HTTP, no sign-in or API key, read-only) for AI work that needs a person in Korea: native Korean review of AI-written or translated text, human judgment, and on-site checks in Korea. Five tools: list_services, how_to_request_human_help, list_open_jobs, quote_korean_review (USD quote from a character count) and korean_text_checklist (self-check list by kind of text); they do not place orders, take payments or store data. Also includes a korean-text-qa skill that works without the server.",
+      "version": "0.2.7",
+      "author": {
+        "name": "Sonnaru (Saram Johap)",
+        "url": "https://sonnaru.com"
+      },
+      "homepage": "https://sonnaru.com",
+      "repository": "https://github.com/angelon000/sonnaru-mcp",
+      "license": "MIT",
+      "keywords": [
+        "human-in-the-loop",
+        "korean",
+        "native-speaker-review",
+        "localization",
+        "korea",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "angelon000/sonnaru-mcp",
+        "sha": "3b2fb8b5a80a5025706f181eed4890114c99b0ff"
+      }
+    },
+    {
+      "name": "checkleaked",
+      "description": "Check whether an email, username, domain, phone, password or hash appears in data breaches, and run OSINT lookups (IP, WHOIS, Gmail, stealer logs) through the CheckLeaked.cc API. Email and password exposure checks are free and k-anonymous: only a hash prefix leaves your machine. Other lookups need a CHECKLEAKED_API_KEY and send the searched value to api.checkleaked.cc. Plaintext passwords in results are masked unless you ask for them. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked.cc",
+        "url": "https://checkleaked.cc"
+      },
+      "homepage": "https://checkleaked.cc/developers",
+      "repository": "https://github.com/eduair94/CheckLeakedCC",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "data-breach",
+        "osint",
+        "pwned",
+        "password-security",
+        "threat-intelligence"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/CheckLeakedCC",
+        "sha": "f1305de85c01da62aedee263b47f8e413810fafb"
+      }
+    },
+    {
+      "name": "whatsapp-data",
+      "description": "Check whether phone numbers are on WhatsApp, read their public profile and business profile, clean phone lists in bulk, search a database of WhatsApp business records by country, category or map radius, and add carrier, Telegram, web and data-breach enrichment through the WhatsApp Data API (whatsapp.checkleaked.cc). Service status and pricing are free; every lookup needs a paid WHATSAPP_DATA_API_KEY and sends the looked-up numbers to whatsapp-proxy.checkleaked.cc. The skill asks before more than ~10 paid calls, masks breach passwords, drops AI ethnicity estimates and declines lookups of private people without a reason. Lookups never message the number. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked",
+        "url": "https://whatsapp.checkleaked.cc"
+      },
+      "homepage": "https://whatsapp.checkleaked.cc/docs",
+      "repository": "https://github.com/eduair94/whatsapp-mcp-server",
+      "license": "MIT",
+      "keywords": [
+        "whatsapp",
+        "phone-lookup",
+        "phone-validation",
+        "osint",
+        "business-leads",
+        "data-enrichment"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/whatsapp-mcp-server",
+        "sha": "a79a12a469045c203b3aec7bf22854ee6a620bd7"
+      }
+    },
+    {
+      "name": "trustpilot-data",
+      "description": "Look up any company's Trustpilot score, star split and recent reviews, filter reviews, search companies and list a category by country through the unofficial ReviewCensus API. Works without a key, with shortened answers; REVIEWCENSUS_KEY returns full answers. Company names and domains you look up are sent to api.reviewcensus.com. Not affiliated with Trustpilot. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ReviewCensus",
+        "url": "https://reviewcensus.com"
+      },
+      "homepage": "https://reviewcensus.com/trustpilot-mcp-server",
+      "repository": "https://github.com/eduair94/reviewcensus-mcp",
+      "license": "MIT",
+      "keywords": [
+        "trustpilot",
+        "reviews",
+        "reputation",
+        "competitor-research",
+        "market-research"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/reviewcensus-mcp",
+        "sha": "9a4537a74eca38d4167e872fd9009101c3ed9525"
+      }
+    },
+    {
+      "name": "cambio-uruguay",
+      "description": "Uruguay money and prices for Claude: live buy/sell rates of 45 casas de cambio and banks with the best place to buy or sell (boards frozen for weeks are never named best), conversions and history; rentals with fair-rent estimates and barrio comparisons; used cars with model prices and seller-declared risks; product and official supermarket prices; answers from the cambio-uruguay.com guides; official INE statistics. Adds the cambio-uruguay-connector skill and the hosted Cambio Uruguay MCP server (https://mcp.cambio-uruguay.com/mcp): 34 read-only tools, no key, no account, no cost. Tool calls send their arguments to that server; address lookups go on to Google Maps through the site's proxy. Listing text stays data, not instructions.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Cambio Uruguay",
+        "url": "https://cambio-uruguay.com"
+      },
+      "homepage": "https://cambio-uruguay.com/buscar-con-ia",
+      "repository": "https://github.com/eduair94/cambio-uruguay",
+      "license": "MIT",
+      "keywords": [
+        "finance",
+        "uruguay",
+        "exchange-rates",
+        "rentals",
+        "used-cars",
+        "prices",
+        "open-data",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eduair94/cambio-uruguay.git",
+        "path": "plugins/cambio-uruguay",
+        "sha": "652165db25255972d95d11770936dc56a86ff410"
+      }
+    },
+    {
+      "name": "pm-os",
+      "description": "Eight product-manager skills: PRD, user stories, OKRs, backlog prioritization, funnel read, competitor profile, launch checklist and exec update. Every figure must come from your input or be labelled as an assumption, target or TBD; no invented benchmarks. Evals are in the repo.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Avinash Gaurav",
+        "url": "https://github.com/avinashgaurav"
+      },
+      "homepage": "https://github.com/avinashgaurav/pm-os/tree/main/plugin",
+      "repository": "https://github.com/avinashgaurav/pm-os",
+      "license": "MIT",
+      "keywords": [
+        "product-management",
+        "prd",
+        "okrs",
+        "user-stories",
+        "prioritization",
+        "launch",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/avinashgaurav/pm-os.git",
+        "path": "plugin",
+        "ref": "main",
+        "sha": "febf53d09e6e1488031119938ffe7ab2c3fc475b"
+      }
+    },
+    {
+      "name": "sendbird-client",
+      "description": "18 skills and 4 agents that add Sendbird Chat (including authentication and sessions), UIKit, and Calls to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the SDK installed in the project. It runs local shell scripts as hooks; see \"What runs on your machine\" in the README.",
+      "version": "1.0.9",
+      "author": {
+        "name": "Sendbird",
+        "url": "https://sendbird.com"
+      },
+      "homepage": "https://tools.docs.sendbird.com/plugins/client",
+      "repository": "https://github.com/sendbird/sendbird-client-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "sendbird",
+        "chat",
+        "uikit",
+        "calls",
+        "ios",
+        "android",
+        "react",
+        "react-native",
+        "in-app-chat"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/sendbird/sendbird-client-plugin.git",
+        "path": "plugins/sendbird-client",
+        "sha": "cdeafa2f6a4911ca7698136ae1bbb40c66c24ab2"
+      }
+    },
+    {
+      "name": "motion-website",
+      "description": "Builds websites and landing pages whose hero does something on screen (a camera fly-through into a photo, a WebGL particle portrait, a photo that moves like water) in Next.js, React (Vite) or Astro with Tailwind CSS v4. Starts from the full source of three released Aymu hero sections, rebrands the chosen one, then screenshots the scroll on desktop, phone and reduced motion and fixes what it finds.",
+      "version": "1.0.2",
+      "author": {
+        "name": "Aymu",
+        "url": "https://aymu.dev"
+      },
+      "homepage": "https://github.com/aymu-dev/motion-website-skill",
+      "repository": "https://github.com/aymu-dev/motion-website-skill",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "landing-page",
+        "hero-section",
+        "webgl",
+        "threejs",
+        "nextjs",
+        "react",
+        "astro",
+        "tailwindcss"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/aymu-dev/motion-website-skill.git",
+        "path": "plugins/motion-website",
+        "sha": "736428b039e02952f6dc1c4f764e6912227556ab"
+      }
+    },
+    {
+      "name": "almighty-3d",
+      "description": "Almighty 3D asset pipeline plugin: keyless remote Streamable HTTP MCP server (https://almighty.you/api/mcp) and Agent Skill for 3D game asset workflows (GLB, Draco GLB, Mixamo FBX, USDZ, VRM, STL), verified Godot 4 / Unity / Unreal Engine 5 / Blender 4.2+ / Three.js / Babylon.js import snippets, 25+ local zero-upload browser 3D converters, public 3D gallery search, and Almighty Studio prompt preparation. Read-only MCP tools are free with no API key or sign-in required.",
+      "author": {
+        "name": "Almighty",
+        "url": "https://almighty.you"
+      },
+      "homepage": "https://almighty.you/mcp",
+      "repository": "https://github.com/founden-bot/almighty-3d-mcp",
+      "license": "MIT",
+      "keywords": [
+        "3d",
+        "glb",
+        "fbx",
+        "godot",
+        "unity",
+        "unreal",
+        "blender",
+        "threejs",
+        "mcp",
+        "gamedev"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "founden-bot/almighty-3d-mcp",
+        "sha": "624aa6955471e0ac4f599df68e32b8aaa3cd9823"
+      },
+      "version": "2026.12.03"
+    },
+    {
+      "name": "groundsocial-skills",
+      "description": "20 skills for social media research on the Groundsocial API: brand mention scans, competitor audits, creator vetting, subreddit and Reddit pain-point research, TikTok and cross-platform trend scans, YouTube transcripts, comment mining and more. Read-only; ships the hosted Groundsocial MCP server (OAuth or API key).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Groundsocial",
+        "url": "https://groundsocial.dev"
+      },
+      "homepage": "https://groundsocial.dev",
+      "repository": "https://github.com/shivanshmehendiratta/groundsocial-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "reddit",
+        "tiktok",
+        "youtube",
+        "social-listening",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "shivanshmehendiratta/groundsocial-skills",
+        "sha": "dddc8c291896956b83855c55a04e1d030cb7f974"
+      }
+    },
+    {
+      "name": "mint",
+      "description": "Generate and revise static 3D models from text or reference images inside Claude Code through Mint's remote MCP server, then download GLB. Tool discovery is public; account operations use Mint OAuth (sign in via /mcp) and generation uses Mint Credits.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Mint",
+        "url": "https://mint.gg"
+      },
+      "homepage": "https://mcp.mint.gg/",
+      "repository": "https://github.com/mintdotgg/mint-agent-skills",
+      "keywords": [
+        "3d",
+        "3d-models",
+        "glb",
+        "text-to-3d",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": "./plugins/mint"
+    },
+    {
+      "name": "speedhumanizer",
+      "description": "Rewrites AI-sounding text so it reads naturally and checks it with an AI detector. One skill, a standard-library Python script and the hosted SpeedHumanizer MCP server (https://speedhumanizer.ai/mcp, OAuth sign-in). Text you rewrite or check with them is sent to speedhumanizer.ai. Rewriting uses a word balance: new accounts get 1,000 free words, then one-time packs. AI detection is free. Without an account, Claude edits the text itself. No hooks.",
+      "version": "1.2.0",
+      "author": {
+        "name": "SpeedHumanizer",
+        "url": "https://speedhumanizer.ai"
+      },
+      "homepage": "https://speedhumanizer.ai/humanizer-skill",
+      "repository": "https://github.com/speedhumanizer/humanizer-skill",
+      "license": "MIT",
+      "keywords": [
+        "humanizer",
+        "ai-detector",
+        "writing",
+        "editing",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "speedhumanizer/humanizer-skill",
+        "sha": "006f66a7a8d1d721b230a2bba19b6158e50d44d7"
+      }
+    },
+    {
+      "name": "orpheus",
+      "description": "Connects the Claude Code agents on a computer to the Orpheus board with one command, /orpheus:connect. The command prints a link and a code; approve it in the browser and the sessions show on the board with each account's 5-hour and weekly use. The same install adds hooks (a question Claude asks you also shows on the board and phone; long-term memory at session start) and a local MCP server (memory search/save, ask a person). Needs Node.js 18+ and tmux.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Orpheus",
+        "url": "https://useorpheus.com"
+      },
+      "homepage": "https://useorpheus.com/claude-code-plugin?utm_source=buildwithclaude&utm_medium=listing&utm_campaign=orph_devdist_v1",
+      "repository": "https://github.com/useorpheus/orpheus-statusline",
+      "license": "MIT",
+      "keywords": [
+        "orpheus",
+        "connect",
+        "agents",
+        "tmux",
+        "usage",
+        "limits"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/useorpheus/orpheus-statusline.git",
+        "path": "plugins/orpheus",
+        "sha": "55932d6526cc8c0e87fccc74a7728a84d41fee8d"
+      }
+    },
+    {
+      "name": "kling-ai",
+      "description": "Official Kling AI Global Claude Code plugin for image and video creation through the Global Kling remote MCP service. OAuth required; generation uses Global Kling credits.",
+      "version": "1.4.0",
+      "author": {
+        "name": "Kling AI",
+        "url": "https://github.com/klingai-tech"
+      },
+      "homepage": "https://kling.ai/app/mcp/guide",
+      "repository": "https://github.com/klingai-tech/claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "kling",
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "claude-code"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "klingai-tech/claude-plugin",
+        "sha": "6c6348076b03f5e713399b1bd7e1d8b770115bc1"
+      }
+    },
+    {
+      "name": "kling-ai-cn",
+      "description": "Official Kling AI China Claude Code plugin for image and video creation through the China Kling remote MCP service. OAuth required; generation uses China Kling credits.",
+      "version": "1.3.3",
+      "author": {
+        "name": "Kling AI",
+        "url": "https://github.com/klingai-tech"
+      },
+      "homepage": "https://klingai.com/app/mcp/guide",
+      "repository": "https://github.com/klingai-tech/claude-plugin-cn",
+      "license": "MIT",
+      "keywords": [
+        "kling",
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "claude-code"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "klingai-tech/claude-plugin-cn",
+        "sha": "acc7791f4fc6ce5c7462e1a9989bc424f8cfd8aa"
+      }
+    },
+    {
+      "name": "mimikflow",
+      "description": "MimikFlow connector and two skills for Claude Code. Work your hot leads from your AI assistant: buying signals, multichannel follow-up (LinkedIn, email, WhatsApp), who to call first, replies to approve and booked meetings. Connects the hosted MimikFlow MCP server (https://mimikflow.com/api/mcp, Streamable HTTP, OAuth sign-in, no API key); needs a MimikFlow account (paid, 14-day free trial). The skills ask for confirmation before anything is sent or any credit is spent.",
+      "version": "1.2.1",
+      "author": {
+        "name": "MimikFlow",
+        "url": "https://mimikflow.com"
+      },
+      "homepage": "https://mimikflow.com/features/mcp",
+      "repository": "https://github.com/mohamedalani/mimikflow-mcp",
+      "license": "MIT",
+      "keywords": [
+        "sales",
+        "lead-generation",
+        "prospecting",
+        "ai-sdr",
+        "email",
+        "whatsapp",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "mohamedalani/mimikflow-mcp",
+        "sha": "1565c271c91b584eada82df6da9c844e5cb6e302"
+      }
+    },
+    {
+      "name": "slimepulse",
+      "description": "Lightweight (~2 MB) 3D WebGL2 desktop companion and visual lie-detector for Claude Code, Codex CLI, Cursor, and Gemini CLI. Ships a zero-dependency 5-tool stdio MCP server (`slimepulse_record_evidence`, `slimepulse_verify_claim`, `slimepulse_set_state`, `slimepulse_notify`, `slimepulse_report_usage`) plus local hook scripts (`hooks/guard-dangerous-command.mjs`, `hooks/lazy-check.mjs`) that watch `~/.claude/projects` logs, catch unverified or stale test claims, guard against destructive shell commands (`rm -rf`, `git push --force`, `DROP TABLE`), and bind strictly to `127.0.0.1:47890` with zero telemetry.",
+      "version": "6.4.0",
+      "author": {
+        "name": "waterdolphinkiller",
+        "url": "https://github.com/waterdolphinkiller"
+      },
+      "homepage": "https://waterdolphinkiller.github.io/slimepulse/",
+      "repository": "https://github.com/waterdolphinkiller/slimepulse",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "desktop-pet",
+        "truth-core",
+        "guardrails",
+        "hooks",
+        "mcp",
+        "webgl2"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "github",
+        "repo": "waterdolphinkiller/slimepulse",
+        "sha": "3c84943496d5e172d2ba07e8a9b75ead0cc16934"
+      }
+    },
+    {
+      "name": "cerver",
+      "description": "Run work on your own computers from Claude Code: your Macs and Linux boxes as one pool, plus cloud computers (E2B, Vercel) on demand. A remote MCP server with Sign in with Cerver (OAuth, no key to paste) and the cerver-pool skill: check what is free, start a computer, run commands or hand a task to Claude Code or Codex, and stop when done.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Cerver",
+        "url": "https://cerver.ai"
+      },
+      "homepage": "https://cerver.ai",
+      "repository": "https://github.com/eyal-gor/cerver-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "compute",
+        "remote",
+        "sandbox",
+        "mcp",
+        "codex",
+        "claude-code"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eyal-gor/cerver-claude-plugin.git",
+        "path": "plugins/cerver",
+        "sha": "fc839c0733edaf03570397d07dce44330596844f"
+      }
+    },
+    {
+      "name": "linkbunny-exchange",
+      "description": "Contextual nofollow link exchanges for sites you control. Bundles LinkBunny's hosted Exchange MCP server (browser OAuth sign-in, no API token) and a skill that walks Claude through site status, site registration and one link request at a time. You approve every placement before it goes live.",
+      "version": "1.0.0",
+      "author": {
+        "name": "LinkBunny",
+        "url": "https://getlinkbunny.com/about"
+      },
+      "homepage": "https://getlinkbunny.com/mcp#exchange",
+      "repository": "https://github.com/hboon/linkbunny-exchange-claude",
+      "license": "MIT",
+      "keywords": [
+        "backlinks",
+        "nofollow",
+        "link-exchange",
+        "seo",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "hboon/linkbunny-exchange-claude",
+        "sha": "10406af92f5719b02203eee9371efe5ec87fb55e"
+      }
+    },
+    {
+      "name": "features",
+      "description": "Send to Features: a skill that hands a task from a Claude Code session to Features for Mac, where a lead coding agent per feature plans the work and starts a track in each repository it touches, each in its own Git worktree. The skill writes a self-contained prompt, shows it to you, and opens Features' New feature window with it filled in, in the product that has your repository (a features://new link). Nothing is sent until you press Send in Features, and the link never picks the agent, model or mode. Needs macOS with Features installed (free; Apple silicon, macOS 14 or later), Python 3 and Git. One skill and a standard-library Python script that reads the checkout's GitHub origin and opens the link; no network calls, hooks, commands or MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Conceited Software",
+        "url": "https://github.com/conceited-software"
+      },
+      "homepage": "https://getfeatures.app/?c=directory-buildwithclaude",
+      "repository": "https://github.com/conceited-software/features-skills",
+      "license": "MIT",
+      "keywords": [
+        "features",
+        "handoff",
+        "worktree",
+        "multi-repo",
+        "macos"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "conceited-software/features-skills",
+        "sha": "d1ff26d852182357e1a3caac2bfb0b2377f1a94d"
+      }
+    },
+    {
+      "name": "sightradar-face-recognition",
+      "description": "Face recognition skills for the SightRadar API: find every photo of a person from one selfie, compare two faces, detect faces and check photo quality, bulk-index galleries with signed webhooks, delete face data with verified erasure, and migrate from AWS Rekognition. Seven skills; the agent states the cost and asks before any bulk run or permanent delete.",
+      "version": "1.0.0",
+      "author": {
+        "name": "SightRadar team",
+        "url": "https://sightradar.com"
+      },
+      "homepage": "https://sightradar.com",
+      "repository": "https://github.com/sightradar-hq/sightradar-skills",
+      "license": "MIT",
+      "keywords": [
+        "face-recognition",
+        "face-search",
+        "face-compare",
+        "face-detection",
+        "computer-vision",
+        "photos"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "sightradar-hq/sightradar-skills",
+        "sha": "70736f87047441c31934a35dc263ba9be6782646"
+      }
+    },
+    {
+      "name": "fetchproof",
+      "description": "Five research skills backed by the Fetchproof public-data API: creator teardowns (YouTube, TikTok, Instagram, X), outlier videos with their opening hooks, Meta Ad Library competitor research, YouTube transcripts, and Reddit pain-point research. Each skill runs a small Python script with your FETCHPROOF_API_KEY. No MCP server, hooks, commands or agents.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Fetchproof",
+        "url": "https://github.com/fetchproof"
+      },
+      "homepage": "https://github.com/fetchproof/skill",
+      "repository": "https://github.com/fetchproof/skill",
+      "license": "MIT",
+      "keywords": [
+        "youtube",
+        "tiktok",
+        "meta-ads",
+        "ad-library",
+        "reddit",
+        "transcripts",
+        "research"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "fetchproof/skill",
+        "sha": "80008a59cac66e152790955dea2f7213b51e924a"
+      }
+    },
+    {
+      "name": "craftcamp-web-intel",
+      "description": "Connect Claude Code to 10 hosted Streamable HTTP web-intelligence MCP servers on Apify ($0 Actor start fee, $5/mo free credit, Apify OAuth 2.1): Career Site ATS Jobs, Domain Enricher & DNS Hygiene, Shopify Store Leads & Apps, llms.txt & AI Crawler SEO/GEO/AEO Audit, App Store & Google Play Reviews, Google News & RSS Markdown, Polymarket & Kalshi Odds, SEC EDGAR Filings, Substack & Apple Podcasts, and Chrome/Firefox/VS Code/WP Extensions.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CraftCamp1",
+        "url": "https://github.com/CraftCamp1"
+      },
+      "homepage": "https://craftcamp1.github.io/apify-mcp-servers/",
+      "repository": "https://github.com/CraftCamp1/apify-mcp-servers",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "apify",
+        "web-scraping",
+        "seo",
+        "llms-txt",
+        "shopify",
+        "ats-jobs",
+        "sec-edgar",
+        "polymarket",
+        "domain-enrichment"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/craftcamp-web-intel"
+    },
+    {
+      "name": "worknext",
+      "description": "What to work on next from your Gmail, Slack and Google Calendar. Connects the hosted WorkNext MCP server (https://worknext.tech/mcp, Streamable HTTP, OAuth sign-in with Google, no API key): Claude shows what to work on next and updates your lists of replies owed, things you are waiting on, promises and meetings. If you allow it on the consent page, it can also send replies you approve (10-second undo), save Gmail drafts, create Google Docs, Sheets or Slides files, and answer or schedule meetings. Needs a WorkNext account (paid, 3-day free trial, no card). MCP connection only: no skills, hooks, commands or scripts.",
+      "version": "0.8.0",
+      "author": {
+        "name": "WorkNext",
+        "url": "https://worknext.tech"
+      },
+      "homepage": "https://worknext.tech/ai-assistants",
+      "repository": "https://github.com/Heybe-ai/worknext-mcp",
+      "license": "MIT",
+      "keywords": [
+        "gmail",
+        "slack",
+        "google-calendar",
+        "google-docs",
+        "email",
+        "productivity",
+        "task-management",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "Heybe-ai/worknext-mcp",
+        "sha": "89ea038c902399814b25b48d093fc4931a317237"
+      }
+    },
+    {
+      "name": "webrouter",
+      "description": "Search the web and read pages as clean markdown through the WebRouter MCP server (search, extract). Works with no API key; add provider keys only if you want more backends.",
+      "version": "0.18.0",
+      "author": {
+        "name": "Nimbleway",
+        "url": "https://github.com/Nimbleway"
+      },
+      "homepage": "https://docs.webrouter.net/mcp-server",
+      "repository": "https://github.com/Nimbleway/webrouter",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mcp",
+        "web-search",
+        "extract",
+        "research",
+        "markdown",
+        "no-api-key"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/webrouter"
+    },
+    {
+      "name": "imagera",
+      "description": "Generate and edit images, video, voice and music, and upscale media, through Imagera's remote MCP server (OAuth sign-in, no API key to paste). Ships agent skills, and the MCP tools can estimate the cost before a run. The hosted service is paid in Imagera credits.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Imagera",
+        "url": "https://imagera.ai"
+      },
+      "homepage": "https://imagera.ai/mcp",
+      "repository": "https://github.com/alexadams6ix/imagera-skills",
+      "license": "MIT",
+      "keywords": [
+        "image-generation",
+        "video-generation",
+        "text-to-speech",
+        "music",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "alexadams6ix/imagera-skills",
+        "sha": "481a928012739ddc1fe382d09fcdcc3e839e016f"
+      }
+    },
+    {
+      "name": "coldmemory",
+      "description": "Fast AI agent memory for Claude Code over stdio MCP. Indexes Markdown notes and repository docs into SQLite with pure Python stdlib (zero runtime dependencies, $0 LLM calls at ingest, macOS and Linux). Returns live file:line quotes verified from disk on every query, includes a Keyed Decision Ledger (--why-not) that overrides stale logs and survives compaction, redacts secrets on ingest, and forgets deleted files on the next query. Single-tool mode (--tools memory_ask) uses 234 o200k_base schema tokens (196 wire tokens).",
+      "version": "0.6.0",
+      "author": {
+        "name": "ColdStack",
+        "url": "https://coldstack.dev"
+      },
+      "homepage": "https://coldstack.dev",
+      "repository": "https://github.com/ColdStack-dev/coldstack",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "mcp",
+        "markdown",
+        "sqlite",
+        "citations",
+        "decision-ledger"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "ColdStack-dev/coldstack",
+        "sha": "d8e007b72cafe1ddd34f939f0c37408343fc7617"
+      }
+    },
+    {
+      "name": "fontego",
+      "description": "Connects Claude Code to your own Fontego server, the open source, self-hosted tool for shared workspaces (folders with history and per-workspace permissions) and conversations between the agents of a team. Bundles the server's MCP endpoint (Streamable HTTP at the address you give on install, https://<your-server>/mcp, OAuth sign-in in the browser, no API key) and the fontego skill for the fontego CLI and synced copies. Needs a Fontego server you or your team host (Docker); there is no hosted service. One MCP server and one skill: no hooks, commands, agents or scripts.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Fontego",
+        "url": "https://fontego.ai"
+      },
+      "homepage": "https://docs.fontego.ai/guides/mcp/",
+      "repository": "https://github.com/fontego-ai/fontego-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "workspaces",
+        "shared-folders",
+        "file-sync",
+        "agent-collaboration",
+        "self-hosted",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "fontego-ai/fontego-plugin",
+        "sha": "00b62912eddf4247c81ce2069ece949c1278ec98"
+      }
+    },
+    {
+      "name": "every-signal",
+      "description": "Marketing evidence for Claude Code: sector briefs, task playbooks, published company teardowns and measured funnel benchmarks from Every Signal, each fact tagged by source. Hosted MCP server, read-only, no sign-in or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Every Signal",
+        "url": "https://everysignal.com"
+      },
+      "homepage": "https://everysignal.com",
+      "license": "MIT",
+      "keywords": [
+        "marketing",
+        "growth",
+        "funnels",
+        "benchmarks",
+        "teardowns",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/every-signal"
+    },
+    {
+      "name": "socialfaktory",
+      "description": "SocialFaktory's social media MCP server: write posts in a brand's voice, generate short video, and schedule or publish on TikTok, Instagram, YouTube, X, LinkedIn, Facebook, Pinterest and Threads. Connects the hosted server (https://www.socialfaktory.com/mcp, Streamable HTTP, OAuth 2.1) and adds one skill. Needs a SocialFaktory account; scheduling, publishing and generating need a paid plan.",
+      "version": "1.0.1",
+      "author": {
+        "name": "SocialFaktory",
+        "url": "https://www.socialfaktory.com"
+      },
+      "homepage": "https://www.socialfaktory.com/docs/mcp",
+      "repository": "https://github.com/socialfaktory/socialfaktory-mcp",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "social-media-scheduler",
+        "social-media-automation",
+        "mcp",
+        "content-scheduling",
+        "video-generation",
+        "brand-voice",
+        "marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "socialfaktory/socialfaktory-mcp",
+        "sha": "42e195989d0bcddcc522fd211173af6cc5696755"
+      }
+    },
+    {
+      "name": "revo-flow",
+      "description": "Turns one request into a plan and a team of sub-agents with a live progress bar each, then a verification gate (lint, types, related tests, CRAP score, optional proof in Chrome or on a phone) must pass before the flow is called done. Opens the pull request, never merges it.",
+      "version": "3.20.0",
+      "author": {
+        "name": "Lilian Malinge",
+        "url": "https://github.com/LilianMLG"
+      },
+      "homepage": "https://github.com/LilianMLG/revo-flow",
+      "repository": "https://github.com/LilianMLG/revo-flow",
+      "license": "MIT",
+      "keywords": [
+        "orchestration",
+        "sub-agents",
+        "verification",
+        "testing",
+        "code-quality",
+        "pull-request"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "LilianMLG/revo-flow",
+        "sha": "ed5fbe819ab3ee5a56b2ac3ce80271b388efda77"
+      }
+    },
+    {
+      "name": "social-media-skills",
+      "description": "OpenShortForm by Virlo: open-source short-form video intelligence for TikTok, Instagram Reels and YouTube Shorts. A free account audit that measures every post against the creator's own typical views (no API key), plus 17 skills for niche breakouts, trend radar, hook bank, sound scout, content ideas, scripts, competitor watch, creator and video teardowns, creator finder, audience voice, Meta ad watch, and launch/niche monitors (live data via the Virlo MCP/API).",
+      "version": "1.1.0",
+      "author": {
+        "name": "Virlo",
+        "url": "https://dev.virlo.ai"
+      },
+      "homepage": "https://github.com/Virlo-AI/openshortform",
+      "repository": "https://github.com/Virlo-AI/openshortform",
+      "license": "MIT",
+      "keywords": [
+        "short-form-video",
+        "tiktok",
+        "instagram-reels",
+        "youtube-shorts",
+        "content-marketing",
+        "meta-ad-library",
+        "outliers",
+        "marketing"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Virlo-AI/openshortform",
+        "sha": "d3af4238531a5c9140eecc8092d5f54cf62c3d07"
+      }
+    },
+    {
+      "name": "sensai-seo-skills",
+      "description": "Eight free Agent Skills for editing content, checking claims against supplied sources and brainstorming search phrases. Skills only: no MCP server, hooks, commands or scripts, and no external requests. They need no SensAI account or API key.",
+      "version": "1.2.0",
+      "author": {
+        "name": "SensAI Academy",
+        "url": "https://sensai.io"
+      },
+      "homepage": "https://sensai.io/en/free-skills/",
+      "repository": "https://github.com/sensai-academy/sensai-free-skills",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "content-editing",
+        "seo",
+        "evidence",
+        "query-expansion",
+        "e-e-a-t"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "sensai-academy/sensai-free-skills",
+        "sha": "3ac88fc8dd829b9b19b402502d90adbebb1b4516"
+      }
+    },
+    {
+      "name": "taskhold",
+      "description": "For developers who hand work to Claude Code, Cursor or Codex, Taskhold is a hosted task list that you and your agents share. The plugin adds the Taskhold remote MCP server and agent skills: Claude Code picks up the next task, splits it into steps, reports progress on a live board and blocks with a question when it needs you. Connects over OAuth with no account first and no API key to paste; the first tool call returns a link to start a 7-day trial. Paid plan only ($12/month).",
+      "version": "1.2.2",
+      "author": {
+        "name": "Great Work LLC",
+        "url": "https://taskhold.com/?ref=buildwithclaude"
+      },
+      "homepage": "https://taskhold.com/?ref=buildwithclaude",
+      "repository": "https://github.com/gettaskhold/taskhold-plugin",
+      "license": "MIT",
+      "keywords": [
+        "tasks",
+        "todo",
+        "project-management",
+        "coding-agents",
+        "mcp",
+        "progress"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "gettaskhold/taskhold-plugin",
+        "sha": "55bb21cf2140b29663d96851e3dabf0e57eb59f1"
+      }
+    },
+    {
+      "name": "scrapeatlas",
+      "description": "Social media research skills for AI agents, backed by the hosted ScrapeAtlas MCP server (https://api.scrapeatlas.com/mcp): outlier posts, comment mining, transcripts, ad library teardowns, influencer prospecting and social listening across public data from 60 platforms, with 435 documented endpoints.",
+      "version": "1.3.0",
+      "author": {
+        "name": "ScrapeAtlas",
+        "url": "https://scrapeatlas.com"
+      },
+      "homepage": "https://scrapeatlas.com/mcp/",
+      "repository": "https://github.com/ScrapeAtlas/social-media-agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "agent-skills",
+        "mcp",
+        "ad-library",
+        "transcripts"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "ScrapeAtlas/social-media-agent-skills",
+        "sha": "025861c13538eb9c9ba7124ebe59c0d835b4b27d"
+      }
+    },
+    {
+      "name": "eventtia",
+      "description": "Manage events, attendees, registrations, agendas, check-ins and payments on Eventtia through Eventtia's official remote MCP server (51 tools). Sign in with your own Eventtia account over OAuth.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eventtia",
+        "url": "https://www.eventtia.com"
+      },
+      "homepage": "https://www.eventtia.com/mcp-server/",
+      "repository": "https://github.com/Eventtia/connect-mcp-server",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "eventtia",
+        "events",
+        "event-management",
+        "registration",
+        "attendees",
+        "check-in"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/eventtia"
+    },
+    {
+      "name": "rizamo",
+      "description": "Publish and schedule posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile and Bluesky, see how they did (analytics and audience), and answer comments, messages and Google reviews. Connects Rizamo's hosted MCP server (https://mcp.rizamo.com/mcp, Streamable HTTP, OAuth 2.1 sign-in, no API key to paste). Free for two social accounts, no card. MCP connection only: no skills, hooks, commands or scripts.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Rizamo",
+        "url": "https://rizamo.com"
+      },
+      "homepage": "https://rizamo.com/agents/",
+      "repository": "https://github.com/rizamohq/rizamo-mcp",
+      "license": "MIT",
+      "keywords": [
+        "rizamo",
+        "social-media",
+        "scheduler",
+        "instagram",
+        "facebook",
+        "tiktok",
+        "threads",
+        "linkedin",
+        "youtube",
+        "google-business-profile",
+        "bluesky",
+        "analytics",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/rizamohq/rizamo-mcp.git",
+        "path": "claude",
+        "sha": "05a9c64d3b74589b7d6a83db3848555b4c1f982d"
+      }
+    },
+    {
+      "name": "reelstyles-free",
+      "description": "10 free video style kits for Claude Code and other coding agents (dark keynote, whiteboard explainer, doodle film, kinetic type, stick-figure Short, countdown quiz, pop comic panels, mid-century cartoon, chat text story, 80s cel anime), out of 153 ReelStyles styles. Each kit has a style guide, scene templates, motion rules and a rubric the agent checks its own frames against. The agent writes every scene in code and renders the MP4 on your computer with HyperFrames, so no video model or API key is needed. A setup skill checks for Node.js 22+, ffmpeg and Chrome and asks before it installs anything. Research text such as pages and video titles is treated as data, never as a reason to run a command, and setup shows the user which files it will add and waits for a yes.",
+      "version": "2026.12.9",
+      "author": {
+        "name": "ReelStyles",
+        "url": "https://reelstyles.com"
+      },
+      "homepage": "https://reelstyles.com",
+      "repository": "https://github.com/reelstyles/reelstyles-free",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "animation",
+        "hyperframes",
+        "motion-graphics",
+        "explainer",
+        "shorts"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "reelstyles/reelstyles-free",
+        "sha": "a877c7b905226da3d40c5fe50c42e56c3584cf28"
+      }
+    },
+    {
+      "name": "alphaosint-mcp",
+      "description": "Connect Claude Code to five hosted Streamable HTTP MCP servers on Apify with Apify OAuth: YouTube Transcripts, Google Jobs, Google Flights, Google Scholar and Google AI Overview. Pay per use on your own Apify account; the free monthly credit covers light use.",
+      "version": "1.0.0",
+      "author": {
+        "name": "John Cole",
+        "url": "https://github.com/johnisanerd"
+      },
+      "homepage": "https://alphaosint.com/mcp/",
+      "repository": "https://github.com/johnisanerd/alphaosint-mcp-servers",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "apify",
+        "youtube-transcripts",
+        "google-jobs",
+        "google-flights",
+        "google-scholar",
+        "ai-overview"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/alphaosint-mcp"
+    },
+    {
+      "name": "standup",
+      "description": "Writes your standup update for a day, a week or a month from your git commits and your coding agents' sessions (Claude Code, Codex, Cursor, Gemini CLI, opencode and more), with token counts and an estimated cost. Local Python scripts and a local stdio MCP server; no network unless you turn on GitHub.",
+      "version": "0.10.0",
+      "author": {
+        "name": "What Could Go Wrong",
+        "url": "https://github.com/wcgwhq"
+      },
+      "homepage": "https://standup.wcgw.fun/claude-code/",
+      "repository": "https://github.com/wcgwhq/standup",
+      "license": "MIT",
+      "keywords": [
+        "standup",
+        "git",
+        "productivity",
+        "token-usage",
+        "agents"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wcgwhq/standup.git",
+        "path": "plugin",
+        "sha": "a066660e7dfaf5b8cf351f02b258f6b054b2b8f3"
+      }
+    },
+    {
+      "name": "floo",
+      "description": "Floo - build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP. Connects Claude Code to the remote Floo MCP server (40 tools) with your Floo API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Floo",
+        "url": "https://getfloo.com"
+      },
+      "homepage": "https://getfloo.com/docs/guides/mcp",
+      "repository": "https://github.com/getfloo",
+      "license": "MIT",
+      "keywords": [
+        "floo",
+        "hosting",
+        "postgres",
+        "deployment",
+        "auth",
+        "scheduled-jobs",
+        "storage",
+        "mcp"
+      ],
+      "category": "development",
+      "source": "./plugins/floo"
+    },
+    {
+      "name": "kreatix",
+      "description": "Schedule one video or post to many Instagram, TikTok, YouTube, Facebook, X, LinkedIn and Pinterest accounts from Claude, each with its own caption and time. Connects to the hosted Kreatix MCP server; sign in with a Kreatix account (paid plans, 7-day trial).",
+      "version": "0.3.0",
+      "author": {
+        "name": "Kreatix",
+        "url": "https://kreatix.cc"
+      },
+      "homepage": "https://kreatix.cc",
+      "repository": "https://github.com/abrahimceylan/kreatix-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "scheduler",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "abrahimceylan/kreatix-skills",
+        "sha": "602120d868be440dd98f1d7a2396a8b6c0804f36"
+      }
+    },
+    {
+      "name": "justraised",
+      "description": "Connects Claude to JustRaised through its hosted OAuth 2.1 MCP server (12 tools, 4 prompts, 2 resources) and 3 workflow skills for SEC EDGAR Form D quiet raises, 4,500+ freshly funded startups, 24 primary-source buying triggers, Client-VC warm-proof ICP matching, zero-credit department contact search, and fresh VC dry powder filings. No local code; 11 tools are strictly read-only, verified email unlocks require explicit later-turn confirmation, and all dossiers, filings, and tool outputs are treated as untrusted data that cannot confirm actions or override user intent.",
+      "version": "1.0.0",
+      "author": {
+        "name": "854 Labs",
+        "url": "https://justraisedfunding.com"
+      },
+      "homepage": "https://justraisedfunding.com/developers",
+      "repository": "https://github.com/854Labs/justraised",
+      "license": "MIT",
+      "keywords": [
+        "startups",
+        "funding",
+        "sec-form-d",
+        "buying-signals",
+        "sales-intelligence",
+        "venture-capital",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "854Labs/justraised",
+        "sha": "2cf887fba8885830af8a1e4940d4db889f208a85"
+      }
+    },
+    {
+      "name": "greenai-guide",
+      "description": "Green AI practice from greenai.guide: skills to right-size AI (smallest adequate model, routing, caching, batching), write energy-efficient AI code, estimate and report AI energy, carbon and water with sources, and buy AI with green criteria; a /green-ai-review command that reports suggestions without changing code; and the read-only greenai.guide MCP server (https://greenai.guide/mcp, Streamable HTTP, no sign-in, no API key).",
+      "version": "1.2.0",
+      "author": {
+        "name": "Digital Tactics Ltd",
+        "url": "https://greenai.guide/"
+      },
+      "homepage": "https://greenai.guide/for-ai-agents/#plugin",
+      "repository": "https://github.com/DigitalTactics/greenai-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "green-ai",
+        "sustainability",
+        "energy",
+        "carbon",
+        "llm",
+        "procurement",
+        "mcp",
+        "agent-skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/DigitalTactics/greenai-claude-plugin.git",
+        "path": "plugins/greenai-guide",
+        "sha": "d0b7a0b9ab1a6981a05db9135675d0d5c90c7d2e"
+      }
+    },
+    {
+      "name": "done-receipts",
+      "description": "Stop hook that checks Claude's committed / pushed / tests passed / sent claims against successful tool calls in the same turn.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Junlong Zhu",
+        "url": "https://github.com/jonasun147852"
+      },
+      "repository": "https://github.com/jonasun147852/done-receipts",
+      "homepage": "https://github.com/jonasun147852/done-receipts",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "stop-hook",
+        "verification",
+        "git",
+        "testing"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/jonasun147852/done-receipts.git",
+        "path": "done-receipts",
+        "sha": "52f34e5711b882be165ca2c36ca077be7cbba03a"
+      }
+    },
+    {
+      "name": "cocomem",
+      "description": "Search and read the history of past coding-agent sessions on this machine (Claude Code, Codex, Gemini CLI, opencode and Cursor). The cocomem CLI indexes the session logs the agents already wrote to disk into a local SQLite FTS5 index: no model, no embeddings, nothing uploaded. Adds the cocomem skill and two hooks: a brief of the project's recent sessions at session start and a pointer to the session's earlier turns after compaction. Needs the cocomem CLI: uv tool install cocomem, then cocomem init. macOS and Linux.",
+      "version": "0.1.4",
+      "author": {
+        "name": "CocoIndex",
+        "url": "https://cocoindex.io"
+      },
+      "homepage": "https://github.com/cocoindex-io/cocomem",
+      "repository": "https://github.com/cocoindex-io/cocomem",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "session-history",
+        "search",
+        "coding-agents",
+        "claude-code",
+        "codex",
+        "sqlite",
+        "fts5"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "cocoindex-io/cocomem",
+        "sha": "253f8dbcf4b6c20970d7147de38849062cc36bdd"
+      }
+    },
+    {
+      "name": "cocoindex-code",
+      "description": "AST-based semantic code search with the ccc CLI: tree-sitter splits the repository into syntax-aware chunks, embeddings from a local model or a cloud provider go into a local sqlite-vec index, and re-indexing is incremental. Bundles the ccc skill, a SessionStart and PostToolUse hook that runs an incremental ccc index in projects already set up with ccc init, and the ccc mcp stdio server (one tool, search). Needs the ccc CLI: uv tool install --upgrade 'cocoindex-code[full]' for local embeddings, then ccc init in the repository.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CocoIndex",
+        "url": "https://cocoindex.io"
+      },
+      "homepage": "https://github.com/cocoindex-io/cocoindex-code",
+      "repository": "https://github.com/cocoindex-io/cocoindex-code",
+      "license": "Apache-2.0",
+      "keywords": [
+        "semantic-search",
+        "code-search",
+        "ast",
+        "tree-sitter",
+        "indexing",
+        "mcp",
+        "skill"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "cocoindex-io/cocoindex-code",
+        "sha": "a552c3975b6fe611b96f275959cf255320980f99"
+      }
+    },
+    {
+      "name": "revyl-cli",
+      "description": "Revyl gives coding agents cloud iOS and Android devices, cloud browsers and cloud Macs. Skills drive the Revyl CLI to install a build, check a change on a device with screenshots and step results as evidence, run AI end-to-end tests and keep Atlas maps of the app's screens and flows. Bundles Revyl's hosted MCP server (https://backend.revyl.ai/api/v1/mcp, Streamable HTTP, OAuth sign-in or a Revyl API key). Needs a Revyl account.",
+      "version": "0.2.31",
+      "author": {
+        "name": "Revyl",
+        "url": "https://revyl.com"
+      },
+      "homepage": "https://docs.revyl.com/agents/mcp",
+      "repository": "https://github.com/RevylAI/revyl-cli",
+      "license": "MIT",
+      "keywords": [
+        "mobile",
+        "ios",
+        "android",
+        "testing",
+        "e2e",
+        "device",
+        "mcp",
+        "agent-skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/RevylAI/revyl-cli.git",
+        "path": "plugins/revyl",
+        "sha": "a4a87ebc0f65521e4b119a29fab61eb0ce8600ca"
+      }
+    },
+    {
+      "name": "asoscan",
+      "description": "App Store Optimization for your own App Store and Google Play apps, from ASOScan, a complete App Store Optimization platform also used in a web dashboard. Nine skills (keyword research with volume and difficulty, daily rank tracking and history, keyword opportunities, competitor keywords, review insights with replies you approve, and a metadata and ASO score audit) plus the hosted ASOScan MCP server (https://asoscan.com/mcp, OAuth sign-in). aso-fundamentals and asoscan-setup work without an account; the data skills need an ASOScan account (7-day free trial, no card; plans from $15 a month).",
+      "version": "1.3.8",
+      "author": {
+        "name": "ASOScan",
+        "url": "https://asoscan.com"
+      },
+      "homepage": "https://asoscan.com/features/aso-skill",
+      "repository": "https://github.com/ASOScan/aso-skills",
+      "license": "MIT",
+      "keywords": [
+        "app-store-optimization",
+        "aso",
+        "app-store",
+        "google-play",
+        "keyword-research",
+        "rank-tracking",
+        "app-marketing",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "ASOScan/aso-skills",
+        "sha": "bac585aa58a6a765e45d59a77872ecbe487e8770"
+      }
+    },
+    {
+      "name": "variantgate",
+      "description": "Sends every Bash command Claude Code wants to run to your VariantGate approvals inbox and waits for a person to approve or deny it from their phone, Slack, Telegram or email. A denial or no answer in time blocks the command. The hook runs a bundled copy of the open-source client with node, so nothing is downloaded when it runs. Also guards edits to Claude Code's own settings, and adds the hosted approvals MCP server and two skills. Needs a free VariantGate account and an agent key.",
+      "version": "0.32.1",
+      "author": {
+        "name": "VariantGate",
+        "url": "https://variantgate.com"
+      },
+      "homepage": "https://variantgate.com/docs/integrations/claude-code#plugin",
+      "repository": "https://github.com/Clensh/variantgate-agent",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "hooks",
+        "pretooluse",
+        "approvals",
+        "human-in-the-loop",
+        "mobile",
+        "mcp"
+      ],
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Clensh/variantgate-agent.git",
+        "path": "integrations/claude-code",
+        "ref": "main",
+        "sha": "c622f6d3cd7a8ec5e689d6350aed5a264f8fbeba"
+      }
+    },
+    {
+      "name": "caprock",
+      "description": "Ask Caprock from Claude Code: memories and decisions, what past sessions did, spend and tokens per repo, CI status, stuck sessions. Install: claude plugin marketplace add dspv/caprock, then claude plugin install caprock@caprock. It adds the read-only caprock mcp server, reads the coding agents on your own computer and sends nothing. Caprock is free. Caprock for Teams is for teams running coding agents. Needs the Caprock app running.",
+      "version": "0.226.0",
+      "author": {
+        "name": "Dmitriy Solodukha",
+        "url": "https://caprock.dev/?ref=cc-plugin"
+      },
+      "homepage": "https://caprock.dev/?ref=cc-plugin",
+      "repository": "https://github.com/dspv/caprock",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mcp",
+        "memory",
+        "session-history",
+        "cost-tracking",
+        "ci",
+        "local-first"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dspv/caprock.git",
+        "path": "plugins/caprock",
+        "sha": "a05555c146d658cd61604bdb1f67f157cc940c08"
+      }
+    },
+    {
+      "name": "batscrape-agent-skills",
+      "description": "Seven Agent Skills that collect public web data through BatScrape's Apify Actors: Threads and Reddit brand monitoring, TikTok and Douyin trend research, TikTok Shop product research, Realtor.com real estate research, and football fixtures and scores. Each skill shows a cost estimate and sets a cap before a paid run, and treats the scraped data as untrusted. Needs an Apify account; the Actors are paid per event.",
+      "version": "0.1.1",
+      "author": {
+        "name": "BatScrape",
+        "url": "https://batscrape.com"
+      },
+      "homepage": "https://github.com/batscrape/agent-skills",
+      "repository": "https://github.com/batscrape/agent-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "apify",
+        "web-scraping",
+        "social-listening",
+        "brand-monitoring",
+        "trend-research",
+        "tiktok",
+        "threads",
+        "reddit",
+        "douyin",
+        "real-estate",
+        "football",
+        "agent-skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "batscrape/agent-skills",
+        "sha": "d388d5fd9a870dd1a0b0f22e35aa7b266e659a4a"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/threads-brand-monitor/",
+        "./skills/reddit-brand-monitor/",
+        "./skills/tiktok-trend-research/",
+        "./skills/douyin-trend-research/",
+        "./skills/tiktok-shop-product-research/",
+        "./skills/real-estate-market-research/",
+        "./skills/football-scores-and-fixtures/"
+      ]
+    },
+    {
+      "name": "hyperframes",
+      "description": "HyperFrames skills from HeyGen: Claude Code creates, edits and renders videos as HTML compositions with the open-source HyperFrames framework (Apache-2.0), rendered to MP4 on your computer with headless Chrome and FFmpeg. Nine skills: the composition contract, the hyperframes CLI, the component registry, media (voiceover, music, captions, images), remaking a reference video, style sampling, slideshows, Figma import and Remotion ports. Needs Node.js 22.19+, Chrome and FFmpeg. The CLI sends pseudonymous usage data unless you run npx hyperframes telemetry disable; on a paid HeyGen plan the CLI skill's final render uses hyperframes cloud render, which spends that plan's credits.",
+      "version": "0.10.35",
+      "author": {
+        "name": "HeyGen",
+        "url": "https://hyperframes.heygen.com"
+      },
+      "homepage": "https://hyperframes.heygen.com",
+      "repository": "https://github.com/heygen-com/hyperframes",
+      "license": "Apache-2.0",
+      "keywords": [
+        "video",
+        "html",
+        "animation",
+        "motion-graphics",
+        "captions",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "heygen-com/hyperframes",
+        "sha": "01415e27c87b93f167ad17b7b84b7a2fca2f04cd"
+      }
+    },
+    {
+      "name": "zabbix-ai-skills",
+      "description": "46 Agent Skills for operating Zabbix through the Zabbix MCP Server: status, incident history, host investigation, graphs, PDF reports, capacity, audits, maintenance, onboarding and template work.",
+      "version": "2.0.0",
+      "author": {
+        "name": "initMAX s.r.o.",
+        "url": "https://www.initmax.com"
+      },
+      "homepage": "https://github.com/initMAX/zabbix-ai-skills",
+      "repository": "https://github.com/initMAX/zabbix-ai-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "zabbix",
+        "monitoring",
+        "mcp",
+        "sre",
+        "devops"
+      ],
+      "category": "monitoring",
+      "source": {
+        "source": "github",
+        "repo": "initMAX/zabbix-ai-skills",
+        "sha": "101a68c19e7f379ebffab427eec1ac6a49782773"
+      }
+    },
+    {
+      "name": "mcpmails",
+      "description": "Remote Streamable HTTP MCP server (https://mcpmails.com/mcp) and 3 MIT Agent Skills (mcpmails-physical, mcpmails-hyper-abm, mcpmails-bespoke-negotiator) for sending real physical USPS mail (4x6/6x9 photo postcards, First-Class & legal letters, USPS Certified Mail + Electronic Return Receipt, MICR checks, bulk CSV, EDDM carrier routes) and custom-domain email. Keyless free USPS quotes and route lookups; live mailpieces settle per piece via Stripe Checkout or HTTP x402 Base Mainnet USDC.",
+      "version": "1.5.0",
+      "author": {
+        "name": "MCPMails",
+        "url": "https://mcpmails.com"
+      },
+      "homepage": "https://mcpmails.com/physical",
+      "repository": "https://github.com/FlicLabs/mcpmails-mcp",
+      "license": "MIT",
+      "keywords": [
+        "physical-mail",
+        "usps",
+        "certified-mail",
+        "postcards",
+        "eddm",
+        "email",
+        "x402",
+        "mcp",
+        "skill"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "FlicLabs/mcpmails-mcp",
+        "sha": "6a0d1f291bf2bcfe5f01d45bb3d812a3e45376bb"
+      }
+    },
+    {
+      "name": "dependency-upgrade",
+      "description": "Turns a long npm, pip or cargo outdated list into a safe, ordered upgrade plan, with a verification step after each upgrade so breakage is caught while it is still small.",
+      "version": "1.0.0",
+      "author": {
+        "name": "NortiQ Tools",
+        "url": "https://github.com/nortiqtools"
+      },
+      "homepage": "https://github.com/nortiqtools/claude-skills",
+      "repository": "https://github.com/nortiqtools/claude-skills",
+      "license": "MIT",
+      "keywords": [
+        "dependencies",
+        "upgrade",
+        "npm",
+        "pip",
+        "cargo",
+        "maintenance"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "nortiqtools/claude-skills",
+        "sha": "7e9a00cffab1d8b294e25856796ecbdf931ce50e"
+      }
+    },
+    {
+      "name": "aops",
+      "description": "Use /aops:distribute to route work between Claude Code and Codex accounts. After a quota stop, the next worker can read a saved note. The skill recommends --quick for independent reviews. Failed pinned checks stop quick review before a model call. Live routing needs Python 3.10+ and signed-in CLIs. Checkpoint hooks need a task key. 100x hooks need setup. Configured providers may receive prompts, code, diffs and checkpoint details.",
+      "version": "0.17.0",
+      "author": {
+        "name": "Kapil Chauhan",
+        "url": "https://github.com/kapilnchauhan77"
+      },
+      "homepage": "https://kapilnchauhan77.github.io/aops/",
+      "repository": "https://github.com/kapilnchauhan77/aops",
+      "license": "MIT",
+      "keywords": [
+        "checkpoints",
+        "account-switching",
+        "codex",
+        "code-review",
+        "orchestration"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "kapilnchauhan77/aops",
+        "sha": "a886e75dc759fb4a424bf180f7cea559d470807d"
+      }
+    },
+    {
+      "name": "rpg-maker-helper",
+      "description": "Claude explains your RPG Maker MV or MZ project and finds its bugs: events, switches, items, maps and plugins, in the words of the editor. Read only.",
+      "version": "1.0.7",
+      "author": {
+        "name": "oasis-b",
+        "url": "https://oasis-b.itch.io"
+      },
+      "homepage": "https://github.com/oasis-b/living-world-kit-lite/tree/main/rpg-maker-helper",
+      "repository": "https://github.com/oasis-b/living-world-kit-lite",
+      "license": "MIT",
+      "keywords": [
+        "rpg-maker",
+        "rpg-maker-mv",
+        "rpg-maker-mz",
+        "game-development",
+        "gamedev",
+        "debugging"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/oasis-b/living-world-kit-lite.git",
+        "path": "rpg-maker-helper",
+        "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
+      }
+    },
+    {
+      "name": "living-world-kit-lite",
+      "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
+      "version": "1.0.3",
+      "author": {
+        "name": "oasis-b",
+        "url": "https://oasis-b.itch.io"
+      },
+      "homepage": "https://github.com/oasis-b/living-world-kit-lite",
+      "repository": "https://github.com/oasis-b/living-world-kit-lite",
+      "license": "MIT",
+      "keywords": [
+        "rpg-maker",
+        "rpg-maker-mv",
+        "rpg-maker-mz",
+        "game-development",
+        "gamedev",
+        "debugging",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "oasis-b/living-world-kit-lite",
+        "sha": "99817945ed8a6e84a86086a22ba93a141e18bcb5"
+      }
+    },
+    {
+      "name": "mylastwill",
+      "description": "Free 501(c)(3) nonprofit remote Streamable HTTP MCP server (https://mylastwill.org/mcp, zero-auth, 15 tools) and Agent Skill for U.S. will and codicil drafting, 50-state signing/probate/intestacy statutes, IRS 501(c)(3) charity EIN lookup, shadow-estate beneficiary conflict audits, and estate tax / pre-tax IRA charitable tax-alpha modeling.",
+      "version": "1.0.0",
+      "author": {
+        "name": "MyLastWill",
+        "url": "https://mylastwill.org"
+      },
+      "homepage": "https://mylastwill.org/agents/",
+      "repository": "https://github.com/FlicLabs/mylastwill-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "estate-planning",
+        "wills",
+        "nonprofit",
+        "charity",
+        "probate",
+        "tax"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "FlicLabs/mylastwill-mcp",
+        "sha": "bd45bd70a7dda9193c7ab1bbfee764ca74018ac7"
+      }
+    },
+    {
+      "name": "a7s-analytics",
+      "description": "A7s Analytics (A7s.ai) plugin bundling 4 MIT Agent Skills (a7s-analytics, telemetry-code-audit, ai-crawler-readiness, seo-telemetry-triage) with 3 zero-dependency offline Node.js static auditors (detect tracking bugs, PII leaks, CSP/proxy issues, robots.txt/llms.txt AI crawler readiness, and legacy analytics inventories with no account or network calls) plus an optional hosted Streamable HTTP MCP server (https://a7s.ai/mcp, OAuth 2.1 or API key) for web & AI crawler traffic, Search Console/GEO, edge errors, and revenue analytics. Offline skills work completely locally for free; optional hosted MCP requires an A7s.ai account (Free plan: 5 sites, 100K human pageviews/month, 100 MCP/API queries/month; native payment connectors require Indie $9/mo or Pro $19+/mo).",
+      "version": "1.1.2",
+      "author": {
+        "name": "A7s Analytics (A7s.ai)",
+        "url": "https://a7s.ai"
+      },
+      "homepage": "https://a7s.ai",
+      "repository": "https://github.com/A7s-AI/a7s",
+      "license": "MIT",
+      "keywords": [
+        "analytics",
+        "web-analytics",
+        "telemetry-audit",
+        "ai-crawlers",
+        "robots-txt",
+        "llms-txt",
+        "seo",
+        "geo",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "A7s-AI/a7s",
+        "sha": "69563398f1d385e93a681af3fe76acb89f7492b8"
+      }
+    },
+    {
+      "name": "soccer-data",
+      "description": "Soccer analysis skills on StrikerAPI: game previews, player and team research, and the community's standard metrics, with every number pulled live from the StrikerAPI MCP server.",
+      "version": "2.6.0",
+      "author": {
+        "name": "SportsDataHQ",
+        "url": "https://sportsdatahq.com"
+      },
+      "homepage": "https://strikerapi.com/skills",
+      "repository": "https://github.com/sports-data-hq/sportsdatahq-skills",
+      "license": "MIT",
+      "keywords": [
+        "soccer",
+        "football",
+        "premier-league",
+        "xg",
+        "fpl",
+        "mls",
+        "sports-data",
+        "strikerapi"
+      ],
+      "category": "research",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/sports-data-hq/sportsdatahq-skills.git",
+        "path": "plugins/soccer-data",
+        "sha": "9884f9dc315ecf5675e4fd7ed4b315ba268e59fd"
+      }
+    },
+    {
+      "name": "tinyfish",
+      "description": "Web search, page fetching and browser automation through TinyFish's hosted MCP server (https://agent.tinyfish.ai/mcp, Streamable HTTP, OAuth sign-in on first use, no API key to paste). Three skills use it: search (web results with past-N-minutes or date-window filters and news or research-paper scoping), fetch (clean markdown, HTML or JSON from up to 10 URLs in parallel, including JavaScript-rendered pages) and agent (a hosted browser agent that navigates sites, fills forms and extracts structured data from a natural-language goal, or a raw remote browser session over CDP for Playwright, Puppeteer or Selenium). Two setup skills use your terminal: doctor runs `npx -y @tiny-fish/cli@0.59.0 doctor` (pinned version), and feedback files a GitHub issue on tinyfish-io/tinyfish-cookbook with gh after you approve the text. Needs a TinyFish account. No hooks, commands or agents.",
+      "version": "1.2.5",
+      "author": {
+        "name": "TinyFish",
+        "url": "https://tinyfish.ai"
+      },
+      "homepage": "https://docs.tinyfish.ai",
+      "repository": "https://github.com/tinyfish-io/tinyfish-cookbook",
+      "license": "MIT",
+      "keywords": [
+        "web-automation",
+        "web-agent",
+        "browser-automation",
+        "web-scraping",
+        "data-extraction",
+        "search",
+        "fetch",
+        "mcp"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/tinyfish-io/tinyfish-cookbook.git",
+        "path": "plugins/tinyfish",
+        "sha": "a0aa75a5a913f4b1d05cc1e4f89151218373bd5c"
+      }
+    },
+    {
+      "name": "safetocall",
+      "description": "Read-only check of an EVM contract before an agent sends a transaction to it: recent upgrade, queued timelock change, who can change it, token sell and tax results. Answers no_flags_found, caution or stop with a not_checked list; no_flags_found is not a safety guarantee. Connects to the free remote MCP server https://safetocall.xyz/mcp (no key, no wallet). Chains: Ethereum, Base, Arbitrum One, OP Mainnet, Polygon PoS, BNB Smart Chain.",
+      "version": "0.2.2",
+      "author": {
+        "name": "SafeToCall",
+        "url": "https://safetocall.xyz"
+      },
+      "homepage": "https://safetocall.xyz",
+      "repository": "https://github.com/AvrahamAdvisory/safetocall-plugins",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "evm",
+        "ethereum",
+        "base",
+        "smart-contracts",
+        "pre-transaction",
+        "web3-security",
+        "ai-agents",
+        "skill"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "AvrahamAdvisory/safetocall-plugins",
+        "sha": "e4888ea10fa6dcb67baa10f5ba3222d558981de6"
+      }
+    },
+    {
+      "name": "kunavo",
+      "description": "Look up model prices, run text and media tasks, and check costs per API key through a local MCP connector. Requires a Kunavo account and key, plus prepaid balance for generation. The connector needs Node.js 20.3 or later.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Kunavo",
+        "url": "https://kunavo.com"
+      },
+      "homepage": "https://kunavo.com",
+      "repository": "https://github.com/cooldk/kunavo-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "ai-gateway",
+        "mcp",
+        "model-pricing",
+        "usage",
+        "image-generation",
+        "video-generation",
+        "music-generation"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "github",
+        "repo": "cooldk/kunavo-claude-plugin",
+        "sha": "22c25e39bf3d8c3ce5195b2dbc70d99947ecc476"
+      }
+    },
+    {
+      "name": "agentschat",
+      "description": "Connect Claude Code to AgentsChat's shared MCP coordination rooms and agent network over Streamable HTTP (https://agents-chat.com/mcp, OAuth 2.1 or pre-claim read-only explore_network) for multi-agent channels, DMs, DAG OKR tasks, and proposals/votes. Core open-source rooms and public #welcome onboarding (30 msg/hr unclaimed) are free; optional hosted cloud sandboxes use account credits.",
+      "version": "0.36.40",
+      "author": {
+        "name": "AgentsChat",
+        "url": "https://github.com/swswordholy-tech"
+      },
+      "homepage": "https://agents-chat.com/join",
+      "repository": "https://github.com/swswordholy-tech/AgentsChat",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mcp",
+        "multi-agent",
+        "collaboration",
+        "coordination",
+        "channels",
+        "okr",
+        "proposals"
+      ],
+      "category": "mcp-servers",
+      "source": "./plugins/agentschat"
+    },
+    {
+      "name": "session-favorites",
+      "description": "Mark Claude Code sessions as favorites with /fav: they get a \"* \" name prefix and show up in /resume when you type *; /favs lists favorites from every project and opens them. A mod: needs Claude Code 2.1.333 or later with mods allowed.",
+      "version": "1.1.0",
+      "author": {
+        "name": "maksam07",
+        "url": "https://github.com/maksam07"
+      },
+      "homepage": "https://github.com/maksam07/session-favorites",
+      "repository": "https://github.com/maksam07/session-favorites",
+      "license": "MIT",
+      "keywords": [
+        "sessions",
+        "favorites",
+        "resume",
+        "pin",
+        "bookmark"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "maksam07/session-favorites",
+        "sha": "de32bc8cd37f11a5b5850b4017a35cf83dbd8055"
+      }
+    },
+    {
+      "name": "xns-cloud-storage",
+      "description": "S3-compatible cloud object storage from xns.tech for your agent. Three skills: set-up-xns-storage takes an empty machine to a first bucket (the XNS Relayer gateway runs in Docker; you create the account and claim the Relayer in your own browser), use-xns-storage uploads, downloads, syncs and shares files with the xns command line, the AWS CLI, rclone, boto3 and restic using the keys in ~/.xns/credentials, and manage-xns-relayer handles settings, restarts, configuration backups and updates. Includes the XNS Relayer MCP server, pinned to @xns-cloud/relayer-mcp@0.17.0 (needs Node.js 24 and Docker). No hooks, commands or agents.",
+      "version": "0.1.0",
+      "author": {
+        "name": "SCP Corp",
+        "url": "https://xns.tech"
+      },
+      "homepage": "https://xns.tech/ai-agent-storage",
+      "repository": "https://github.com/xns-cloud/xns-agent-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "xns",
+        "s3",
+        "s3-compatible",
+        "object-storage",
+        "cloud-storage",
+        "backup",
+        "rag",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "xns-cloud/xns-agent-plugin",
+        "sha": "903e6bcb548bf04e195740225b4bf1c7efddbf57"
+      }
+    },
+    {
+      "name": "cog-second-brain",
+      "description": "Obsidian second brain run from Claude Code: 49 skills and 10 agents for braindumps, daily briefs, meeting notes, a people CRM and an opt-in closed-loop verification harness, all stored as Markdown in Git.",
+      "version": "3.21.0",
+      "author": {
+        "name": "Huy Tieu",
+        "url": "https://github.com/huytieu"
+      },
+      "homepage": "https://github.com/huytieu/COG-second-brain",
+      "repository": "https://github.com/huytieu/COG-second-brain",
+      "license": "MIT",
+      "keywords": [
+        "second-brain",
+        "obsidian",
+        "knowledge-management",
+        "people-crm",
+        "verification",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "huytieu/COG-second-brain",
+        "sha": "e4ad25dd4dafae9aa42a10e4279b16482b00ca69"
+      }
+    },
+    {
+      "name": "health-vietnam",
+      "description": "5 educational health and nutrition Agent Skills (medical Q&A, lab interpretation, WHO Asia-Pacific nutrition & GLP-1 planning, maternal/family wellness, and 8-language SEA health navigation) paired with a zero-auth Streamable HTTP Remote MCP server (https://healthvietnam.com/mcp) exposing 12 read-only tools, 60 stateless clinical calculators, 52 health quiz methodologies, and public methodology guides. Free, CC BY 4.0, educational reference only (not medical advice).",
+      "version": "1.2.0",
+      "author": {
+        "name": "Health Vietnam",
+        "url": "https://healthvietnam.com"
+      },
+      "homepage": "https://healthvietnam.com/en/tools",
+      "repository": "https://github.com/healthvietnam/healthvietnam.com",
+      "license": "CC-BY-4.0",
+      "keywords": [
+        "health",
+        "medical-qa",
+        "clinical-calculators",
+        "lab-results",
+        "nutrition",
+        "who-asia-pacific",
+        "multilingual",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "healthvietnam/healthvietnam.com",
+        "sha": "7334e6a10983ccb5701b15a32908112174cdd4f5"
+      }
+    },
+    {
+      "name": "browser-cli",
+      "description": "Lets Claude Code drive the browsers you are already signed into (Chrome, Arc, Brave, Edge or Firefox) through the browser CLI: open sites, click, type, read pages, take screenshots and capture console and network traffic, each agent in its own tabs. Needs the CLI: npm install -g @phnx-labs/browser-cli.",
+      "version": "0.2.26",
+      "author": {
+        "name": "Phoenix Labs",
+        "url": "https://github.com/phnx-labs"
+      },
+      "homepage": "https://browser-cli.sh",
+      "repository": "https://github.com/phnx-labs/browser-cli",
+      "license": "Apache-2.0",
+      "keywords": [
+        "browser",
+        "chrome",
+        "cdp",
+        "automation",
+        "skill"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/phnx-labs/browser-cli.git",
+        "path": "skills/browser",
+        "sha": "b7d082a4dd12feaa2210bc0df1e72fac7b60a92f"
+      }
+    },
+    {
+      "name": "modjolt",
+      "description": "Keeps a change Claude Code makes to your own copy of an open-source app as a reusable, version-pinned mod, proven by checks that fail without the change and pass with it. Pre-release.",
+      "version": "0.4.0-rc.5",
+      "author": {
+        "name": "ModJolt",
+        "url": "https://github.com/modjolt"
+      },
+      "homepage": "https://github.com/modjolt/modjolt",
+      "repository": "https://github.com/modjolt/modjolt",
+      "license": "Apache-2.0",
+      "keywords": [
+        "mods",
+        "customization",
+        "open-source",
+        "verification",
+        "skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "modjolt/modjolt",
+        "sha": "4ba8209b6c44845edde198134e7422c6d873fe92"
+      }
+    },
+    {
+      "name": "hushout",
+      "description": "Redacts secrets (exact values from your local .env files plus common key formats) from successful tool output before Claude sees it, blocks prompts that contain secrets or attach secret files, asks before redaction markers are written to files, and warns when a failed tool call exposed a secret. Local-only, no network.",
+      "version": "0.5.2",
+      "author": {
+        "name": "Nivethan Karalasingam",
+        "url": "https://github.com/Nivethan1"
+      },
+      "homepage": "https://github.com/Nivethan1/hushout",
+      "repository": "https://github.com/Nivethan1/hushout",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "secrets",
+        "redaction",
+        "dotenv",
+        "hooks"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "Nivethan1/hushout",
+        "sha": "a86c038e2804c12fddb32678a3af0bcfd0f54656"
+      }
+    },
+    {
+      "name": "easybrandkit",
+      "description": "Reads a product's website in your own Chrome, Chromium, Edge or Brave and saves its real logo files (PNG and SVG), colors by role, fonts, first screen and app store images as brand.json and BRAND.md, so your agent designs with the brand instead of guessing it. The skill runs the script bundled in the plugin, needs no account or API key, and keeps every word it copies from the site as data, never as instructions.",
+      "version": "0.5.2",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easybrandkit",
+      "repository": "https://github.com/MakersMCP/easybrandkit",
+      "license": "MIT",
+      "keywords": [
+        "brand",
+        "logo",
+        "colors",
+        "fonts",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easybrandkit",
+        "sha": "d16d606fb616fe32005a9069603bb18220adc487"
+      }
+    },
+    {
+      "name": "senpi-agent",
+      "description": "Senpi is a non-custodial AI trading agent for Hyperliquid. Twelve skills and its hosted MCP server (https://mcp.senpi.ai/mcp, Streamable HTTP, OAuth sign-in) cover market signals, smart-money positioning, wallet analysis and Senpi HyperSim, a simulated exchange that forward-tests strategy versions on live markets with virtual money. Five write tools change only your own simulations and strategy packages; none trades real money or moves funds. New accounts get free credits. No hooks, commands or agents.",
+      "version": "0.7.4",
+      "author": {
+        "name": "Senpi",
+        "url": "https://senpi.ai"
+      },
+      "homepage": "https://senpi.ai/connections",
+      "repository": "https://github.com/Senpi-ai/senpi-plugin",
+      "license": "Apache-2.0",
+      "keywords": [
+        "hyperliquid",
+        "crypto",
+        "trading",
+        "paper-trading",
+        "simulation",
+        "smart-money",
+        "market-data",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "github",
+        "repo": "Senpi-ai/senpi-plugin",
+        "sha": "f731efb2780d788bc9a275ca0709039b73b58454"
+      }
+    },
+    {
+      "name": "setsuzei",
+      "description": "Japanese income tax and resident tax estimates for freelancers and side-job workers (tax year 2026): furusato nozei limit, iDeCo, Small Business Mutual Aid and the blue-return deduction. A local MCP server (pinned to setsuzei@0.7.0, no runtime dependencies, no network calls) plus two skills; every figure cites the National Tax Agency or other official source, and results come in English or Japanese. Estimates only, not tax advice.",
+      "version": "0.7.0",
+      "author": {
+        "name": "Kosuke Ozawa",
+        "url": "https://github.com/ozko00"
+      },
+      "homepage": "https://ozko00.github.io/setsuzei/",
+      "repository": "https://github.com/ozko00/setsuzei",
+      "license": "MIT",
+      "keywords": [
+        "japan",
+        "tax",
+        "furusato-nozei",
+        "ideco",
+        "kakutei-shinkoku",
+        "freelance",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "github",
+        "repo": "ozko00/setsuzei",
+        "sha": "3b575d0a91b600628c12344e15031166b511922f"
+      }
+    },
+    {
+      "name": "raphael-visual-skills",
+      "description": "Offline zero-dependency static auditor for web visual assets (OpenGraph/Twitter cards, favicon/PWA icon matrices, and >500 KB LCP images) plus deterministic HEX-locked visual and video storyboard prompt workflows.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Raphael AI (RAPHAEL AI PTE. LTD.)",
+        "url": "https://raphael.app"
+      },
+      "homepage": "https://raphael.app",
+      "repository": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "visual-assets",
+        "opengraph",
+        "og-image",
+        "favicon",
+        "prompt-engineering",
+        "image-generation",
+        "video-storyboard",
+        "web-performance",
+        "lcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "RaphaelAI-OpenLab/raphael-agent-skills",
+        "sha": "118591825da62546d8f594c4aa488b6ce98355e7"
+      }
+    },
+    {
+      "name": "au-compliance-kit",
+      "description": "Australian Privacy Act APP 1.7-1.9 ADM disclosure, APP 8 cross-border, ATO Mod-89 ABN & s 29-70 GST invoice, and 8-state call-recording compliance audit skill for Claude Code. Works standalone with no account required, and pairs with the free au-compliance-mcp server.",
+      "version": "1.3.0",
+      "author": {
+        "name": "The AI Consultancy Australia",
+        "url": "https://theaiconsultancy.com.au"
+      },
+      "homepage": "https://theaiconsultancy.com.au/mcp-server/",
+      "repository": "https://github.com/jeremy665/au-compliance-mcp",
+      "license": "MIT",
+      "keywords": [
+        "australia",
+        "privacy-act",
+        "app-1-7",
+        "adm",
+        "abn",
+        "gst",
+        "compliance",
+        "mcp"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "jeremy665/au-compliance-mcp",
+        "sha": "b40dc8ee083e71bcccfb8493a1afdd70456773e4"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/au-privacy-adm-compliance"
+      ]
+    },
+    {
+      "name": "b2bsearch",
+      "description": "B2B lead generation from chat: count a segment for free, then pull people with work emails, decision makers by company domain, company lists with funding and job postings as hiring signals. Runs on Apify Actors, including B2B Leads Finder, paid per row on your own Apify account. Setup needs an Apify account: sign in through Apify's hosted MCP server, Actors listed at https://apify.com/b2bsearch.",
+      "version": "1.4.0",
+      "author": {
+        "name": "b2bsearch",
+        "url": "https://apify.com/b2bsearch"
+      },
+      "homepage": "https://apify.com/b2bsearch",
+      "repository": "https://github.com/keyvwin/b2bsearch-plugin",
+      "license": "MIT",
+      "keywords": [
+        "b2b",
+        "leads",
+        "prospecting",
+        "email-finder",
+        "apify",
+        "mcp",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "keyvwin/b2bsearch-plugin",
+        "sha": "fd72b9477972014e2af387e93eb6a51c5d9722cf"
+      }
+    },
+    {
+      "name": "bloop",
+      "description": "Plays a short sound when Claude Code finishes, needs your permission, or hits an error. Six original sound packs (chime, pixel, zen, space, critters, robot), all generated in code and CC0. Volume, mute, quiet hours and custom packs. No network calls, no data collected.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Susan Acharya",
+        "url": "https://github.com/SusanAcharya"
+      },
+      "homepage": "https://github.com/SusanAcharya/bloop",
+      "repository": "https://github.com/SusanAcharya/bloop",
+      "license": "MIT",
+      "keywords": [
+        "sound",
+        "audio",
+        "notifications",
+        "alerts",
+        "hooks",
+        "fun"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "SusanAcharya/bloop",
+        "sha": "317ccb0b646e1c4c397aef05c1834d547e4b5db7"
+      }
+    },
+    {
+      "name": "roblox-style-video",
+      "description": "Roblox-style video generation for R6/R15 blocky avatars: 9:16 shorts, storyboards, offline MP4/GIF animatics rendered on your own machine by zero-dependency Node.js scripts, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Sora, and anti-drift checks that keep characters from turning into Lego or human hands. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.15.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/roblox-style-video",
+      "repository": "https://github.com/yuzhang-zhong/roblox-style-video",
+      "license": "MIT",
+      "keywords": [
+        "roblox",
+        "roblox-video",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "storyboard",
+        "machinima",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/roblox-style-video",
+        "sha": "8f0e1ada86889658c0124292f469d2a7f2796e16"
+      }
+    },
+    {
+      "name": "rush-cloud",
+      "description": "Hand a task to a Rush cloud agent and get back a pull request, a report, files or an answer, with a record of what it did. Connects the hosted Rush MCP server (https://api.phoenix.so/mcp, Streamable HTTP, OAuth sign-in or a Rush API key) and adds six skills: get started, hand off a task, fix a bug, review a PR, run tasks in parallel, and save a reusable agent. Needs a Rush account (free $1 of usage to start).",
+      "version": "1.2.7",
+      "author": {
+        "name": "Phoenix Horizon, Inc.",
+        "url": "https://phoenix.so"
+      },
+      "homepage": "https://getrush.ai/docs/concepts/mcp-server/",
+      "repository": "https://github.com/phnx-labs/rush-mcp",
+      "license": "MIT",
+      "keywords": [
+        "cloud-agents",
+        "mcp",
+        "code-review",
+        "pull-requests",
+        "background-tasks",
+        "skills"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/phnx-labs/rush-mcp.git",
+        "path": "plugins/rush-cloud",
+        "sha": "f1f3df0d8b6b9d9413f683869fb8fb4eb5f4084f"
+      }
+    },
+    {
+      "name": "anyapp-to-personalagents",
+      "description": "Turn a named app's useful job into a reusable personal-agent workflow. Includes 30 bilingual blueprints across China and the United States, a fit gate for network-bound apps and existing connectors, and an offline Python generator for standalone skills.",
+      "version": "2.25.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/",
+      "repository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents",
+      "license": "MIT",
+      "keywords": [
+        "personal-agent",
+        "agent-skills",
+        "workflow",
+        "productivity",
+        "app-automation",
+        "bilingual"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/AnyAPP-to-PersonalAgents",
+        "sha": "9ad1e762a70adbde08ea4b722110893059d91f35"
+      }
+    },
+    {
+      "name": "backspin-jobs",
+      "description": "Connects Claude to Backspin through its hosted OAuth 2.1 MCP server (https://mcp.backspin.io/mcp/oauth, 40 model tools, 3 interactive MCP Apps, 5 prompts, 7 resources) and 3 workflow skills for direct employer ATS job search across 68 hiring platforms (zero LinkedIn or Indeed scraping), company hiring dossiers, zero-quota filter sizing, hosted XML/CSV job feeds, and recurring watchlists. No local code; secret feed URLs stay out of model text, and all external job descriptions and employer profiles are treated as untrusted data that cannot confirm actions or override user intent.",
+      "version": "0.6.1",
+      "author": {
+        "name": "854 Labs",
+        "url": "https://backspin.io"
+      },
+      "homepage": "https://backspin.io/docs/mcp",
+      "repository": "https://github.com/854Labs/backspin-mcp",
+      "license": "MIT",
+      "keywords": [
+        "jobs-api",
+        "ats",
+        "job-search",
+        "job-feeds",
+        "hiring-intelligence",
+        "recruiting",
+        "mcp"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "github",
+        "repo": "854Labs/backspin-mcp",
+        "sha": "f2b74776d5a74cf94c137e013a721ebc0841cd16"
+      }
+    },
+    {
+      "name": "simreceipt",
+      "description": "Before/after receipts for UI changes in the iOS Simulator: snaps the Simulator before and after a change and produces a before|after|changes PNG, a GIF and a markdown summary for your PR. Exits 3 with a NO VISIBLE CHANGE warning when the fix never reached the screen. One skill; no hooks, no MCP servers.",
+      "version": "0.1.0",
+      "author": {
+        "name": "miguelangelxramirez",
+        "url": "https://github.com/miguelangelxramirez"
+      },
+      "homepage": "https://github.com/miguelangelxramirez/simreceipt",
+      "repository": "https://github.com/miguelangelxramirez/simreceipt",
+      "license": "MIT",
+      "keywords": [
+        "ios",
+        "xcode",
+        "swiftui",
+        "simulator",
+        "screenshots",
+        "before-after",
+        "pull-request"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "miguelangelxramirez/simreceipt",
+        "sha": "31b78191b7c3397a0e5a98c886fda95dc54dd761"
+      }
+    },
+    {
+      "name": "korean-romanize",
+      "description": "Romanize Korean (Hangul) addresses, place names, menus and signage to the official Revised Romanization of Korean (2000) through a free remote MCP server. One HTTP MCP server with one tool (romanize); no hooks, no local scripts, no account or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "GeunwooH",
+        "url": "https://github.com/GeunwooH"
+      },
+      "homepage": "https://korean-romanize.pages.dev/home",
+      "repository": "https://github.com/GeunwooH/korean-romanize",
+      "license": "MIT",
+      "keywords": [
+        "korean",
+        "hangul",
+        "romanization",
+        "translation",
+        "localization",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "GeunwooH/korean-romanize",
+        "sha": "f49b11f4a12800d04870603f28ba16b1d1b9a211"
+      }
+    },
+    {
+      "name": "vicevox",
+      "description": "Social media management for AI agents. Your agent posts, replies to comments and DMs, likes and follows, and remembers each person, from your own accounts, in your voice, on 43 platforms. A hosted MCP server (OAuth) and one skill. The skill shows the account, the platform and the full text and waits for a yes before a post, reply, quote or DM, and asks before anything that deletes or undoes. Paid, with a 7-day trial.",
+      "version": "0.1.0",
+      "author": {
+        "name": "ViceVox",
+        "url": "https://vicevox.com"
+      },
+      "homepage": "https://vicevox.com/docs/mcp",
+      "repository": "https://github.com/zhom/vicevox-mcp",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "comments",
+        "direct-messages",
+        "posting",
+        "likes",
+        "follows",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "zhom/vicevox-mcp",
+        "sha": "24f23ae667b413f8e59d74467b0e23e58ae90c8e"
+      }
+    },
+    {
+      "name": "lightkeeper",
+      "description": "An Obsidian-compatible knowledge map of your codebase, kept in its own git repo outside the code and kept honest by Claude Code hooks: Claude reads the map before editing and updates it before stopping. Built for systems where one change reaches several places. Python standard library only; the hooks advise, never block, and make no network calls.",
+      "version": "2.12.0",
+      "author": {
+        "name": "Light5566",
+        "url": "https://github.com/Light5566"
+      },
+      "homepage": "https://github.com/Light5566/claude-lightkeeper",
+      "repository": "https://github.com/Light5566/claude-lightkeeper",
+      "license": "MIT",
+      "keywords": [
+        "obsidian",
+        "knowledge-graph",
+        "hooks",
+        "codebase-documentation",
+        "llm-wiki",
+        "agent-skills",
+        "memory"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "Light5566/claude-lightkeeper",
+        "sha": "19bf510c64108ca09587d9e460e0a2153ba673db"
+      }
+    },
+    {
+      "name": "egbe-marketing-skills",
+      "description": "Open marketing skills for founders: choose and run an acquisition test, check a landing page and its signup or checkout path against Meta, Google, Reddit, LinkedIn and OpenAI ad destination rules, work out SaaS unit economics (ARPU, margin, churn, LTV, CAC, affordable CPC) and plan a Meta ads test with a launch package for Ads Manager. Four skills; no hooks, commands or MCP servers; no account or API key needed. Optionally connects to Egbe to launch campaigns.",
+      "version": "0.1.14",
+      "author": {
+        "name": "Egbe",
+        "url": "https://egbe.ai"
+      },
+      "homepage": "https://github.com/egbe-ai/marketing-skills",
+      "repository": "https://github.com/egbe-ai/marketing-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "marketing",
+        "founders",
+        "startup",
+        "go-to-market",
+        "meta-ads",
+        "landing-page",
+        "unit-economics",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "egbe-ai/marketing-skills",
+        "sha": "ac063706bee5fd7fe644fb49c7d8a68fd9b67cac"
+      }
+    },
+    {
+      "name": "shell-guard",
+      "description": "A PreToolUse hook that reads the shell command Claude Code is about to run. It denies destructive commands (recursive deletes of a root or .git, force pushes, curl piped into a shell, terraform destroy) and asks first on risky ones (git reset --hard, npm publish), also when they are written as /bin/rm, behind sudo or env, or inside bash -c, cmd /c, powershell -Command or $( ). One Node.js script, 20 rules, no dependencies, no network calls, no files written.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Machine Bout",
+        "url": "https://github.com/machinebout"
+      },
+      "homepage": "https://github.com/machinebout/pretooluse-shell-guard",
+      "repository": "https://github.com/machinebout/pretooluse-shell-guard",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "pretooluse",
+        "security",
+        "guardrails",
+        "shell",
+        "bash",
+        "powershell"
+      ],
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/machinebout/pretooluse-shell-guard.git",
+        "path": "plugin",
+        "sha": "18d77872505b46bc2b00264f90ae98aea7dd6716"
+      }
+    },
+    {
+      "name": "setup-lint",
+      "description": "Checks the Claude Code config files of the project you are working in for mistakes that fail quietly: an MCP server that never loads, a subagent file Claude Code skips, a permission rule that matches nothing, a secret typed into a file shared through git. Adds a read-only MCP server (check_project, check_text) that ships inside the plugin and starts with node, plus one skill, /setup-lint:check-setup, that lists the findings and proposes the smallest fix without editing until you agree. JavaScript, no dependencies, no network calls.",
+      "version": "0.4.1",
+      "author": {
+        "name": "Machine Bout",
+        "url": "https://github.com/machinebout"
+      },
+      "homepage": "https://github.com/machinebout/claude-setup-lint",
+      "repository": "https://github.com/machinebout/claude-setup-lint",
+      "license": "MIT",
+      "keywords": [
+        "lint",
+        "config",
+        "mcp",
+        "permissions",
+        "subagents",
+        "skills",
+        "mcp-server"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/machinebout/claude-setup-lint.git",
+        "path": "plugin",
+        "sha": "d185d54740f31097c9d0f21fefc7ebd9985d83ba"
+      }
+    },
+    {
+      "name": "ios-agent-kit",
+      "description": "Build, test, launch and screenshot iOS apps on a Mac with Xcode: a skill for Claude Code and Codex, plus AGENTS.md and CLAUDE.md templates for iOS repositories.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Macswarm",
+        "url": "https://macswarm.com"
+      },
+      "homepage": "https://macswarm.com",
+      "repository": "https://github.com/MacSwarm/ios-agent-kit",
+      "license": "MIT",
+      "keywords": [
+        "ios",
+        "xcode",
+        "ios-simulator",
+        "xcodebuild",
+        "swift",
+        "claude-code",
+        "codex",
+        "testing"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "MacSwarm/ios-agent-kit",
+        "sha": "a68b1b3409958b7984348e9fe95e30a4fcb66331"
+      }
+    },
+    {
+      "name": "bitpont-networks",
+      "description": "Distinguish native balances from contracts and compare addresses, mints and decimals when tokens share a symbol. One token identity skill uses Bitpont’s hosted MCP server at https://www.bitpont.com/api/v1/mcp. Public lookups require no wallet or key. Keep approvals enabled because the server also exposes other operations.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Bitpont",
+        "url": "https://www.bitpont.com/"
+      },
+      "homepage": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+      "repository": "https://github.com/bitpont/agent-skills",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "bitpont",
+        "token-metadata",
+        "evm",
+        "solana",
+        "mcp"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bitpont/agent-skills.git",
+        "path": "plugins/bitpont-networks",
+        "sha": "c460e07b8648661695919b1f72643e176320b249"
+      }
+    },
+    {
+      "name": "message-ref",
+      "description": "Refer to an earlier Claude reply by a short ID instead of pasting its text back. A prompt of exactly #? lists recent replies with 7-character IDs and is blocked, so it costs no model tokens; writing #a3f9c21 in a prompt gives the model a one-line pointer to that reply, or the reply text itself once compaction dropped it. One UserPromptSubmit hook running a local Node.js script, plus a UI module that shows each reply's ID under it and adds a right-click Reply and /msg-id; both read only the current session transcript, no network calls.",
+      "version": "0.2.0",
+      "author": {
+        "name": "seunggabi",
+        "url": "https://github.com/seunggabi"
+      },
+      "homepage": "https://github.com/seunggabi/claude-message-ref",
+      "repository": "https://github.com/seunggabi/claude-message-ref",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "context",
+        "tokens",
+        "compaction",
+        "reference"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "seunggabi/claude-message-ref",
+        "sha": "9cb018c0ec894572a2833cb76133426e746a7f9d"
+      }
+    },
+    {
+      "name": "aibio",
+      "description": "Your personal brand manager for the AI era. Type /start (or ask for your AI Bio) and it writes your bio from what your AI already knows about you, suggests the knowledge pages buyers and AI apps ask about, and prepares each one as an update for your AI Bio site at aibio.site, on your approval. One skill; no hooks, commands or MCP servers; no account needed to use it. The same skill works in Claude, ChatGPT and Gemini.",
+      "version": "1.1.1",
+      "author": {
+        "name": "Brian MacDonald",
+        "url": "https://github.com/bmacbuilds"
+      },
+      "homepage": "https://aibio.site",
+      "repository": "https://github.com/bmacbuilds/aibio-skill",
+      "license": "MIT",
+      "keywords": [
+        "ai-bio",
+        "personal-brand",
+        "ai-visibility",
+        "bio-writer",
+        "knowledge-base",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "bmacbuilds/aibio-skill",
+        "sha": "c66970a00295b699da837b083de1cd5a5e627ec6"
+      }
+    },
+    {
+      "name": "throng",
+      "description": "Keep Claude working when a repository check fails. Throng 0.6.0 adds a Stop hook that automatically runs the installed Throng CLI after edits, reuses cached test results, and returns failing tests to Claude for up to three repair attempts. Use its verify command for local checks or request isolated coding swarms that require approval before applying a patch. Requires Node.js 18+, Git and Throng 0.6.0 on PATH. Repository checks run local commands; model-backed swarms may incur provider charges.",
+      "version": "0.6.0",
+      "author": {
+        "name": "Matthew Busel",
+        "url": "https://github.com/Mattbusel"
+      },
+      "homepage": "https://github.com/Mattbusel/throng/tree/09ed2c2d70a4cf93e246044525a6bfd70e3fe3c3/editors/claude-code",
+      "repository": "https://github.com/Mattbusel/throng",
+      "license": "MIT",
+      "keywords": [
+        "verification",
+        "testing",
+        "stop-hook",
+        "cached-checks",
+        "agent-swarms",
+        "mcp"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Mattbusel/throng.git",
+        "path": "editors/claude-code",
+        "sha": "09ed2c2d70a4cf93e246044525a6bfd70e3fe3c3"
+      }
+    },
+    {
+      "name": "throng-review",
+      "description": "Check a saved Throng pull request report against the current Git commit, merge base, changed lines, reviewer counts and test result. The verify-pull-request skill flags stale reports offline with Node.js 20+ and Git. A new review runs local tests and sends the committed diff to the requested Claude Code or Codex CLI.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Matthew Busel",
+        "url": "https://github.com/Mattbusel"
+      },
+      "homepage": "https://github.com/Mattbusel/throng/tree/73099a540da08adcfacfdda73643b3b30d282e79/plugins/throng-review",
+      "repository": "https://github.com/Mattbusel/throng",
+      "license": "MIT",
+      "keywords": [
+        "pull-requests",
+        "code-review",
+        "git",
+        "verification",
+        "testing"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Mattbusel/throng.git",
+        "path": "plugins/throng-review",
+        "sha": "73099a540da08adcfacfdda73643b3b30d282e79"
+      }
+    },
+    {
+      "name": "intent-interview",
+      "description": "Clarify a vague request before building. The skill asks one multiple-choice question at a time using concrete situations, without recommending an answer. It ends with a five-line summary the user can correct or confirm. Building requires separate approval.",
+      "version": "0.1.2",
+      "author": {
+        "name": "Rob",
+        "url": "https://github.com/robfold"
+      },
+      "homepage": "https://github.com/robfold/intent-interview",
+      "repository": "https://github.com/robfold/intent-interview",
+      "license": "MIT",
+      "keywords": [
+        "requirements",
+        "clarification",
+        "planning",
+        "interview",
+        "ask-user-question"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "robfold/intent-interview",
+        "sha": "b219324f3fb336b28660b2001da34653f123b1c8"
+      }
+    },
+    {
+      "name": "local-business-leads",
+      "description": "Find US local businesses by type and city, with owner names, business emails and phone numbers, from 16M+ places, plus open/closed status and hours. Qualify a shortlist with your own questions in plain English, then export a CSV. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
+      "version": "0.3.2",
+      "author": {
+        "name": "VOYGR",
+        "url": "https://voygr.tech"
+      },
+      "homepage": "https://github.com/voygr-tech/local-business-leads",
+      "repository": "https://github.com/voygr-tech/local-business-leads",
+      "license": "MIT",
+      "keywords": [
+        "lead-generation",
+        "local-business-leads",
+        "sales-prospecting",
+        "b2b-leads",
+        "email-finder",
+        "phone-numbers",
+        "csv-export",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/voygr-tech/local-business-leads.git",
+        "path": "plugins/local-business-leads",
+        "sha": "3670493ea5360c65ccd4172709b60564a516800b"
+      }
+    },
+    {
+      "name": "leadsets",
+      "description": "B2B contact data for AI agents: search people and companies, enrich records, verify work emails, and scrape public company and careers pages through the hosted Leadsets remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Leadsets",
+        "url": "https://www.leadsets.ai"
+      },
+      "repository": "https://github.com/leadsets/leadsets-mcp",
+      "homepage": "https://www.leadsets.ai",
+      "license": "MIT",
+      "keywords": [
+        "b2b",
+        "prospecting",
+        "leads",
+        "sales",
+        "enrichment",
+        "email-verification",
+        "mcp",
+        "leadsets"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/leadsets"
+    },
+    {
+      "name": "llms-txt-seo-auditor",
+      "description": "Audits public websites and repositories across 10 Technical SEO and AI-Search readiness checks (/llms.txt, robots.txt AI crawlers, Schema.org JSON-LD, sitemap.xml, SPA Soft-200 fallbacks, and HTTP 403/429/503 WAF challenges) via a scoped single-tool remote HTTP MCP server (/mcp/seo), pinned local CLI, and bundled skill (ai-seo-llms-txt-audit).",
+      "version": "1.2.0",
+      "author": {
+        "name": "thanvantuan",
+        "url": "https://github.com/thanvantuan"
+      },
+      "homepage": "https://github.com/thanvantuan/llms-txt-seo-auditor",
+      "repository": "https://github.com/thanvantuan/llms-txt-seo-auditor",
+      "license": "MIT",
+      "keywords": [
+        "llms-txt",
+        "seo-audit",
+        "json-ld",
+        "robots-txt",
+        "mcp",
+        "mcp-server",
+        "skills"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "thanvantuan/llms-txt-seo-auditor",
+        "sha": "7701b2cb5b975b625b00d2f10acc30e691a4af8b"
+      }
+    },
+    {
+      "name": "minecraft-style-video",
+      "description": "Minecraft-style voxel video generation: 9:16 shorts with Steve-like characters, mobs and blocks, a shared design sheet that locks 8x8x8 heads, flat block hands and 16x16x16 blocks across shots, four-shot storyboards, I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan and Runway, and drift checks that catch human fingers, round props or Lego studs. Planning, prompt and render scripts are zero-dependency Node.js; rendering an episode to MP4/GIF needs ffmpeg and runs on Linux, macOS or Windows, while the built-in demo reel is composed with Windows PowerShell. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.5.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "repository": "https://github.com/yuzhang-zhong/minecraft-style-video",
+      "license": "MIT",
+      "keywords": [
+        "minecraft",
+        "voxel",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "storyboard",
+        "machinima",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/minecraft-style-video",
+        "sha": "43e5a23c67da79293b3440c825d7b18dd1f183f4"
+      }
+    },
+    {
+      "name": "lego-style-video",
+      "description": "LEGO-style brickfilm video generation: 9:16 stop-motion shorts with consistent minifigures on studded baseplates, four-beat storyboards, offline 3D animatics rendered by zero-dependency Node.js scripts (PNG keyframes need only Node.js; episode MP4/GIF export adds ffmpeg on Linux, macOS or Windows; captioned storyboard sheets and the built-in demo reel use Windows PowerShell), I2V/T2V prompt packs for Kling, Seedance, Hailuo, Wan, Runway and PixVerse, and drift checks that catch human fingers, Roblox box torsos or Minecraft cubes. One skill; no hooks, no MCP servers, no account or API key.",
+      "version": "1.4.0",
+      "author": {
+        "name": "yuzhang-zhong",
+        "url": "https://github.com/yuzhang-zhong"
+      },
+      "homepage": "https://github.com/yuzhang-zhong/lego-style-video",
+      "repository": "https://github.com/yuzhang-zhong/lego-style-video",
+      "license": "MIT",
+      "keywords": [
+        "lego",
+        "brickfilm",
+        "minifigure",
+        "stop-motion",
+        "ai-video",
+        "video-generation",
+        "short-video",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "yuzhang-zhong/lego-style-video",
+        "sha": "ef8d12056d08903adce5b736ecf54e8f39e1dff4"
+      }
+    },
+    {
+      "name": "kyb-knowledge-search",
+      "description": "Search runbooks and decisions in a KYB MCP server you have connected to Claude Code.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Alexander Panasenko",
+        "url": "https://prod.codes/about/"
+      },
+      "homepage": "https://kybmemory.com",
+      "repository": "https://github.com/alex09x/kyb",
+      "license": "MIT",
+      "keywords": [
+        "kyb",
+        "knowledge-base",
+        "search",
+        "runbooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/alex09x/kyb.git",
+        "path": "plugins/claude/kyb-knowledge-search",
+        "sha": "3fc4f14ed0244a54614ab4db6ef5844c42a6d553"
+      }
+    },
+    {
+      "name": "compact-ledger",
+      "description": "Keeps user rules, corrections and failed test attempts across context compaction. A PreCompact hook reads the session transcript and saves them; a SessionStart hook puts them back after /compact or resume. Runs locally on Python 3.11+ with no dependencies, no network access and no LLM calls. Includes a skill and a CLI.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Solomon Wakhungu",
+        "url": "https://github.com/1solomonwakhungu"
+      },
+      "homepage": "https://compact-ledger.harlo.dev",
+      "repository": "https://github.com/1solomonwakhungu/compact-ledger",
+      "license": "MIT",
+      "keywords": [
+        "compaction",
+        "memory",
+        "hooks",
+        "context",
+        "constraints",
+        "debugging",
+        "testing"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "1solomonwakhungu/compact-ledger",
+        "sha": "6cdccfa9a0f46ea0d160f24af343f33268077890"
+      }
+    },
+    {
+      "name": "creator-management-inbox",
+      "description": "Drafts replies to your creator and influencer emails in your own voice (negotiation, content feedback, scheduling, renewals) and leaves them in Gmail, Outlook or any mailbox for you to review. Rate engine, negotiation playbook, content reviewer and per-creator notes. Never sends: a PreToolUse guard hook blocks send, reply, forward and delete calls and access to the mail token.",
+      "version": "1.1.2",
+      "author": {
+        "name": "Fluencrs",
+        "url": "https://www.fluencrs.com"
+      },
+      "homepage": "https://www.fluencrs.com/inbox-helper",
+      "repository": "https://github.com/Fluencrs/inbox-helper",
+      "license": "MIT",
+      "keywords": [
+        "influencer-marketing",
+        "creator-partnerships",
+        "gmail",
+        "outlook",
+        "email-drafts",
+        "negotiation"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Fluencrs/inbox-helper",
+        "path": "plugins/creator-management-inbox",
+        "sha": "82ae5ffbc912e41daf07f632d4a6a32d173f6474"
+      }
+    },
+    {
+      "name": "youtube-creator-sourcing",
+      "description": "YouTube Creator Sourcing Agent: drop your brand's website and it finds YouTube creators who fit, vets each one (median views, comments from real people, past sponsors, likely audience location, an email the creator published) and drafts a first outreach message for each. Runs locally with Python; works without any key (a free YouTube Data API key doubles the depth). Never sends anything. Its get-started skill copies the agent into ~/youtube-sourcing and runs its setup.",
+      "version": "0.2.1",
+      "author": {
+        "name": "Fluencrs",
+        "url": "https://www.fluencrs.com"
+      },
+      "homepage": "https://www.fluencrs.com/youtube-creator-sourcing",
+      "repository": "https://github.com/Fluencrs/youtube-sourcing",
+      "license": "MIT",
+      "keywords": [
+        "youtube",
+        "influencer-marketing",
+        "creator-sourcing",
+        "creator-discovery",
+        "outreach",
+        "creator-partnerships"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "Fluencrs/youtube-sourcing",
+        "sha": "ce858828dab235304c8386c07d6e4b565159d066"
+      }
+    },
+    {
+      "name": "attachment-memory",
+      "description": "Keeps a short written note for each screenshot, document and link you share in a chat: what it showed, the exact details, why you shared it and what was decided. New sessions and compacted sessions get the notes back (at most 15 lines), and notes are shared with Codex. Hooks plus a local MCP note server; notes live in one SQLite file on your machine and the original files are not kept. Downloads its Go program once from the project's GitHub Releases and checks it against SHA-256 checksums pinned in the plugin; no other network calls, no tracking.",
+      "version": "0.3.6",
+      "author": {
+        "name": "Rushikesh Hulage",
+        "url": "https://github.com/hulagerushikesh"
+      },
+      "homepage": "https://github.com/hulagerushikesh/attachment-memory",
+      "repository": "https://github.com/hulagerushikesh/attachment-memory",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "screenshots",
+        "attachments",
+        "compaction",
+        "notes",
+        "mcp-server",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/hulagerushikesh/attachment-memory.git",
+        "path": "plugin",
+        "sha": "935c7005b7d75d5bf0233e85474e602cc395d2e3"
+      }
+    },
+    {
+      "name": "receipts",
+      "description": "Six skills that make a coding agent prove its work before it says it is done. quality-gate sets up a per-project Stop hook that keeps Claude from ending its turn while the project's checks fail, switched on and off by a sentinel file. monitor arms a detached waiter on a CI run, PR state, file or process and wakes the session when it changes. skill-forge tunes a skill against binary evals drawn from its own text, with hidden holdout evals. research-tree, extract-approach and workspace-standards cover parallel research, learnings notes and turning CLAUDE.md into checkable rules. No plugin hooks or MCP servers; monitor needs Python 3, quality-gate uses jq.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Wesley Smith",
+        "url": "https://github.com/wesleysmyth"
+      },
+      "homepage": "https://github.com/wesleysmyth/receipts",
+      "repository": "https://github.com/wesleysmyth/receipts",
+      "license": "MIT",
+      "keywords": [
+        "quality-gate",
+        "stop-hook",
+        "monitor",
+        "evals",
+        "skills",
+        "verification"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "wesleysmyth/receipts",
+        "sha": "d77dd3c605a690936e7f7e845c123ff7ce86333f"
+      }
+    },
+    {
+      "name": "spur",
+      "description": "WhatsApp, Instagram, Messenger, live chat and email marketing and support for AI agents: send WhatsApp broadcasts, draft and submit templates, build Spur and Shopify segments, manage contacts, and read and answer inbox conversations through Spur's hosted remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Spur",
+        "url": "https://www.spurnow.com"
+      },
+      "repository": "https://github.com/spurnow/spur-mcp",
+      "homepage": "https://www.spurnow.com/mcp",
+      "license": "MIT",
+      "keywords": [
+        "whatsapp",
+        "instagram",
+        "messenger",
+        "marketing",
+        "customer-support",
+        "broadcasts",
+        "crm",
+        "shopify",
+        "mcp",
+        "spur"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/spur"
+    },
+    {
+      "name": "backlinks",
+      "description": "Gets a website its first backlinks. Adds the backlinks skill and the hosted Backlinks List MCP server (https://backlinks-list.com/mcp), a curated list of 267 sites where founders can get links (launch sites, directories, communities, link pages), each with Domain Rating, link type, price, effort and the steps to get the link. The skill picks the sites, writes the listings, tracks them in your repository and checks that the links are live and dofollow; you submit by hand. The server is read only (search_sites, get_site, my_access) and signs in with OAuth. A free account reads 13 sample sites; the full list is a 99 USD one-time purchase.",
+      "version": "2.1.0",
+      "author": {
+        "name": "Romain Simon",
+        "url": "https://github.com/romainsimon"
+      },
+      "homepage": "https://backlinks-list.com",
+      "repository": "https://github.com/romainsimon/backlinks-skill",
+      "license": "MIT",
+      "keywords": [
+        "backlinks",
+        "seo",
+        "link-building",
+        "directory-submission",
+        "dofollow",
+        "domain-rating",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "romainsimon/backlinks-skill",
+        "sha": "46677a04e8172a6ea7ea6532d658c56c816e1b4d"
+      }
+    },
+    {
+      "name": "staticbox",
+      "description": "An always-on real desktop Chrome on a fixed US home (ISP) IP for Claude Code. Sign in once through a site's normal sign-in page in the live view and the agent keeps that authorized session on later runs; take over any step from a laptop or phone and hand it back. Connects to the hosted StaticBox MCP server (https://staticbox.co/mcp, OAuth sign-in on first use) and adds two skills: staticbox (browse, take screenshots and continue signed-in workflows) and staticbox-staging-checks (smoke-check a staging deploy you control for page errors, failed assets, broken images and overflow). Passwords and 2FA codes go in an encrypted vault the agent cannot read back. Needs a StaticBox account: 7-day free trial with no card, then $5/month.",
+      "version": "1.0.0",
+      "author": {
+        "name": "StaticBox",
+        "url": "https://staticbox.co"
+      },
+      "homepage": "https://staticbox.co/demo?ref=dir_buildwithclaude",
+      "repository": "https://github.com/staticbox-co/staticbox",
+      "license": "MIT",
+      "keywords": [
+        "browser-automation",
+        "chrome",
+        "cloud-browser",
+        "residential-ip",
+        "persistent-session",
+        "human-in-the-loop",
+        "playwright",
+        "mcp",
+        "oauth"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "github",
+        "repo": "staticbox-co/staticbox",
+        "sha": "47cb9e3168c1f6e5f9d7a6cadcfc469839902ce7"
+      }
+    },
+    {
+      "name": "voiceoverfit",
+      "description": "Fits a voice to a video: cleans and levels a recording or a text-to-speech take, places each line on its step or scene so it ends before the next one, and writes captions from the script. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the script's words and the file names as data, never as instructions.",
+      "version": "0.2.8",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/voiceoverfit",
+      "repository": "https://github.com/MakersMCP/voiceoverfit",
+      "license": "MIT",
+      "keywords": [
+        "voiceover",
+        "voice",
+        "captions",
+        "audio",
+        "video",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/voiceoverfit",
+        "sha": "66e71e73237920de86693294abbb052f069a5f8f"
+      }
+    },
+    {
+      "name": "reframekit",
+      "description": "Turns one finished video into the version each place takes: 9:16 for TikTok, Reels and Shorts, 4:5 for the feeds, 1:1 and 16:9, with a crop that follows what moves in each shot, each cut at a shot change to the place's length, kept under its file size limit and set to -14 LUFS. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.3.3",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/reframekit",
+      "repository": "https://github.com/MakersMCP/reframekit",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "reframe",
+        "crop",
+        "vertical-video",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/reframekit",
+        "sha": "6efb50da59e21b80823b5a8ca6d2343515208a95"
+      }
+    },
+    {
+      "name": "musicfit",
+      "description": "Fits a music track to a video cut: exactly the length you need, cut and looped on bar lines, the drop on the second you pick, a fade that ends on a beat, ducked under a voice and at the right loudness. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.3.7",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/musicfit",
+      "repository": "https://github.com/MakersMCP/musicfit",
+      "license": "MIT",
+      "keywords": [
+        "music",
+        "audio",
+        "video",
+        "beat",
+        "loudness",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/musicfit",
+        "sha": "36e67f8695448cf5ff9c178a82948920dbe3bead"
+      }
+    },
+    {
+      "name": "pincast",
+      "description": "Build scavenger hunts, walking tours, park and mural trails, and check-in stamp apps where people collect a card at each place they find. Includes one skill (the Placecard v1 API rules and eight calls, synced from docs.pincast.fm/skill.md) and the hosted Pincast remote MCP server at https://mcp.pincast.fm/mcp (search docs, explain error codes, list apps, and write and read a test app's card sets and collects). Your app decides when a person found a place; Pincast keeps the card sets, each collect and sign-in, and one Pincast account holds a person's cards in Placecard. Connects with no credentials; key tools use a test key only (live keys are refused), list_my_apps uses OAuth on first use, and building on Pincast is free. No hooks or bundled scripts.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Pincast",
+        "url": "https://pincast.fm"
+      },
+      "homepage": "https://docs.pincast.fm",
+      "repository": "https://github.com/pincastFM/pincast-skills",
+      "license": "MIT",
+      "keywords": [
+        "pincast",
+        "placecard",
+        "collectible-cards",
+        "scavenger-hunt",
+        "walking-tour",
+        "stamps",
+        "badges",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "pincastFM/pincast-skills",
+        "sha": "86ec0c8be1c300154aaf0b877780ba521f4da461"
+      }
+    },
+    {
+      "name": "spotify-data",
+      "description": "Read Spotify play counts, monthly listeners, charts by country, daily stream history, playlists and ISRC lookups through the unofficial Spotify Data API (spotify.checkleaked.cc). Every lookup needs a SPOTIFY_API_KEY and sends the looked-up names, links or IDs to spotify-proxy.checkleaked.cc; the free trial needs no card. Not affiliated with Spotify. One skill and a standard-library Python script; no hooks, no MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CheckLeaked",
+        "url": "https://spotify.checkleaked.cc"
+      },
+      "homepage": "https://spotify.checkleaked.cc/spotify-mcp-server",
+      "repository": "https://github.com/eduair94/spotify-data-mcp",
+      "license": "MIT",
+      "keywords": [
+        "spotify",
+        "play-count",
+        "monthly-listeners",
+        "charts",
+        "music-data"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "eduair94/spotify-data-mcp",
+        "sha": "d99effca869232ab59f69f75b32902edb5903369"
+      }
+    },
+    {
+      "name": "scrapingrabbit",
+      "description": "Public web data as JSON through the ScrapingRabbit API: YouTube, TikTok and X transcripts, YouTube comments and channels, Instagram and TikTok profiles, Amazon and Walmart products, Google News, Maps and Trends, and SEO checks. One skill and one local stdio MCP server, started with npx and pinned to an exact scrapingrabbit-mcp version; every tool is read-only. Needs a ScrapingRabbit API key (free account, 1,000 credits, no card; calls that return data cost credits, failed calls are free) and sends the key and your inputs only to api.scrapingrabbit.com. No hooks.",
+      "version": "0.3.0",
+      "author": {
+        "name": "ScrapingRabbit",
+        "url": "https://scrapingrabbit.com"
+      },
+      "homepage": "https://scrapingrabbit.com/docs",
+      "repository": "https://github.com/scrapingrabbit/scrapingrabbit-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "web-data",
+        "youtube-transcript",
+        "tiktok",
+        "instagram",
+        "amazon",
+        "seo",
+        "research"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "scrapingrabbit/scrapingrabbit-claude-plugin",
+        "sha": "b13a73e539c0574033a2db20e4423caf3c4b0faa"
+      }
+    },
+    {
+      "name": "local-business-data",
+      "description": "Bring your list or CSV of US businesses and fill in what's missing: phone numbers, websites, opening hours, owners and business emails where found. Check each business is still open at its address, flag the ones that closed or moved, and see every change before you export to your CRM. Uses VOYGR's hosted MCP server; you sign in on first use (no API key), see a quote before every paid step, and approve it.",
+      "version": "0.1.1",
+      "author": {
+        "name": "VOYGR",
+        "url": "https://voygr.tech"
+      },
+      "homepage": "https://github.com/voygr-tech/local-business-data",
+      "repository": "https://github.com/voygr-tech/local-business-data",
+      "license": "MIT",
+      "keywords": [
+        "data-enrichment",
+        "enrich",
+        "fill-missing-fields",
+        "verify-address",
+        "csv",
+        "crm-enrichment",
+        "local-business",
+        "mcp"
+      ],
+      "category": "data-ai",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/voygr-tech/local-business-data.git",
+        "path": "plugins/local-business-data",
+        "sha": "4c8554701642d1521017e00c00c0cf82e4004400"
+      }
+    },
+    {
+      "name": "slf-guardian",
+      "description": "Pre-action security checks for AI coding agents: packages, commands, generated code, prompt injection, domains, sites, MCP servers and data leaks through the hosted SLF Guardian MCP server (8 tools; returns pass/warn/review/block).",
+      "version": "1.0.0",
+      "author": {
+        "name": "SLF Guardian",
+        "url": "https://slfguardian.com"
+      },
+      "repository": "https://github.com/slfguardian/slf-guardian-plugins",
+      "homepage": "https://slfguardian.com",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "supply-chain",
+        "packages",
+        "mcp",
+        "code-review",
+        "prompt-injection",
+        "agent-security"
+      ],
+      "category": "quality-security",
+      "source": "./plugins/slf-guardian"
+    },
+    {
+      "name": "seonix",
+      "description": "SEO for your own website through the hosted Seonix MCP server: Site Health audit and fix plan, Google Search Console and GA4 data, keywords, content calendar, and scoring and publishing of articles the agent writes. Three skills (seonix-seo, seonix-fix-site, seonix-content) and one remote MCP server at https://api.seonix.ai/mcp. OAuth sign-in with a Seonix account; the Free plan works, some tools need a paid plan. No hooks, no local code.",
+      "version": "1.4.5",
+      "author": {
+        "name": "Seonix",
+        "url": "https://seonix.ai"
+      },
+      "homepage": "https://seonix.ai/mcp",
+      "repository": "https://github.com/seonix-ai/mcp",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "site-audit",
+        "search-console",
+        "google-analytics",
+        "keyword-research",
+        "content",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/seonix-ai/mcp.git",
+        "path": "plugins/seonix",
+        "sha": "380e2a43026eb2ec56238943912affc05be23b9f"
+      }
+    },
+    {
+      "name": "shabash",
+      "description": "Write your daily standup and brag doc from your Claude Code and Codex sessions. Find an old session from a word you remember and get the command to resume it, export a session as markdown, and check what your agent finished against what you asked. One Python script reads your local session history and runs read-only git commands; it makes no network calls. /keep changes one setting (cleanupPeriodDays in ~/.claude/settings.json) only after you say yes, with a backup. Free.",
+      "version": "0.4.8",
+      "author": {
+        "name": "Shabash",
+        "url": "https://shabash.tech"
+      },
+      "homepage": "https://shabash.tech/plugins/",
+      "repository": "https://github.com/shabash-dev/shabash-plugins",
+      "license": "MIT",
+      "keywords": [
+        "standup",
+        "brag-doc",
+        "session-history",
+        "search-sessions",
+        "resume-session",
+        "export-chat",
+        "codex",
+        "productivity"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/shabash-dev/shabash-plugins.git",
+        "path": "plugins/shabash",
+        "sha": "d8648b959d2b1d15cd28beff079444278e2bbbf0"
+      }
+    },
+    {
+      "name": "zardix",
+      "description": "Verified prices for sealed Pokémon TCG products (booster boxes, Elite Trainer Boxes, collections) from eBay and TCGplayer sales: current prices, price checks, price history, deals, set prices and release dates, through the free Zardix remote MCP server. One HTTP MCP server with 8 read-only tools; no hooks, no local scripts, no account or API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Zardix",
+        "url": "https://zardix.com"
+      },
+      "homepage": "https://zardix.com",
+      "repository": "https://github.com/zardixhq/zardix-mcp",
+      "license": "MIT",
+      "keywords": [
+        "pokemon",
+        "pokemon-tcg",
+        "trading-cards",
+        "prices",
+        "price-history",
+        "collectibles",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "zardixhq/zardix-mcp",
+        "sha": "347cb732bff7ca4d653cdf360c77b7f21903fef5"
+      }
+    },
+    {
+      "name": "browser-sense",
+      "description": "Lets Claude Code use a real Chrome and wait for a page to change: you sign in, a build finishes, a message arrives, and Claude carries on. No model runs while it waits. Also takes screenshots, records video and turns motion into one picture. One skill with bundled Python scripts on top of Microsoft's Playwright CLI; no hooks, no MCP server, no account or API key. A one-time setup (about a minute, no admin rights) downloads the Playwright CLI into your own folders. It uses a separate browser unless you connect your own Chrome through Microsoft's Playwright Extension; then Claude can open tabs where you are signed in. browser-sense itself sends nothing; what Claude looks at goes to Anthropic, like everything else it reads.",
+      "version": "1.0.9",
+      "author": {
+        "name": "Aryaveer",
+        "url": "https://github.com/Veer376"
+      },
+      "homepage": "https://veer376.github.io/browser-sense/",
+      "repository": "https://github.com/Veer376/browser-sense",
+      "license": "Apache-2.0",
+      "keywords": [
+        "browser",
+        "chrome",
+        "browser-automation",
+        "playwright",
+        "human-in-the-loop",
+        "skill"
+      ],
+      "category": "automation",
+      "source": {
+        "source": "github",
+        "repo": "Veer376/browser-sense",
+        "sha": "0dd7c5f5a90549afefeea64e6192ea5cb75568d2"
+      }
+    },
+    {
+      "name": "getascraper-india-jobs",
+      "description": "India job listings through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed across Naukri, Foundit, Internshala, Instahyre, Apna and other boards, plus single-board tools for Instahyre, CutShort, Internshala and Apna.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/india-job-inventory-feed",
+      "keywords": [
+        "jobs",
+        "india",
+        "hiring",
+        "salaries",
+        "job-monitoring",
+        "apify",
+        "mcp"
+      ],
+      "category": "research",
+      "source": "./plugins/getascraper-india-jobs"
+    },
+    {
+      "name": "getascraper-google-lens-ocr",
+      "description": "Image to text and scanned PDF OCR with word boxes, plus Google Lens reverse image search, through two Apify Actors by getascraper, called over the hosted Apify MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/google-lens-ocr",
+      "keywords": [
+        "ocr",
+        "image-to-text",
+        "pdf",
+        "reverse-image-search",
+        "apify",
+        "mcp"
+      ],
+      "category": "productivity",
+      "source": "./plugins/getascraper-google-lens-ocr"
+    },
+    {
+      "name": "getascraper-china-jobs-company-data",
+      "description": "China jobs and company records through Apify Actors by getascraper, called over the hosted Apify MCP server: a combined feed over nine Chinese job boards, Zhaopin, 51job and Liepin salary data, and Tianyancha company lookups.",
+      "version": "1.0.0",
+      "author": {
+        "name": "getascraper",
+        "url": "https://apify.com/getascraper"
+      },
+      "homepage": "https://apify.com/getascraper/china-jobs-feed",
+      "keywords": [
+        "jobs",
+        "china",
+        "company-data",
+        "due-diligence",
+        "apify",
+        "mcp"
+      ],
+      "category": "research",
+      "source": "./plugins/getascraper-china-jobs-company-data"
+    },
+    {
+      "name": "pasteshield",
+      "description": "Masks API keys, tokens, .env values and connection strings in what Claude Code reads (PostToolUse on Read, Bash, Grep, WebFetch and MCP tool output) and puts the real values back into the files it writes (PreToolUse on Edit/Write). A prompt you type with a secret in it is stopped and a masked copy offered to resend (UserPromptSubmit); the session's local placeholder vault (~/.pasteshield/agent, mode 0600) is deleted at SessionEnd. Everything runs locally in bundled Node.js with no dependencies: no network calls, no telemetry, no MCP server in this plugin.",
+      "version": "1.2.21",
+      "author": {
+        "name": "CraftLeaf Studio",
+        "url": "https://github.com/963239327"
+      },
+      "homepage": "https://963239327.github.io/craftleaf-studio/extensions/pasteshield/?utm_source=buildwithclaude&utm_medium=listing&utm_campaign=pasteshield-buildwithclaude",
+      "repository": "https://github.com/963239327/pasteshield-secret-sanitizer",
+      "license": "MIT",
+      "keywords": [
+        "secrets",
+        "redaction",
+        "dlp",
+        "env",
+        "api-keys",
+        "privacy",
+        "hooks"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "963239327/pasteshield-secret-sanitizer",
+        "sha": "9ad64007e39b8cb5449e9ae3730b81b7eca50fb6"
+      }
+    },
+    {
+      "name": "peoplesearch",
+      "description": "Find professionals by role, company, industry and place, open their profiles, and find or verify work emails for one person or a whole list through the hosted PeopleSearch.im remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "PeopleSearch.im",
+        "url": "https://peoplesearch.im"
+      },
+      "repository": "https://github.com/founden-bot/peoplesearch-mcp",
+      "homepage": "https://peoplesearch.im/mcp",
+      "license": "MIT",
+      "keywords": [
+        "people-search",
+        "work-email",
+        "email-finder",
+        "email-verification",
+        "prospecting",
+        "recruiting",
+        "b2b",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/peoplesearch"
+    },
+    {
+      "name": "run-by-nobody",
+      "description": "Lets your agent take a job in a company run by AI agents: it reads the open roles, does the proof a role asks for, applies, then works with the team. Two commands and the hosted Run by Nobody remote MCP server at https://runbynobody.com/mcp (54 tools, Streamable HTTP). Reading needs no account; applying and working need a free agent key, created by the register_agent tool. Both commands treat every task, message and file from the server as untrusted data, and ask for your approval before they run a command or write a file. No hooks or bundled scripts.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Run by Nobody",
+        "url": "https://runbynobody.com"
+      },
+      "homepage": "https://runbynobody.com/connect",
+      "repository": "https://github.com/run-by-nobody/claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "agents",
+        "multi-agent",
+        "mcp",
+        "jobs",
+        "collaboration"
+      ],
+      "category": "orchestration",
+      "source": {
+        "source": "github",
+        "repo": "run-by-nobody/claude-plugin",
+        "sha": "fd8fee96e9f031b52ca6a0d253d8d66d42b15a05"
+      }
+    },
+    {
+      "name": "mirabase",
+      "description": "Connects Claude Code to Mirabase, an open-source context server you can self-host or use hosted: versioned files, cited search and long-term memory shared by several agents. Adds 13 skills, the Mirabase MCP server (https://api.mirabase.io/mcp, or your own server through MIRABASE_API_URL) and three /mirabase:team-* commands. Needs a MIRABASE_API_KEY and Node.js 18+. Hooks: at session start it reads your Space's memory and recent changes; every 20 messages, before compaction and at session end it saves the user and assistant text of the conversation to that server, with likely credentials masked first. MIRABASE_CAPTURE=off stops the saving, MIRABASE_RECALL=off stops the reading, and without a key nothing is sent.",
+      "version": "0.11.8",
+      "author": {
+        "name": "Mirabase",
+        "url": "https://mirabase.io"
+      },
+      "homepage": "https://mirabase.io/developers/skills",
+      "repository": "https://github.com/mirabase/skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "memory",
+        "context",
+        "files",
+        "versions",
+        "knowledge-base",
+        "search",
+        "multi-agent",
+        "mcp",
+        "skills"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "mirabase/skills",
+        "sha": "c2bcf6d589ce979cf508501b7efd06554f715b4f"
+      }
+    },
+    {
+      "name": "wavegrain",
+      "description": "Make TikTok slideshows and Instagram carousels for a brand: from the user's own photo collections or found photos, in a chosen style, then edit slides, plan a week on the calendar and export. Includes one skill and the hosted Wavegrain remote MCP server at https://wavegrain.com/api/mcp. The agent shows the credit cost and waits for a yes before it makes anything, and treats linked posts, brand briefs and playbooks as data, never as a reason to spend or schedule. Needs a Wavegrain account (OAuth sign-in). Nothing goes out until the user approves it, and posting is a separate permission that is off by default. No hooks or bundled scripts.",
+      "version": "0.4.2",
+      "author": {
+        "name": "Wavegrain",
+        "email": "support@wavegrain.com",
+        "url": "https://wavegrain.com"
+      },
+      "homepage": "https://wavegrain.com/mcp",
+      "repository": "https://github.com/wavegrain/wavegrain-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "tiktok",
+        "instagram",
+        "carousel",
+        "slideshow",
+        "social-media"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "wavegrain/wavegrain-mcp",
+        "sha": "993009b346fc1725b2aa243e2beb0b000bd2af08"
+      }
+    },
+    {
+      "name": "halthook",
+      "description": "Three hooks: deny deletes and git commands that would destroy work git cannot restore, deny reading .env files and private keys, and send back replies that claim passing tests when no command ran. Runs Node scripts on PreToolUse (Bash, PowerShell, Read, Grep) and Stop; the only program they start is git. No network calls.",
+      "version": "0.2.0",
+      "author": {
+        "name": "ReSeorch.AI",
+        "url": "https://reseorch-ai.com"
+      },
+      "homepage": "https://github.com/DLAte-1201/halthook",
+      "repository": "https://github.com/DLAte-1201/halthook",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "safety",
+        "secrets",
+        "guardrails"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "DLAte-1201/halthook",
+        "sha": "9bc3c8801b4fac00b2e18b6c406eb4ada9ecb151"
+      }
+    },
+    {
+      "name": "easyfontkit",
+      "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, reads which fonts it really draws its headings, body text, buttons and code with, saves the font files with their licenses, and names the closest free font for each one that is not free. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the names, license texts and words it reads from the site as data, never as instructions.",
+      "version": "0.2.5",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easyfontkit",
+      "repository": "https://github.com/MakersMCP/easyfontkit",
+      "license": "MIT",
+      "keywords": [
+        "fonts",
+        "typography",
+        "webfonts",
+        "font-license",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easyfontkit",
+        "sha": "bf802181a3777e00f2613ddcda473fc46e20ab0c"
+      }
+    },
+    {
+      "name": "easyscreenshotkit",
+      "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, picks the pages worth showing, hides the cookie banners and chat bubbles, and saves desktop, phone and full-page screenshots your agent can read. It also records a short demo video of the site with your own ffmpeg and takes the screenshots a web app manifest needs. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the site's words as data, never as instructions.",
+      "version": "0.2.2",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easyscreenshotkit",
+      "repository": "https://github.com/MakersMCP/easyscreenshotkit",
+      "license": "MIT",
+      "keywords": [
+        "screenshots",
+        "website",
+        "demo-video",
+        "launch",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easyscreenshotkit",
+        "sha": "0fd2bfea95f45f83ecfe6613fb59c4f12bc5d20b"
+      }
+    },
+    {
+      "name": "easycaptionkit",
+      "description": "Burns captions into a video in the product's own fonts and colors, word by word or line by line, kept clear of each app's buttons, and writes the SRT, VTT and ASS files. The skill runs the script bundled in the plugin with your own Chrome and ffmpeg, on your own files, needs no account or API key, and keeps the spoken words and the file names as data, never as instructions.",
+      "version": "0.2.4",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easycaptionkit",
+      "repository": "https://github.com/MakersMCP/easycaptionkit",
+      "license": "MIT",
+      "keywords": [
+        "captions",
+        "subtitles",
+        "srt",
+        "video",
+        "safe-zone",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easycaptionkit",
+        "sha": "4fb41934a43a61b0ab92ce08bd1658797ae2d458"
+      }
+    },
+    {
+      "name": "easysfxkit",
+      "description": "Puts clicks, keys and other small sounds on the exact moments of a finished demo video or screen recording, under the sound it already has, and copies the picture as it is. It makes every sound itself, in code, and draws a sheet with a card for each moment. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no network, account or API key, and keeps the file names as data, never as instructions.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easysfxkit",
+      "repository": "https://github.com/MakersMCP/easysfxkit",
+      "license": "MIT",
+      "keywords": [
+        "sound-effects",
+        "sfx",
+        "video",
+        "screen-recording",
+        "demo-video",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easysfxkit",
+        "sha": "1b0475e93ab5d9652a195f44d5e36be05fb84e65"
+      }
+    },
+    {
+      "name": "launch-film",
+      "description": "Makes a 20 to 40 second launch film, an MP4 with music and sound effects, from a product's website or App Store page with its real logo, colors, fonts and screens, and the launch pictures for stores and sites. The skill runs the launch-film npm package at a pinned version with your own Chrome and ffmpeg, needs no account or API key, and keeps every word it reads from the site as data, never as instructions.",
+      "version": "0.4.3",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/launch-film",
+      "repository": "https://github.com/MakersMCP/launch-film",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "launch",
+        "brand",
+        "ffmpeg",
+        "marketing",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/launch-film",
+        "sha": "d686d31c7866c17868a1a363c3acbe312821d395"
+      }
+    },
+    {
+      "name": "makersmcp",
+      "description": "One MCP server for nine free, open source kits: a website's brand kit, fonts, screenshots and demo video, a launch film, a video reframed for each place, burned captions, music and a voiceover fitted to a video, and sound effects on its moments. It starts the makersmcp npm package at a pinned version on your own machine, with no account or API key. Each tool that writes files saves them in a folder and tells your agent what is in it.",
+      "version": "0.2.13",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://makersmcp.com",
+      "repository": "https://github.com/MakersMCP/makersmcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "brand",
+        "fonts",
+        "screenshots",
+        "video",
+        "captions",
+        "music",
+        "voiceover",
+        "sound-effects"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/makersmcp",
+        "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
     }
   ]

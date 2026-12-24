@@ -5,8 +5,9 @@
   "description": "A comprehensive collection of specialized AI subagents for [Claude Code](https://docs.anthropic.com/en/docs/claude-code), designed to enhance development workflows with domain-specific expertise.",
   "main": "index.js",
   "scripts": {
+    "dev": "npm run dev --workspace web-ui --",
     "test": "npm run validate && npm run test:unit",
-    "test:unit": "node --test scripts/github-search-pagination.test.js && node --test scripts/validate-subagents.test.js && node --experimental-strip-types --test web-ui/lib/indexer/search-pagination.test.ts web-ui/lib/indexer/marketplace-skills.test.ts web-ui/lib/indexer/mcp-server-names.test.ts web-ui/lib/search/search-types.test.ts web-ui/lib/search/search-hydration.test.ts web-ui/lib/stories-server.test.ts web-ui/lib/home-picks.test.ts web-ui/lib/plugin-sort.test.ts web-ui/lib/search/discovery.test.ts web-ui/lib/search/search-params.test.ts",
+    "test:unit": "node --test scripts/github-search-pagination.test.js && node --test scripts/validate-subagents.test.js && npm run test:unit --workspace web-ui",
     "test:integration": "./tests/plugin-test-harness.sh",
     "validate": "node scripts/validate-all.js",
     "validate:subagents": "node scripts/validate-subagents.js",
