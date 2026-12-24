@@ -10904,6 +10904,37 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "notifly",
+      "description": "Check whether an email, SMS, push or in-app notification reached a subscriber, review Notifly workflows and topics, and send a workflow after a two-step confirmation. Connects to the hosted Notifly MCP server (https://api.notifly.io/mcp, OAuth sign-in on first use, no API key to paste) and adds four skills: checking-notification-delivery, reviewing-notification-workflows, sending-notifications and setup-notifly. A send goes out only after you confirm the exact preview, and the server refuses it unless the connection was granted the send permission. Needs a Notifly account; the free plan includes 10,000 events a month and no card. No hooks, commands or bundled scripts.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Devino Solutions",
+        "url": "https://devino.ca"
+      },
+      "homepage": "https://notifly.io/docs/connecting-ai-assistants",
+      "repository": "https://github.com/DevinoSolutions/claude-plugins",
+      "license": "MIT",
+      "keywords": [
+        "notifications",
+        "notification-delivery",
+        "workflows",
+        "email",
+        "sms",
+        "push-notifications",
+        "in-app",
+        "subscribers",
+        "mcp",
+        "oauth"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/DevinoSolutions/claude-plugins.git",
+        "path": "plugins/notifly",
+        "sha": "418f2d5da281a79f490f001b75a5f5fd12d58448"
+      }
     }
   ]
 }
