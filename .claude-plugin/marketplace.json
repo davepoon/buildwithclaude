@@ -10904,6 +10904,31 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "spiral",
+      "description": "Analyses a code repository and ranks the self-improvement loops worth building, or reports that none is.",
+      "version": "0.1.2",
+      "author": {
+        "name": "KI Katapult",
+        "url": "https://ki-katapult.de"
+      },
+      "homepage": "https://github.com/krautdawg/spiral-self-improvement-loops",
+      "repository": "https://github.com/krautdawg/spiral-self-improvement-loops",
+      "license": "MIT",
+      "keywords": [
+        "self-improvement",
+        "feedback-loops",
+        "evals",
+        "skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/krautdawg/spiral-self-improvement-loops.git",
+        "path": "plugins/spiral",
+        "sha": "36aa683b7767fa4a6d44d68f012e6f12feae0a23"
+      }
     }
   ]
 }
