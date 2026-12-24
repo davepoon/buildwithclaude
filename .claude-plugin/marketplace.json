@@ -10904,6 +10904,31 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "battle-training",
+      "description": "Write, test offline, and upload JavaScript tank-commander bots for battle.training (https://battle.training/). Includes the battle-training-controller skill for Season 3 Combined Arms rules, a standalone reference controller with zero-dependency node:test contract tests, and the hosted Streamable HTTP MCP server at https://api.battle.training/mcp (no API key needed to browse or create an account). No hooks or remote script downloads.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Victor Berg",
+        "url": "https://github.com/bergvictor"
+      },
+      "homepage": "https://battle.training/",
+      "repository": "https://github.com/bergvictor/battle-training-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "battle-training",
+        "mcp",
+        "coding-agents",
+        "ai-arena",
+        "tank-bots"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "bergvictor/battle-training-claude-plugin",
+        "sha": "f6b6a0d122f75eb6d7d3227f2923e48b96c156c3"
+      }
     }
   ]
 }
