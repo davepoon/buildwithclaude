@@ -1,5 +1,6 @@
 import { themeToSearchDocument } from './theme-discovery'
 import { enrichDocument } from './discovery'
+import { httpUrl } from '@/lib/safe-url'
 import { and, eq, ne } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import { plugins, mcpServers, marketplaces } from '@/lib/db/schema'
@@ -191,7 +192,7 @@ function pluginDetailUrl(
   repository: string | null | undefined,
 ): string {
   if (marketplaceName === 'Build with Claude') return `/plugin/${name}`
-  return repository || '/plugins'
+  return httpUrl(repository) || '/plugins'
 }
 
 export async function pluginsToDocs(): Promise<SearchDocument[]> {
@@ -256,7 +257,7 @@ export async function pluginsToDocs(): Promise<SearchDocument[]> {
         stars: p.stars ?? 0,
         installs: p.installs ?? 0,
         updatedAt: epoch(p.updatedAt),
-        sourceUrl: p.repository ?? undefined,
+        sourceUrl: httpUrl(p.repository),
         installCommand: p.installCommand ?? undefined,
         url: pluginDetailUrl(p.marketplaceName, p.name, p.repository),
       })
@@ -347,10 +348,10 @@ async function dbResourcesToDocs(type: 'skill' | 'subagent' | 'command' | 'hook'
       stars: p.stars ?? 0,
       installs: p.installs ?? 0,
       updatedAt: epoch(p.updatedAt),
-      sourceUrl: p.sourcePath && p.repository ? p.repository.replace(/\/$/, '') + '/blob/HEAD/' + p.sourcePath : p.repository ?? undefined,
+      sourceUrl: p.sourcePath && httpUrl(p.repository) ? httpUrl(p.repository)!.replace(/\/$/, '') + '/blob/HEAD/' + p.sourcePath : httpUrl(p.repository),
       sourcePath: p.sourcePath ?? undefined,
       installCommand: p.installCommand ?? undefined,
-      url: type === 'skill' ? urlForDocument(type, p.slug) : p.repository || '/plugins',
+      url: type === 'skill' ? urlForDocument(type, p.slug) : httpUrl(p.repository) || '/plugins',
     }))
   } catch (e) {
     console.warn('[search] dbSkillsToDocs failed:', e)

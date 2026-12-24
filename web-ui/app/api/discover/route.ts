@@ -20,10 +20,28 @@ const inputSchema = z.object({
   technology: z.string().max(40).optional(),
 }).strict()
 
+/** Counts bytes as they arrive: Content-Length is absent on chunked requests. */
+async function readLimited(request: NextRequest, max: number): Promise<string | null> {
+  const reader = request.body?.getReader()
+  if (!reader) return ''
+  const decoder = new TextDecoder()
+  let text = ''
+  for (let size = 0; ;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    size += value.byteLength
+    if (size > max) { await reader.cancel(); return null }
+    text += decoder.decode(value, { stream: true })
+  }
+}
+
 export async function POST(request: NextRequest) {
-  if (Number(request.headers.get('content-length')) > 4096) return NextResponse.json({ error: 'Describe your task in 500 characters or fewer.' }, { status: 413 })
   let body: unknown
-  try { body = await request.json() } catch { return NextResponse.json({ error: 'Send a valid task description.' }, { status: 400 }) }
+  try {
+    const raw = await readLimited(request, 4096)
+    if (raw === null) return NextResponse.json({ error: 'Describe your task in 500 characters or fewer.' }, { status: 413 })
+    body = JSON.parse(raw)
+  } catch { return NextResponse.json({ error: 'Send a valid task description.' }, { status: 400 }) }
   const parsed = inputSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: 'Describe your task using 2–500 characters and a valid catalog.' }, { status: 400 })
   try {

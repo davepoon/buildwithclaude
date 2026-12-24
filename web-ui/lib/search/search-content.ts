@@ -1,5 +1,6 @@
 import { getContentIndex } from './meilisearch-client'
-import { HIGHLIGHT_PRE_TAG, HIGHLIGHT_POST_TAG, type SearchDocument } from './search-types'
+import { MeilisearchApiError } from 'meilisearch'
+import { CONTENT_INDEX_SETTINGS, HIGHLIGHT_PRE_TAG, HIGHLIGHT_POST_TAG, type SearchDocument } from './search-types'
 import { broadCapability, interpretTask } from './discovery'
 import { buildSearchFilter, buildSearchSort, type SearchFilters, type SearchSort } from './search-params'
 
@@ -35,7 +36,7 @@ const queryTimeout = () => ({ signal: AbortSignal.timeout(5_000) })
  * provisioned separately; querying never mutates an index or its embedders. */
 export async function searchContent(opts: SearchOptions, useTopic = true): Promise<SearchResult> {
   const limit = Math.min(100, Math.max(1, Math.floor(opts.limit || 20)))
-  const offset = Math.max(0, Math.floor(opts.offset || 0))
+  const offset = Math.min(CONTENT_INDEX_SETTINGS.pagination!.maxTotalHits!, Math.max(0, Math.floor(opts.offset || 0)))
   const topic = useTopic ? broadCapability(opts.query) : undefined
   const scoped = topic ? { ...opts, capability: topic } : opts
   const intent = opts.keywordsOnly ? undefined : interpretTask(opts.query)
@@ -83,7 +84,8 @@ export async function searchContent(opts: SearchOptions, useTopic = true): Promi
       return { items: res.hits, total, limit, offset, hasMore: offset + res.hits.length < total, facets, source: 'meilisearch', retrieval }
     } catch (error) {
       console.error('[search] Meilisearch unavailable; using source fallback:', error instanceof Error ? error.message : 'request failed')
-      circuitUntil = Date.now() + CIRCUIT_TTL_MS
+      // A 4xx is about this request, not the engine: it must not cut everyone over to the fallback.
+      if (!(error instanceof MeilisearchApiError && error.response.status < 500)) circuitUntil = Date.now() + CIRCUIT_TTL_MS
     }
   }
   return fallbackSearch(opts, limit, offset)
