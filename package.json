@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "npm run dev --workspace web-ui --",
     "test": "npm run validate && npm run test:unit",
-    "test:unit": "node --test scripts/github-search-pagination.test.js && node --test scripts/validate-subagents.test.js && npm run test:unit --workspace web-ui",
+    "test:unit": "node --test scripts/github-search-pagination.test.js && node --test scripts/validate-subagents.test.js && node --test scripts/marketplace-versions.test.js && npm run test:unit --workspace web-ui",
     "test:integration": "./tests/plugin-test-harness.sh",
     "validate": "node scripts/validate-all.js",
     "validate:subagents": "node scripts/validate-subagents.js",
