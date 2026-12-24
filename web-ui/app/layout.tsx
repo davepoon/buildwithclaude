@@ -34,10 +34,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body
-        className={`${outfit.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
-      >
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      // On <html>, not <body>: Tailwind's @theme resolves --font-sans/serif/mono on :root
+      className={`${outfit.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-sans antialiased">
         {/* Hide a dismissed banner before paint, so no layout shift moves the restored scroll */}
         <script
           dangerouslySetInnerHTML={{
