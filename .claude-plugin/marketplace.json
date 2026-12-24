@@ -10904,6 +10904,33 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "feedmcp",
+      "description": "Reads public social media and ad library data through the hosted FeedMCP MCP server: posts, comments, creator profiles, video transcripts and trending lists from 21 platforms, including Xiaohongshu, Douyin, WeChat, TikTok, YouTube, Reddit and the Meta and Google ad libraries. Ships one research skill and a /social-research command that shows the cost before it runs. Read-only; OAuth sign-in or an API key.",
+      "version": "1.0.0",
+      "author": {
+        "name": "FeedMCP",
+        "url": "https://feedmcp.com"
+      },
+      "homepage": "https://feedmcp.com/mcp/",
+      "repository": "https://github.com/FeedMCP/claude-feedmcp",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "mcp",
+        "xiaohongshu",
+        "douyin",
+        "tiktok",
+        "ad-library",
+        "market-research"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "FeedMCP/claude-feedmcp",
+        "sha": "40dc2ff6746fe9b40691a7cea0f22af1e43dfc87"
+      }
     }
   ]
 }
