@@ -28,13 +28,15 @@ export interface SearchResult {
 
 let circuitUntil = 0
 const CIRCUIT_TTL_MS = 30_000
+// Bounds user-facing queries only; bulk indexing calls may legitimately take longer.
+const queryTimeout = () => ({ signal: AbortSignal.timeout(5_000) })
 
 /** Shared retrieval for global search and every catalog. Search settings are
  * provisioned separately; querying never mutates an index or its embedders. */
-export async function searchContent(opts: SearchOptions): Promise<SearchResult> {
+export async function searchContent(opts: SearchOptions, useTopic = true): Promise<SearchResult> {
   const limit = Math.min(100, Math.max(1, Math.floor(opts.limit || 20)))
   const offset = Math.max(0, Math.floor(opts.offset || 0))
-  const topic = broadCapability(opts.query)
+  const topic = useTopic ? broadCapability(opts.query) : undefined
   const scoped = topic ? { ...opts, capability: topic } : opts
   const intent = opts.keywordsOnly ? undefined : interpretTask(opts.query)
   const index = getContentIndex()
@@ -58,22 +60,24 @@ export async function searchContent(opts: SearchOptions): Promise<SearchResult> 
       let retrieval: SearchResult['retrieval'] = useHybrid ? 'hybrid' : 'keyword'
       const run = async () => {
         try {
-          return await index.search<SearchDocument>(query, { ...request, ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) })
+          return await index.search<SearchDocument>(query, { ...request, ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) }, queryTimeout())
         } catch (error) {
           if (!hybrid) throw error
           // Embedder unavailable/unconfigured: keep lexical search working.
           console.warn('[search] hybrid unavailable; retrying keyword retrieval')
           retrieval = 'keyword'
-          return index.search<SearchDocument>(query, request)
+          return index.search<SearchDocument>(query, request, queryTimeout())
         }
       }
       const [res, counts] = await Promise.all([
         run(),
         opts.typeFacets && opts.type && opts.type !== 'all'
-          ? index.search<SearchDocument>(query, { limit: 0, filter: [...buildSearchFilter({ ...scoped, type: 'all' }), ...(intent?.descriptive && intent.capabilities.length ? [intent.capabilities.map((c) => `capabilities = ${JSON.stringify(c)}`)] : [])], facets: ['type'], ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) }).catch(() => null)
+          ? index.search<SearchDocument>(query, { limit: 0, filter: [...buildSearchFilter({ ...scoped, type: 'all' }), ...(intent?.descriptive && intent.capabilities.length ? [intent.capabilities.map((c) => `capabilities = ${JSON.stringify(c)}`)] : [])], facets: ['type'], ...(hybrid ? { hybrid, rankingScoreThreshold: 0.25 } : {}) }, queryTimeout()).catch(() => null)
           : Promise.resolve(null),
       ])
       const total = res.estimatedTotalHits ?? res.hits.length
+      // Nothing carries the capability here (e.g. terse marketplace blurbs): match the words instead.
+      if (topic && total === 0) return searchContent(opts, false)
       const facets = res.facetDistribution ?? {}
       if (counts?.facetDistribution?.type) facets.type = counts.facetDistribution.type
       return { items: res.hits, total, limit, offset, hasMore: offset + res.hits.length < total, facets, source: 'meilisearch', retrieval }

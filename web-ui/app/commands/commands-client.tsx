@@ -31,7 +31,7 @@ export default function CommandsPageClient({ allCommands, categories }: Commands
 
   const debouncedQuery = useDebounce(searchQuery, 300)
   const search = useSearch<SearchHit>({
-    endpoint: '/api/search', query: searchQuery, params: { type: 'command', category: selectedCategory === 'all' ? undefined : selectedCategory },
+    endpoint: '/api/search', query: searchQuery, params: { type: 'command', marketplaceId: 'build-with-claude', category: selectedCategory === 'all' ? undefined : selectedCategory },
     pageSize: ITEMS_PER_PAGE, enabled: Boolean(searchQuery.trim()),
   })
   const isSearching = Boolean(debouncedQuery.trim())

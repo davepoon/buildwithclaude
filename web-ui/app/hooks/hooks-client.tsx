@@ -32,7 +32,7 @@ export default function HooksPageClient({ allHooks, categories, eventTypes }: Ho
 
   const debouncedQuery = useDebounce(searchQuery, 300)
   const search = useSearch<SearchHit>({
-    endpoint: '/api/search', query: searchQuery, params: { type: 'hook', category: selectedCategory === 'all' ? undefined : selectedCategory, event: selectedEvent === 'all' ? undefined : selectedEvent },
+    endpoint: '/api/search', query: searchQuery, params: { type: 'hook', marketplaceId: 'build-with-claude', category: selectedCategory === 'all' ? undefined : selectedCategory, event: selectedEvent === 'all' ? undefined : selectedEvent },
     pageSize: ITEMS_PER_PAGE, enabled: Boolean(searchQuery.trim()),
   })
   const isSearching = Boolean(debouncedQuery.trim())

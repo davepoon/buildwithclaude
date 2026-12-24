@@ -22,7 +22,7 @@ function createClient(): Meilisearch | null {
   // and a Meilisearch-less local dev run without these vars. Mirrors the lazy
   // pattern in lib/db/client.ts, but tri-state because absence is valid.
   if (!host || !apiKey) return null
-  return new Meilisearch({ host, apiKey, timeout: 5_000 })
+  return new Meilisearch({ host, apiKey })
 }
 
 let _client: Meilisearch | null | undefined
