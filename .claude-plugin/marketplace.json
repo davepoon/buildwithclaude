@@ -10446,6 +10446,35 @@
         "path": "plugins/seonix",
         "sha": "380e2a43026eb2ec56238943912affc05be23b9f"
       }
+    },
+    {
+      "name": "shabash",
+      "description": "Write your daily standup and brag doc from your Claude Code and Codex sessions. Find an old session from a word you remember and get the command to resume it, export a session as markdown, and check what your agent finished against what you asked. One Python script reads your local session history and runs read-only git commands; it makes no network calls. /keep changes one setting (cleanupPeriodDays in ~/.claude/settings.json) only after you say yes, with a backup. Free.",
+      "version": "0.4.8",
+      "author": {
+        "name": "Shabash",
+        "url": "https://shabash.tech"
+      },
+      "homepage": "https://shabash.tech/plugins/",
+      "repository": "https://github.com/shabash-dev/shabash-plugins",
+      "license": "MIT",
+      "keywords": [
+        "standup",
+        "brag-doc",
+        "session-history",
+        "search-sessions",
+        "resume-session",
+        "export-chat",
+        "codex",
+        "productivity"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/shabash-dev/shabash-plugins.git",
+        "path": "plugins/shabash",
+        "sha": "d8648b959d2b1d15cd28beff079444278e2bbbf0"
+      }
     }
   ]
 }
