@@ -10721,6 +10721,30 @@
         "repo": "wavegrain/wavegrain-mcp",
         "sha": "993009b346fc1725b2aa243e2beb0b000bd2af08"
       }
+    },
+    {
+      "name": "halthook",
+      "description": "Three hooks: deny deletes and git commands that would destroy work git cannot restore, deny reading .env files and private keys, and send back replies that claim passing tests when no command ran. Runs Node scripts on PreToolUse (Bash, PowerShell, Read, Grep) and Stop; the only program they start is git. No network calls.",
+      "version": "0.2.0",
+      "author": {
+        "name": "ReSeorch.AI",
+        "url": "https://reseorch-ai.com"
+      },
+      "homepage": "https://github.com/DLAte-1201/halthook",
+      "repository": "https://github.com/DLAte-1201/halthook",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "safety",
+        "secrets",
+        "guardrails"
+      ],
+      "category": "security",
+      "source": {
+        "source": "github",
+        "repo": "DLAte-1201/halthook",
+        "sha": "9bc3c8801b4fac00b2e18b6c406eb4ada9ecb151"
+      }
     }
   ]
 }
