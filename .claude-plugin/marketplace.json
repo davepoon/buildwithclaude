@@ -10908,7 +10908,7 @@
     {
       "name": "gatehouse-guards",
       "description": "Three PreToolUse hooks that refuse an agent's ordinary slips: reading .env files and private keys (Read, Grep, Glob and Bash), pushing to a protected branch or running gh pr merge, and commands that stop every node process or run npm install under a running dev server. bash and Python 3 standard library, macOS and Linux (Windows through WSL). No network calls: the scripts run read-only git queries, pgrep and lsof, and write only a crash log. They fail open, and the README lists the known ways around them: guardrails, not a security boundary.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Gatehouse Studio",
         "url": "https://github.com/gatehousestudio1226"
@@ -10929,7 +10929,7 @@
       "source": {
         "source": "github",
         "repo": "gatehousestudio1226/gatehouse-guards",
-        "sha": "15c0a5e9f561140469a06adf8bd7cefab591934f"
+        "sha": "5cfaa8b5916f9e11733ad796e7060e9061beb70d"
       }
     }
   ]
