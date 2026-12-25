@@ -10904,6 +10904,33 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "superaligned",
+      "description": "Gives Claude Code the same memory as your other AI tools, so what you tell it once is there in Codex and Cursor too. Adds the memory tools over MCP and one skill on when to look things up, save and correct. Needs the free, open source Superaligned server running on your machine at http://127.0.0.1:8787, no account. No hooks, no scripts, no telemetry.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Superaligned",
+        "url": "https://superaligned.to"
+      },
+      "homepage": "https://github.com/superaligned-to/superaligned/tree/main/plugins/superaligned",
+      "repository": "https://github.com/superaligned-to/superaligned",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "mcp",
+        "shared-memory",
+        "self-hosted",
+        "codex",
+        "cursor"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/superaligned-to/superaligned.git",
+        "path": "plugins/superaligned",
+        "sha": "a05cfcdb4c59ea850af36be9db36239e968eb13b"
+      }
     }
   ]
 }
