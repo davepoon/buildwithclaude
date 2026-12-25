@@ -1,0 +1,21 @@
+{
+  "name": "roam-virtual-office",
+  "description": "Search and read Roam meetings, transcripts and chats, check calendars, post messages, and create events and meeting links through Roam's hosted remote MCP server. Sign in with your Roam account over OAuth.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Roam",
+    "url": "https://ro.am"
+  },
+  "repository": "https://github.com/WonderInventions/roam-plugins",
+  "homepage": "https://ro.am",
+  "license": "Apache-2.0",
+  "keywords": [
+    "roam",
+    "virtual-office",
+    "meetings",
+    "transcripts",
+    "chat",
+    "calendar",
+    "mcp"
+  ]
+}
