@@ -10904,6 +10904,29 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "martllm",
+      "description": "Make and edit pictures, videos, voice-overs and music from Claude Code with one MartLLM account, and price any request before it runs. Connects the hosted MartLLM remote MCP server (Streamable HTTP, OAuth sign-in in the browser, no API key in config) plus its keyless price catalog. Spends from a prepaid balance only.",
+      "version": "1.0.0",
+      "author": {
+        "name": "MartLLM",
+        "url": "https://martllm.com"
+      },
+      "homepage": "https://martllm.com/docs/mcp?ref=agent:buildwithclaude",
+      "repository": "https://github.com/AL-Global-Org/martllm-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "ai-video",
+        "ai-image",
+        "image-editing",
+        "text-to-speech",
+        "music",
+        "model-prices",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": "./plugins/martllm"
     }
   ]
 }
