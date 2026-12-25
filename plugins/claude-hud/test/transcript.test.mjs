@@ -811,7 +811,6 @@ describe('Entry type filtering', () => {
   });
 
   test('timestamps fall back to Date.now() when missing or invalid', async () => {
-    const before = Date.now();
     const file = writeTranscript([
       {
         type: 'assistant',
@@ -825,9 +824,10 @@ describe('Entry type filtering', () => {
         },
       },
     ]);
+    const before = Date.now();
+    const data = await parseTranscript(file);
     const after = Date.now();
 
-    const data = await parseTranscript(file);
     assert.equal(data.agents[0].startTime >= before && data.agents[0].startTime <= after, true);
     assert.equal(data.sessionStart, undefined);
   });
