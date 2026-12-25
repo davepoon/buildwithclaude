@@ -10904,6 +10904,34 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "itwalks",
+      "description": "Teaches a small legged robot with hobby servos to walk in a MuJoCo simulation on your own computer, tests the gait in 100 worlds with weak servos, loose gears and slippery floors, and writes a 3D page, a video and the program for an Arduino, ESP32 or Raspberry Pi Pico. Simulation only: nobody has built one of its robots yet.",
+      "version": "0.2.0",
+      "author": {
+        "name": "abdumutalipabay0",
+        "url": "https://github.com/abdumutalipabay0"
+      },
+      "homepage": "https://abdumutalipabay0.github.io/itwalks/",
+      "repository": "https://github.com/abdumutalipabay0/itwalks",
+      "license": "MIT",
+      "keywords": [
+        "robotics",
+        "mujoco",
+        "legged-robots",
+        "gait",
+        "arduino",
+        "esp32",
+        "simulation",
+        "skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "abdumutalipabay0/itwalks",
+        "sha": "21ce6bf6cd87112a52b366c6b6daaebc11c3b523"
+      }
     }
   ]
 }
