@@ -1,4 +1,4 @@
-import { getContextPercent, getModelName } from '../stdin.js';
+import { getContextPercent, getModelName, getTokenBreakdown } from '../stdin.js';
 import { cyan, dim, red, coloredBar } from './colors.js';
 export function renderSessionLine(ctx) {
     const { stdin, claudeMdCount, rulesCount, mcpCount, hooksCount, sessionDuration } = ctx;
@@ -29,8 +29,7 @@ export function renderSessionLine(ctx) {
     }
     // Token details at high context usage
     if (contextPercent >= 85) {
-        const input = stdin.input_tokens || 0;
-        const cache = (stdin.cache_creation_input_tokens || 0) + (stdin.cache_read_input_tokens || 0);
+        const { input, cache } = getTokenBreakdown(stdin);
         parts.push(dim(`[${formatTokens(input)} input + ${formatTokens(cache)} cache]`));
     }
     // Warning at critical usage

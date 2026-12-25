@@ -1,3 +1,18 @@
+/** Newer Claude Code releases send context_window as a structured object. */
+export interface ContextWindowObject {
+  total_input_tokens?: number;
+  total_output_tokens?: number;
+  context_window_size?: number;
+  current_usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    cache_creation_input_tokens?: number;
+    cache_read_input_tokens?: number;
+  } | null;
+  used_percentage?: number | null;
+  remaining_percentage?: number | null;
+}
+
 export interface StdinData {
   transcript_path?: string;
   cwd?: string;
@@ -5,7 +20,8 @@ export interface StdinData {
     id?: string;
     display_name?: string;
   };
-  context_window?: number;
+  /** Object on newer releases, a plain number on older ones. */
+  context_window?: number | ContextWindowObject;
   input_tokens?: number;
   cache_creation_input_tokens?: number;
   cache_read_input_tokens?: number;
@@ -28,6 +44,10 @@ export interface AgentEntry {
   status: 'running' | 'completed';
   startTime?: number;
   endTime?: number;
+  /** True when the agent was launched in the background (async). */
+  background?: boolean;
+  /** The agentId reported by the launch tool result (used to match task-notifications). */
+  agentId?: string;
 }
 
 export interface TodoItem {
