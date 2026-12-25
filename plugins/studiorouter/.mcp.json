@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "studiorouter": {
+      "type": "http",
+      "url": "https://api.studiorouter.com/mcp"
+    }
+  }
+}
