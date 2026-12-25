@@ -1,11 +1,11 @@
 import type { RenderContext, AgentEntry } from '../types.js';
 import { yellow, green, magenta, dim } from './colors.js';
 
-export function renderAgentsLine(ctx: RenderContext): string | null {
+export function renderAgentsLines(ctx: RenderContext): string[] {
   const { agents } = ctx.transcript;
 
   if (!agents || agents.length === 0) {
-    return null;
+    return [];
   }
 
   const running = agents.filter((a) => a.status === 'running');
@@ -17,12 +17,8 @@ export function renderAgentsLine(ctx: RenderContext): string | null {
     ...completed.slice(-2),
   ].slice(0, 3);
 
-  if (toShow.length === 0) {
-    return null;
-  }
-
-  const parts = toShow.map((agent) => formatAgent(agent));
-  return parts.join(' | ');
+  // One subagent per line, so each entry stays readable in the statusline.
+  return toShow.map((agent) => formatAgent(agent));
 }
 
 function formatAgent(agent: AgentEntry): string {

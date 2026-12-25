@@ -1,7 +1,7 @@
 import type { RenderContext } from '../types.js';
 import { renderSessionLine } from './session-line.js';
 import { renderToolsLine } from './tools-line.js';
-import { renderAgentsLine } from './agents-line.js';
+import { renderAgentsLines } from './agents-line.js';
 import { renderTodosLine } from './todos-line.js';
 import { RESET } from './colors.js';
 
@@ -18,10 +18,8 @@ export function render(ctx: RenderContext): void {
     lines.push(toolsLine);
   }
 
-  const agentsLine = renderAgentsLine(ctx);
-  if (agentsLine) {
-    lines.push(agentsLine);
-  }
+  const agentsLines = renderAgentsLines(ctx);
+  lines.push(...agentsLines);
 
   const todosLine = renderTodosLine(ctx);
   if (todosLine) {

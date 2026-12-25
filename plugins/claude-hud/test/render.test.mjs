@@ -2,7 +2,7 @@ import { describe, test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getContextPercent, getTokenBreakdown, getModelName } from '../dist/stdin.js';
 import { renderSessionLine } from '../dist/render/session-line.js';
-import { renderAgentsLine } from '../dist/render/agents-line.js';
+import { renderAgentsLines } from '../dist/render/agents-line.js';
 import { renderTodosLine } from '../dist/render/todos-line.js';
 import { renderToolsLine } from '../dist/render/tools-line.js';
 import { render } from '../dist/render/index.js';
@@ -166,8 +166,8 @@ describe('stdin context window calculations', () => {
 });
 
 describe('render lines', () => {
-  test('renderAgentsLine renders type, model, description and elapsed/status', () => {
-    const line = renderAgentsLine(
+  test('renderAgentsLines renders one line per subagent with type, model, description and status', () => {
+    const lines = renderAgentsLines(
       baseCtx({
         transcript: {
           tools: [],
@@ -186,12 +186,40 @@ describe('render lines', () => {
         },
       })
     );
-    assert.ok(line);
-    assert.match(line, /Explore/);
-    assert.match(line, /\(haiku\)/);
-    assert.match(line, /Scan repo/);
-    assert.match(line, /Plan/);
-    assert.match(line, /Done work/);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /Explore/);
+    assert.match(lines[0], /\(haiku\)/);
+    assert.match(lines[0], /Scan repo/);
+    assert.match(lines[1], /Plan/);
+    assert.match(lines[1], /Done work/);
+    // Each subagent is on its own line rather than joined with ` | `.
+    assert.doesNotMatch(lines.join('\n'), / \| /);
+  });
+
+  test('renderAgentsLines adds one output line per visible subagent', () => {
+    const lines = [];
+    const original = console.log;
+    console.log = (...args) => lines.push(args.join(' '));
+    try {
+      render(
+        baseCtx({
+          transcript: {
+            tools: [],
+            todos: [],
+            agents: [
+              { id: 'a1', type: 'Explore', description: 'First', status: 'completed', startTime: 1, endTime: 2 },
+              { id: 'a2', type: 'Plan', description: 'Second', status: 'completed', startTime: 3, endTime: 4 },
+            ],
+          },
+        })
+      );
+    } finally {
+      console.log = original;
+    }
+    // session line + one line per agent (no tools/todos)
+    assert.equal(lines.length, 3);
+    assert.match(lines[1], /Explore/);
+    assert.match(lines[2], /Plan/);
   });
 
   test('renderTodosLine shows in-progress progress and all-complete', () => {
