@@ -1,0 +1,22 @@
+SEQ00 Plugin License
+
+Copyright (c) 2026 SEQ00. All rights reserved.
+
+This plugin — the files in this repository: the plugin manifest, the SEQ00
+connector reference, the skills and the accompanying documentation — is
+provided for use with the SEQ00 service through its official connector at
+https://mcp.seq00.com/mcp.
+
+You may install and use this plugin with Claude to work with SEQ00 studios
+that you are authorized to access. You may not copy, modify, redistribute,
+sublicense or resell these files, or publish them as another plugin or
+product, without the prior written permission of SEQ00.
+
+Access to the underlying SEQ00 service, its software and its data is governed
+by the SEQ00 Terms of Service (https://seq00.com/kullanim-kosullari) and
+Privacy Policy (https://seq00.com/kvkk).
+
+THE PLUGIN FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED.
+
+Contact: contact@seq00.com
