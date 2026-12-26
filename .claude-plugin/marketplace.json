@@ -7811,8 +7811,8 @@
     },
     {
       "name": "worknext",
-      "description": "What to work on next from your Gmail, Slack and Google Calendar. Connects the hosted WorkNext MCP server (https://worknext.tech/mcp, Streamable HTTP, OAuth sign-in with Google, no API key): Claude shows what to work on next and updates your lists of replies owed, things you are waiting on, promises and meetings. If you allow it on the consent page, it can also send replies you approve (10-second undo), save Gmail drafts, create Google Docs, Sheets or Slides files, and answer or schedule meetings. Needs a WorkNext account (paid, 3-day free trial, no card). MCP connection only: no skills, hooks, commands or scripts.",
-      "version": "0.8.0",
+      "description": "What to work on next from your Gmail and Google Calendar. Connects the hosted WorkNext MCP server (https://worknext.tech/mcp, Streamable HTTP, OAuth sign-in with Google, no API key): Claude shows what to work on next and updates your lists of replies owed, things you are waiting on, promises and meetings. If you allow it on the consent page, it can also send replies you approve (10-second undo), save Gmail drafts, create Google Docs, Sheets or Slides files, and answer or schedule meetings. Needs a WorkNext account (paid, 3-day free trial, no card). Includes one text skill, Daily WorkNext Review; no hooks, commands or scripts.",
+      "version": "0.9.0",
       "author": {
         "name": "WorkNext",
         "url": "https://worknext.tech"
@@ -7822,7 +7822,6 @@
       "license": "MIT",
       "keywords": [
         "gmail",
-        "slack",
         "google-calendar",
         "google-docs",
         "email",
@@ -7834,7 +7833,7 @@
       "source": {
         "source": "github",
         "repo": "Heybe-ai/worknext-mcp",
-        "sha": "89ea038c902399814b25b48d093fc4931a317237"
+        "sha": "096643651f2a8043e669c68bba95cf216ab24d6f"
       }
     },
     {
