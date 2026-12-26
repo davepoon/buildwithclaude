@@ -33,7 +33,33 @@ Paste the redacted report and ask “Our deployment ended at 14:32 UTC on 26 Dec
 
 ## Example
 
-The supplied report is for safecli.org at 14:29:49 UTC on 26 December 2026. Public DNS and Website entry are verified. Published sign-in is marked for review. The suggested owner is the sign-in service owner.
+Try the question above with this redacted excerpt. The deployment time is hypothetical.
+
+```json
+{
+  "host": "safecli.org",
+  "checkedAt": "2026-12-26T14:29:49.597Z",
+  "stages": [
+    {
+      "label": "Public DNS",
+      "state": "verified"
+    },
+    {
+      "label": "Website entry",
+      "state": "verified"
+    },
+    {
+      "label": "Published sign-in",
+      "state": "review"
+    }
+  ],
+  "nextAction": {
+    "owner": "Sign-in service owner"
+  }
+}
+```
+
+Expected handoff
 
 - Timing — The check predates the 14:32 UTC deployment. A fresh observation is needed.
 - Observed — Public DNS and the website entry were verified at 14:29:49 UTC.
