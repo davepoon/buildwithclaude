@@ -10959,6 +10959,33 @@
         "repo": "BumpIntoPresent/bump-tools-mcp",
         "sha": "5f60246593b8454e31e2e52433db454112a6278f"
       }
+    },
+    {
+      "name": "magic-hour",
+      "description": "Skills for making and editing video, images and audio with Magic Hour: image-to-video, face swap, lip sync, dubbing, captions and Remotion projects. Installing it adds the hosted Magic Hour MCP server, which asks you to sign in through your browser. Generations use credits from your Magic Hour account.",
+      "version": "1.9.1",
+      "author": {
+        "name": "Magic Hour",
+        "url": "https://magichour.ai"
+      },
+      "homepage": "https://magichour.ai/mcp",
+      "repository": "https://github.com/magichourhq/skills",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "image",
+        "audio",
+        "face-swap",
+        "lip-sync",
+        "mcp",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "magichourhq/skills",
+        "sha": "a60ad89cd23dda80e10089a58b7de46a0b77249d"
+      }
     }
   ]
 }
