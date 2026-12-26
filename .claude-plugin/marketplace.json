@@ -11190,6 +11190,36 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "limecrawl-social-data",
+      "description": "19 skills that research public social data and end with a table and what the run cost: viral outliers, creator vetting, Meta and TikTok ad teardowns, TikTok Shop products, Reddit pain points, brand mentions and more. Read-only; ships the hosted Limecrawl MCP server (OAuth or API key).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Limecrawl",
+        "url": "https://limecrawl.com"
+      },
+      "homepage": "https://limecrawl.com/mcp",
+      "repository": "https://github.com/limecrawl/social-data-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reddit",
+        "ad-library",
+        "influencers",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "limecrawl/social-data-skills",
+        "sha": "6c9f51c88f0e242447d7b73ce4f032807f46ce47"
+      }
     }
   ]
 }
