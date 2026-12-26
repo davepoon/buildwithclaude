@@ -1,0 +1,21 @@
+{
+  "name": "claude-mem",
+  "version": "17.18.1",
+  "description": "Local-first persistent memory for AI coding agents via Claude-Mem MCP (pinned npx -y claude-mem@17.18.1 mcp over stdio, zero cloud account or API key required; optional hosted OAuth 2.1 endpoint at https://cmem.ai/api/mcp). Stores session observations locally in SQLite with FTS5 hybrid search and recalls context across conversations.",
+  "author": {
+    "name": "Alex Newman",
+    "url": "https://github.com/thedotmack"
+  },
+  "homepage": "https://github.com/thedotmack/claude-mem",
+  "repository": "https://github.com/thedotmack/claude-mem",
+  "license": "Apache-2.0",
+  "keywords": [
+    "memory",
+    "persistent-memory",
+    "sqlite",
+    "fts5",
+    "context",
+    "mcp",
+    "claude-mem"
+  ]
+}
