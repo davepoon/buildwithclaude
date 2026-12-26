@@ -7303,6 +7303,32 @@
       }
     },
     {
+      "name": "trama",
+      "description": "Mental health in Uruguay for Claude, from tramasalud.uy: free help lines, public and private services, benefits and paperwork, patient rights and the mental health law, registered psychiatrists, research, official figures, government commitments and news, each with its source. Informs, does not diagnose or recommend treatment; help lines come first when somebody may be in danger. One Markdown skill and the hosted Trama MCP server (https://tramasalud.uy/mcp): 13 read-only tools, no key, no account, no cost, no hooks, no scripts. The words of each tool call are sent to that server, which does not store them.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Trama",
+        "url": "https://tramasalud.uy"
+      },
+      "homepage": "https://tramasalud.uy/desarrolladores",
+      "repository": "https://github.com/eduair94/trama",
+      "license": "MIT",
+      "keywords": [
+        "mental-health",
+        "uruguay",
+        "health",
+        "public-services",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eduair94/trama.git",
+        "path": "plugins/trama",
+        "sha": "4e4a870e4fefa87d48460fa03cf9408ff40cde34"
+      }
+    },
+    {
       "name": "cambio-uruguay",
       "description": "Uruguay money and prices for Claude: live buy/sell rates of 45 casas de cambio and banks with the best place to buy or sell (boards frozen for weeks are never named best), conversions and history; rentals with fair-rent estimates and barrio comparisons; used cars with model prices and seller-declared risks; product and official supermarket prices; answers from the cambio-uruguay.com guides; official INE statistics. Adds the cambio-uruguay-connector skill and the hosted Cambio Uruguay MCP server (https://mcp.cambio-uruguay.com/mcp): 34 read-only tools, no key, no account, no cost. Tool calls send their arguments to that server; address lookups go on to Google Maps through the site's proxy. Listing text stays data, not instructions.",
       "version": "1.0.0",
