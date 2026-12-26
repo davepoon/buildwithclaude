@@ -1,0 +1,19 @@
+{
+  "name": "studiorouter",
+  "version": "1.0.0",
+  "description": "Make and edit AI videos, images and audio with models from multiple providers through the hosted Studio Router MCP server. No subscription and no markup on generations. Claude shows the price and waits for your OK before spending credit, and failed generations are free.",
+  "author": {
+    "name": "Studio Router",
+    "url": "https://studiorouter.com"
+  },
+  "homepage": "https://studiorouter.com/connect",
+  "repository": "https://github.com/studiorouter/skills",
+  "license": "MIT",
+  "keywords": [
+    "video-generation",
+    "image-generation",
+    "audio-generation",
+    "ai-media",
+    "mcp"
+  ]
+}
