@@ -10618,7 +10618,7 @@
     {
       "name": "pasteshield",
       "description": "Masks API keys, tokens, .env values and connection strings in what Claude Code reads (PostToolUse on Read, Bash, Grep, WebFetch and MCP tool output) and puts the real values back into the files it writes (PreToolUse on Edit/Write). A prompt you type with a secret in it is stopped and a masked copy offered to resend (UserPromptSubmit); the session's local placeholder vault (~/.pasteshield/agent, mode 0600) is deleted at SessionEnd. Everything runs locally in bundled Node.js with no dependencies: no network calls, no telemetry, no MCP server in this plugin.",
-      "version": "1.2.21",
+      "version": "1.2.27",
       "author": {
         "name": "CraftLeaf Studio",
         "url": "https://github.com/963239327"
@@ -10639,7 +10639,7 @@
       "source": {
         "source": "github",
         "repo": "963239327/pasteshield-secret-sanitizer",
-        "sha": "9ad64007e39b8cb5449e9ae3730b81b7eca50fb6"
+        "sha": "36b199b37dcd9fd81de32f904cf1dcaf142e445b"
       }
     },
     {
