@@ -11190,6 +11190,32 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "chroma-audio-mcp",
+      "description": "Public read-only 8-tool MCP server for Chroma Audio (https://chroma-cdn.chromaaudio.workers.dev/mcp): search 38 native Win64 VST3/VST2 and Universal macOS AU/VST3 studio plugins, build DAW mixing and mastering signal chains, compare $0 permanent freeware plus Chroma Pocket against the $5 Indie Mix Pack and $15 flat lifetime suite, open Browser DSP Bench (/demo) and BandLab migration guides (/bandlab), and verify SHA-256 binary checksums and Steinberg VST 3.8.1 validator reports. Zero API key, zero signup, MIT licensed.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Chroma Audio (haidood)",
+        "url": "https://github.com/haidood"
+      },
+      "homepage": "https://haidood.github.io/chroma-release/",
+      "repository": "https://github.com/haidood/chroma-audio-mcp",
+      "license": "MIT",
+      "keywords": [
+        "audio-plugins",
+        "vst3",
+        "music-production",
+        "synthesizer",
+        "free-vst",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "haidood/chroma-audio-mcp",
+        "sha": "ae077e3f8c0cff182162c5081a38b7dc1e12cc90"
+      }
     }
   ]
 }
