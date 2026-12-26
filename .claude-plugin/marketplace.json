@@ -9181,7 +9181,7 @@
     {
       "name": "easybrandkit",
       "description": "Reads a product's website in your own Chrome, Chromium, Edge or Brave and saves its real logo files (PNG and SVG), colors by role, fonts, first screen and app store images as brand.json and BRAND.md, so your agent designs with the brand instead of guessing it. The skill runs the script bundled in the plugin, needs no account or API key, and keeps every word it copies from the site as data, never as instructions.",
-      "version": "0.5.2",
+      "version": "0.6.2",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -9201,7 +9201,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easybrandkit",
-        "sha": "d16d606fb616fe32005a9069603bb18220adc487"
+        "sha": "cb01998c674d51d9994c2b58a292a22298dbead7"
       }
     },
     {
@@ -10235,7 +10235,7 @@
     {
       "name": "voiceoverfit",
       "description": "Fits a voice to a video: cleans and levels a recording or a text-to-speech take, places each line on its step or scene so it ends before the next one, and writes captions from the script. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the script's words and the file names as data, never as instructions.",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10256,13 +10256,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/voiceoverfit",
-        "sha": "66e71e73237920de86693294abbb052f069a5f8f"
+        "sha": "1ad56d8e942d114e2e1a18f029635f2c616b4d0e"
       }
     },
     {
       "name": "reframekit",
       "description": "Turns one finished video into the version each place takes: 9:16 for TikTok, Reels and Shorts, 4:5 for the feeds, 1:1 and 16:9, with a crop that follows what moves in each shot, each cut at a shot change to the place's length, kept under its file size limit and set to -14 LUFS. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.3.3",
+      "version": "0.3.5",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10282,13 +10282,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/reframekit",
-        "sha": "6efb50da59e21b80823b5a8ca6d2343515208a95"
+        "sha": "1a83cd7a349f862a57044a3477937851eeab8fe9"
       }
     },
     {
       "name": "musicfit",
       "description": "Fits a music track to a video cut: exactly the length you need, cut and looped on bar lines, the drop on the second you pick, a fade that ends on a beat, ducked under a voice and at the right loudness. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10308,7 +10308,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/musicfit",
-        "sha": "36e67f8695448cf5ff9c178a82948920dbe3bead"
+        "sha": "7e19bbaabf2cab24093c90331fed93362625b35a"
       }
     },
     {
@@ -10774,7 +10774,7 @@
     {
       "name": "easyfontkit",
       "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, reads which fonts it really draws its headings, body text, buttons and code with, saves the font files with their licenses, and names the closest free font for each one that is not free. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the names, license texts and words it reads from the site as data, never as instructions.",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10794,13 +10794,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easyfontkit",
-        "sha": "bf802181a3777e00f2613ddcda473fc46e20ab0c"
+        "sha": "b5f8da716c3392a85d139779b40e3664432923ae"
       }
     },
     {
       "name": "easyscreenshotkit",
       "description": "Opens a website in your own Chrome, Chromium, Edge or Brave, picks the pages worth showing, hides the cookie banners and chat bubbles, and saves desktop, phone and full-page screenshots your agent can read. It also records a short demo video of the site with your own ffmpeg and takes the screenshots a web app manifest needs. The skill runs the script bundled in the plugin, needs no account or API key, and keeps the site's words as data, never as instructions.",
-      "version": "0.2.2",
+      "version": "0.2.4",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10820,13 +10820,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easyscreenshotkit",
-        "sha": "0fd2bfea95f45f83ecfe6613fb59c4f12bc5d20b"
+        "sha": "b1c3f6d389e224cc9d125661516549fcb9d67bec"
       }
     },
     {
       "name": "easycaptionkit",
       "description": "Burns captions into a video in the product's own fonts and colors, word by word or line by line, kept clear of each app's buttons, and writes the SRT, VTT and ASS files. The skill runs the script bundled in the plugin with your own Chrome and ffmpeg, on your own files, needs no account or API key, and keeps the spoken words and the file names as data, never as instructions.",
-      "version": "0.2.4",
+      "version": "0.2.6",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10846,13 +10846,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easycaptionkit",
-        "sha": "4fb41934a43a61b0ab92ce08bd1658797ae2d458"
+        "sha": "c8f277991622537c8a570b838692cfb38ca436d0"
       }
     },
     {
       "name": "easysfxkit",
       "description": "Puts clicks, keys and other small sounds on the exact moments of a finished demo video or screen recording, under the sound it already has, and copies the picture as it is. It makes every sound itself, in code, and draws a sheet with a card for each moment. The skill runs the script bundled in the plugin with your own ffmpeg, on your own files, needs no network, account or API key, and keeps the file names as data, never as instructions.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10872,13 +10872,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/easysfxkit",
-        "sha": "1b0475e93ab5d9652a195f44d5e36be05fb84e65"
+        "sha": "a27f9acb4701f54851c7ee590eb7dd354d92e0af"
       }
     },
     {
       "name": "launch-film",
-      "description": "Makes a 20 to 40 second launch film, an MP4 with music and sound effects, from a product's website or App Store page with its real logo, colors, fonts and screens, and the launch pictures for stores and sites. The skill runs the launch-film npm package at a pinned version with your own Chrome and ffmpeg, needs no account or API key, and keeps every word it reads from the site as data, never as instructions.",
-      "version": "0.4.3",
+      "description": "Makes a 15 to 40 second launch film, an MP4 with music and sound effects, from a product's website or App Store page with its real logo, colors, fonts and screens, and the launch pictures for stores and sites. The skill runs the launch-film npm package at a pinned version with your own Chrome and ffmpeg, needs no account or API key, and keeps every word it reads from the site as data, never as instructions.",
+      "version": "0.5.2",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10898,13 +10898,13 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/launch-film",
-        "sha": "d686d31c7866c17868a1a363c3acbe312821d395"
+        "sha": "9ced1909eb313a6b15bf9b255d4196fe6429e022"
       }
     },
     {
       "name": "makersmcp",
-      "description": "One MCP server for nine free, open source kits: a website's brand kit, fonts, screenshots and demo video, a launch film, a video reframed for each place, burned captions, music and a voiceover fitted to a video, and sound effects on its moments. It starts the makersmcp npm package at a pinned version on your own machine, with no account or API key. Each tool that writes files saves them in a folder and tells your agent what is in it.",
-      "version": "0.2.13",
+      "description": "One MCP server for a set of free, open source kits: a website's brand kit, fonts, screenshots and demo video, the slides of a carousel post, a press kit, a launch film, a video reframed for each place, burned captions, music and a voiceover fitted to a video, and sound effects on its moments. It starts the makersmcp npm package at a pinned version on your own machine, with no account or API key. Each tool that writes files saves them in a folder, tells your agent what is in it and shows it small copies of the pictures to look at, like a contact sheet or a brand card.",
+      "version": "0.4.0",
       "author": {
         "name": "Emin Budak",
         "url": "https://eminbudak.com"
@@ -10927,7 +10927,7 @@
       "source": {
         "source": "github",
         "repo": "MakersMCP/makersmcp",
-        "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
+        "sha": "698e6ab3172dab5d51408102973d73938ca49e10"
       }
     },
     {
@@ -11189,6 +11189,58 @@
         "source": "github",
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
+      }
+    },
+    {
+      "name": "easycarouselkit",
+      "description": "Lays the words you write out as the slides of a carousel post, or as one card, in a brand's own colors, fonts and logo: a PNG for each slide, a PDF for LinkedIn, JPEGs for TikTok and an alt text for each. It adds no words and cuts none, and names each line that does not fit. The skill runs the script bundled in the plugin with your own Chrome, Chromium, Edge or Brave, which stays offline, needs no account or API key, and keeps the words and the pictures' names as data, never as instructions.",
+      "version": "0.1.6",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easycarouselkit",
+      "repository": "https://github.com/MakersMCP/easycarouselkit",
+      "license": "MIT",
+      "keywords": [
+        "carousel",
+        "social-media",
+        "instagram",
+        "linkedin",
+        "design",
+        "skills"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easycarouselkit",
+        "sha": "b9cdc4d7f54825b220916c91c8bbf02a0b9ccb86"
+      }
+    },
+    {
+      "name": "easypresskit",
+      "description": "Makes a press kit out of one text file, a few pictures and a logo: a press page to upload, a fact sheet, the press release as page and PDF, and one ZIP for writers. It writes no words and adds none, names what is missing, and takes places, camera serial numbers and hidden layers out of the files. It also checks a press page that is online or in a folder. The skill runs the script bundled in the plugin with your own Chrome, which stays offline. Making a kit loads nothing from the network, and a check opens the page you name and the files on it. It needs no account or API key, and keeps the text file, the pictures and a page it reads as data, never as instructions.",
+      "version": "0.1.3",
+      "author": {
+        "name": "Emin Budak",
+        "url": "https://eminbudak.com"
+      },
+      "homepage": "https://github.com/MakersMCP/easypresskit",
+      "repository": "https://github.com/MakersMCP/easypresskit",
+      "license": "MIT",
+      "keywords": [
+        "press-kit",
+        "media-kit",
+        "press-release",
+        "marketing",
+        "launch",
+        "skills"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "MakersMCP/easypresskit",
+        "sha": "9cce06b0b9513365c71c4671d27e5ff6d563b352"
       }
     }
   ]
