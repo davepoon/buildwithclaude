@@ -11190,6 +11190,31 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "autosplit",
+      "description": "Hooks that end a Claude Code session before its context gets expensive or compacts, and continue the remaining work in a fresh session. Past a soft limit Claude is asked for a written handoff; past a hard limit new tool calls are refused until it exists. The next session then starts by itself, up to the caps you set. Plain Node, no dependencies, no network calls of its own, no telemetry.",
+      "version": "1.3.0",
+      "author": {
+        "name": "magestican",
+        "url": "https://github.com/magestican"
+      },
+      "homepage": "https://github.com/magestican/claude-code-autosplit",
+      "repository": "https://github.com/magestican/claude-code-autosplit",
+      "license": "MIT",
+      "keywords": [
+        "context",
+        "handoff",
+        "sessions",
+        "compaction",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "magestican/claude-code-autosplit",
+        "sha": "1fd62294db6cfa1603321d629b180057a7421f8c"
+      }
     }
   ]
 }
