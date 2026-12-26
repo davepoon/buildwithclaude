@@ -5898,8 +5898,8 @@
     },
     {
       "name": "rabbit-skills",
-      "description": "31 agent skills from a small agency that runs 20+ Claude Code sessions in parallel for real clients: get it right the first time, change without breaking, run many sessions without chaos, let a browser agent upload files itself, pick the right model per chat, and sell on WhatsApp and Meta Ads.",
-      "version": "1.4.0",
+      "description": "32 agent skills from a small agency that runs 20+ Claude Code sessions in parallel for real clients: get it right the first time, change without breaking, run many sessions without chaos, take turns on heavy jobs, let a browser agent upload files itself, pick the right model per chat, and sell on WhatsApp and Meta Ads.",
+      "version": "1.5.0",
       "author": {
         "name": "Rabbit Designs",
         "url": "https://github.com/RabbitDesigns22"
@@ -5920,7 +5920,7 @@
       "source": {
         "source": "github",
         "repo": "RabbitDesigns22/claude-skills",
-        "sha": "211f77a0da9fe71f0d5984e368a80ae384e91f68"
+        "sha": "423048955aa498ab015cc28d34f749d4e1bf9473"
       }
     },
     {
