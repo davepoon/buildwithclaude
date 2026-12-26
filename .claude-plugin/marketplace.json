@@ -11190,6 +11190,34 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "itwalks",
+      "description": "Say what robot you want, and it learns to walk. Your agent draws a small legged robot with hobby servos; itwalks finds its walk in MuJoCo on your own computer and writes a 3D page you can drive and throw balls at, a video, and the program for an Arduino, ESP32 or Raspberry Pi Pico. Works at the simulation stage, with URDF and MuJoCo files too.",
+      "version": "0.3.0",
+      "author": {
+        "name": "abdumutalipabay0",
+        "url": "https://github.com/abdumutalipabay0"
+      },
+      "homepage": "https://abdumutalipabay0.github.io/itwalks/",
+      "repository": "https://github.com/abdumutalipabay0/itwalks",
+      "license": "MIT",
+      "keywords": [
+        "robotics",
+        "mujoco",
+        "legged-robots",
+        "gait",
+        "arduino",
+        "esp32",
+        "simulation",
+        "skills"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "abdumutalipabay0/itwalks",
+        "sha": "cdd3eca985614877cfb59f0d41da35d06836da11"
+      }
     }
   ]
 }
