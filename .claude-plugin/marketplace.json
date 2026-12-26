@@ -11190,6 +11190,188 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "cyberstory-ai",
+      "description": "Official remote Streamable HTTP MCP server (https://cyberstory.ai/mcp) for CyberStory AI. Browse published interactive stories and reading adventures, create and revise story drafts, choose cover and scene art styles, and submit stories for review. Sign in via OAuth 2.1 (PKCE + DCR); free to browse and draft up to daily limits, publishing may use credits or a membership plan.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://cyberstory.ai/connect",
+      "repository": "https://github.com/PeacekeeperMCP/cyberstory-ai-mcp",
+      "license": "MIT",
+      "keywords": [
+        "cyberstory-ai",
+        "interactive-fiction",
+        "story-authoring",
+        "creative-writing",
+        "mcp",
+        "oauth"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/cyberstory-ai-mcp",
+        "sha": "15374101ff821f9d869d5d0957c185aa9a8e42b8"
+      }
+    },
+    {
+      "name": "tunesizzle",
+      "description": "Official remote Streamable HTTP MCP server (https://tunesizzle.com/mcp) for TuneSizzle. Search the public song catalog, read lyrics and style tags, browse your library, toggle track visibility, check generation jobs, retrieve release packages, and generate AI songs and music videos. Sign in via OAuth 2.1 (PKCE + DCR); browsing is free, generation uses credits.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://tunesizzle.com/connect",
+      "repository": "https://github.com/PeacekeeperMCP/tunesizzle-mcp",
+      "license": "MIT",
+      "keywords": [
+        "tunesizzle",
+        "ai-music",
+        "song-generation",
+        "music-video",
+        "mcp",
+        "oauth"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/tunesizzle-mcp",
+        "sha": "9f1cb7f215adf023cf2b555b04ae8f6bc38416cb"
+      }
+    },
+    {
+      "name": "rpg-ai-selfie",
+      "description": "Official remote Streamable HTTP MCP server (https://rpgaiselfie.com/mcp) for RPG AI Selfie. Browse 39+ character races, 30 classes/scenes, and 8 poses, manage selfie pools, check orders, jobs, and gold balance, and generate face-locked fantasy RPG portraits. Sign in via OAuth 2.1 (PKCE + DCR); browsing is free, portrait generation uses account gold/credits.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://rpgaiselfie.com/connect",
+      "repository": "https://github.com/PeacekeeperMCP/rpg-ai-selfie-mcp",
+      "license": "MIT",
+      "keywords": [
+        "rpg-ai-selfie",
+        "fantasy-portraits",
+        "character-art",
+        "rpg",
+        "mcp",
+        "oauth"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/rpg-ai-selfie-mcp",
+        "sha": "3ae128a2e88eb9f3cfd4a0564d9658a1f6483353"
+      }
+    },
+    {
+      "name": "gridrocket",
+      "description": "Official remote Streamable HTTP MCP server (https://gridrocket.dev/mcp) for GridRocket. Browse 45 cloud AI agent server plans across Hermes, Paperclip, PasClaw, OpenClaw, and OpenCode, inspect server status and health checks, launch, reboot, or destroy instances, and send HTTP requests to deployed agents with server-side token injection. Sign in via OAuth 2.1 (PKCE + DCR); browsing plans is free, launching servers requires a paid subscription (from $99/mo).",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://gridrocket.dev/connect",
+      "repository": "https://github.com/PeacekeeperMCP/gridrocket-mcp",
+      "license": "MIT",
+      "keywords": [
+        "gridrocket",
+        "cloud-agents",
+        "server-hosting",
+        "openclaw",
+        "mcp",
+        "oauth"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/gridrocket-mcp",
+        "sha": "12e49fff6970a206f5c5c4cfd5ac8c58220554c7"
+      }
+    },
+    {
+      "name": "gridrocket-relay",
+      "description": "Official remote Streamable HTTP MCP server (https://gridrocket.dev/mcp/relay) for GridRocket Relay. Connect AI coding assistants to paired local Windows Delphi or Free Pascal compilers over a remote relay to inspect compiler versions, upload source archives, trigger builds, inspect diagnostics, and retrieve build artifacts. Supports OAuth 2.1 (PKCE + DCR) or a static Bearer token; requires a GridRocket Relay subscription ($9.99/mo standalone or included with paid GridRocket servers) and a paired local connector.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://gridrocket.dev/relay",
+      "repository": "https://github.com/PeacekeeperMCP/gridrocket-relay-mcp",
+      "license": "MIT",
+      "keywords": [
+        "gridrocket-relay",
+        "delphi",
+        "free-pascal",
+        "remote-compiler",
+        "mcp",
+        "oauth"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/gridrocket-relay-mcp",
+        "sha": "1ccbc4d48997df95d296774d13cf134da3caa445"
+      }
+    },
+    {
+      "name": "ion7",
+      "description": "Official remote Streamable HTTP MCP server (https://ion7.com/mcp) for ion7. Inspect runtimes and projects, create or duplicate apps, steer builds, approve plans, ask codebase questions, check live previews, and publish full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps. Sign in via OAuth 2.1 (PKCE + DCR); free tier has limited access, paid plans start at $20/mo with monthly agent credits.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://ion7.com/docs/agent-integrations",
+      "repository": "https://github.com/PeacekeeperMCP/ion7-mcp",
+      "license": "MIT",
+      "keywords": [
+        "ion7",
+        "object-pascal",
+        "free-pascal",
+        "php-htmx",
+        "mcp",
+        "oauth"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/ion7-mcp",
+        "sha": "9ce9c095334e85a65cac26c6ceb017250c67a9ed"
+      }
+    },
+    {
+      "name": "pulado-arcade-studio",
+      "description": "Official remote Streamable HTTP MCP server (https://www.pulado.com/mcp) for Pulado Arcade Studio. Design, customize, play-test, and publish HTML5 browser arcade games across 35 MCP tools — templates, player/enemy/level/power-up specs, gameplay mods, sprites, music, browser sprite checks, and live pulado.app publishing. Sign in via OAuth 2.1 (PKCE + DCR); free to start (starter credits, 3 free art gens, up to 3 free games; paid plans from $10/mo founding price).",
+      "version": "1.0.1",
+      "author": {
+        "name": "Peacekeeper Enterprises, LLC",
+        "url": "https://www.peacekeeper.com/"
+      },
+      "homepage": "https://www.pulado.com/connect",
+      "repository": "https://github.com/PeacekeeperMCP/pulado-arcade-studio-mcp",
+      "license": "MIT",
+      "keywords": [
+        "pulado",
+        "html5-games",
+        "arcade-studio",
+        "game-dev",
+        "mcp",
+        "oauth"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "PeacekeeperMCP/pulado-arcade-studio-mcp",
+        "sha": "17fdb5cf53aa447ec5028332ee49f43fa31bfb40"
+      }
     }
   ]
 }
