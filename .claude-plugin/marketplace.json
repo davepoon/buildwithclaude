@@ -10904,6 +10904,36 @@
         "repo": "MakersMCP/makersmcp",
         "sha": "188cf5092d829182ae48c79b94ddb20ba9443365"
       }
+    },
+    {
+      "name": "bump-tools",
+      "description": "Free remote Streamable HTTP MCP server (https://tools.bump.fm/api/mcp) and 8 modular Agent Skills exposing 36 deterministic audio mastering, LUFS metering, Track Report, Cover Art Studio, Stem Prep, DistroKid royalty CSV audit, Spotify bot forensics, DJ library migration, guitar rig physics, and MIDI tools for independent musicians.",
+      "version": "3.1.0",
+      "author": {
+        "name": "Bump.fm",
+        "url": "https://bump.fm"
+      },
+      "homepage": "https://tools.bump.fm/mcp",
+      "repository": "https://github.com/BumpIntoPresent/bump-tools-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "mcp-server",
+        "agent-skills",
+        "music",
+        "audio",
+        "mastering",
+        "lufs",
+        "stems",
+        "bpm",
+        "midi"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "BumpIntoPresent/bump-tools-mcp",
+        "sha": "5f60246593b8454e31e2e52433db454112a6278f"
+      }
     }
   ]
 }
