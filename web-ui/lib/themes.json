@@ -1710,5 +1710,19 @@
       "/plugin marketplace add ahmedxhisham/rainy-night-manhattan",
       "/plugin install rainy-night-manhattan@rainy-night-manhattan"
     ]
+  },
+  {
+    "slug": "snowfall-with-clawd",
+    "name": "Snowfall with Clawd",
+    "author": "murrrda",
+    "repo": "murrrda/snowfall",
+    "kind": "desktop",
+    "appearance": "light",
+    "description": "A light winter morning made of particles: snow dunes, falling flakes and pines, with Clawd in a knitted scarf who jogs while Claude works, waves when it needs you and leaps when a job is done.",
+    "preview": "https://raw.githubusercontent.com/murrrda/snowfall/main/media/scene.jpg",
+    "install": [
+      "/plugin marketplace add murrrda/snowfall",
+      "/plugin install snowfall@murrrda"
+    ]
   }
 ]
