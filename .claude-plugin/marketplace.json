@@ -11506,6 +11506,34 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "worker-quickstart",
+      "description": "Add a first background worker to a Node.js app. Save an invoice as a background job in SQLite, close the caller, then finish the same request and check the result.",
+      "version": "1.0.15",
+      "author": {
+        "name": "Agentic Commerce Inc.",
+        "url": "https://primitivesystems.dev"
+      },
+      "homepage": "https://github.com/primitivesystemsdev/examples/blob/587965d8eb536c0f63ac5079553dfde8f16c4492/examples/first-worker-plugin/skills/add-background-job/SKILL.md#try-a-restart-in-node",
+      "repository": "https://github.com/primitivesystemsdev/examples",
+      "license": "MIT",
+      "keywords": [
+        "background-jobs",
+        "nodejs",
+        "typescript",
+        "sqlite",
+        "postgresql",
+        "nextjs",
+        "tanstack-start"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/primitivesystemsdev/examples.git",
+        "path": "examples/first-worker-plugin",
+        "sha": "587965d8eb536c0f63ac5079553dfde8f16c4492"
+      }
     }
   ]
 }
