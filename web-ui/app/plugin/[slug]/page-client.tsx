@@ -72,7 +72,7 @@ export function PluginPageClient({ plugin }: PluginPageClientProps) {
 
   const categoryName = generateCategoryDisplayName(plugin.category)
   const marketplaceCommand = '/plugin marketplace add davepoon/buildwithclaude'
-  const installCommand = `/plugin install ${plugin.name}`
+  const installCommand = `/plugin install ${plugin.name}@buildwithclaude`
 
   const linkedItems = extractLinkedItems(plugin)
   const linkedItemsConfig = getLinkedItemsConfig(plugin.category)
