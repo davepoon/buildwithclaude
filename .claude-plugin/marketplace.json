@@ -11506,6 +11506,32 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "vergabemeister",
+      "description": "Finds German and EU public tenders, checks whether one fits your company, records requirements and deadlines with quotes and checks what is missing before submission, using ten skills and the hosted VergabeMeister MCP server (account needed).",
+      "version": "0.1.4",
+      "author": {
+        "name": "KI Katapult",
+        "url": "https://ki-katapult.de"
+      },
+      "homepage": "https://vergabemeister.de",
+      "repository": "https://github.com/krautdawg/vergabemeister-plugin",
+      "license": "MIT",
+      "keywords": [
+        "public-procurement",
+        "tender",
+        "ausschreibung",
+        "vergabe",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/krautdawg/vergabemeister-plugin.git",
+        "path": "plugins/vergabemeister",
+        "sha": "e79ab274f2f0d4d353592c20768d64dc86ee1889"
+      }
     }
   ]
 }
