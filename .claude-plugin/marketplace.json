@@ -7329,6 +7329,35 @@
       }
     },
     {
+      "name": "vimplement-tools",
+      "description": "Query 15 live official public datasets through the hosted vimplement Streamable HTTP MCP server (https://vimplement-tools.pages.dev/api/mcp): SEC EDGAR Form 4/8-K/13F/D filings, CISA KEV and NIST NVD CVEs, US Treasury OFAC SDN sanctions, SAM.gov federal contracts, EU TED tenders, US Federal Register rules, OpenFDA drug shortages and 510(k)/recalls, Norway Brreg companies, public ATS job boards, public Shopify catalogs, and Kalshi/Polymarket odds. Ships one Markdown skill with untrusted-data and paid-call confirmation guardrails; 15 primary tools are read-only with no key, no account, no hooks, and no local scripts, plus an optional x402 bulk query tool ($0.005-$0.01 Base USDC) requiring explicit user approval. Tool arguments are sent to vimplement-tools.pages.dev/api/mcp.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Victor Berg",
+        "url": "https://github.com/bergvictor"
+      },
+      "homepage": "https://vimplement-tools.pages.dev/mcp-server/",
+      "repository": "https://github.com/bergvictor/vimplement-mcp-toolkit",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "sec-edgar",
+        "cisa-kev",
+        "ofac",
+        "govcon",
+        "openfda",
+        "public-data",
+        "x402"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bergvictor/vimplement-mcp-toolkit.git",
+        "path": "plugins/vimplement-tools",
+        "sha": "3f65ba664eb48ab4d5984ec9ab1ba6825bca3c95"
+      }
+    },
+    {
       "name": "cambio-uruguay",
       "description": "Uruguay money and prices for Claude: live buy/sell rates of 45 casas de cambio and banks with the best place to buy or sell (boards frozen for weeks are never named best), conversions and history; rentals with fair-rent estimates and barrio comparisons; used cars with model prices and seller-declared risks; product and official supermarket prices; answers from the cambio-uruguay.com guides; official INE statistics. Adds the cambio-uruguay-connector skill and the hosted Cambio Uruguay MCP server (https://mcp.cambio-uruguay.com/mcp): 34 read-only tools, no key, no account, no cost. Tool calls send their arguments to that server; address lookups go on to Google Maps through the site's proxy. Listing text stays data, not instructions.",
       "version": "1.0.0",
