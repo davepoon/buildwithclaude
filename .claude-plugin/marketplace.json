@@ -11506,6 +11506,32 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "refgrow-skills",
+      "description": "Four skills for software founders: find people who are asking for a product like yours and places that reach your buyers, trace a referral code from the landing page to the payment webhook to see where affiliate sales get lost (Rewardful, Tolt, FirstPromoter, Dub, Refgrow or your own code), add Refgrow to an app, and run a partner program. The first two need no account. The last two use the hosted Refgrow server and need a Refgrow account. Drafts only: nothing is posted, sent or changed without your approval. Text only, with no scripts, hooks or bundled MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Refgrow",
+        "url": "https://refgrow.com"
+      },
+      "homepage": "https://github.com/refgrow/skills",
+      "repository": "https://github.com/refgrow/skills",
+      "license": "MIT",
+      "keywords": [
+        "first-customers",
+        "affiliate-marketing",
+        "referral-program",
+        "partner-program",
+        "attribution",
+        "saas"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "refgrow/skills",
+        "sha": "4b8c7b7e77acc13cb1940e37d8c5bf131b171640"
+      }
     }
   ]
 }
