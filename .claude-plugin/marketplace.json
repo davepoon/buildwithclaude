@@ -11424,6 +11424,33 @@
         "repo": "PeacekeeperMCP/pulado-arcade-studio-mcp",
         "sha": "17fdb5cf53aa447ec5028332ee49f43fa31bfb40"
       }
+    },
+    {
+      "name": "stale-pass",
+      "description": "When a review subagent has finished or tests have passed and the code changes afterwards, a Stop hook holds Claude once before it finishes. It names the files and lines that nobody has checked and writes the exact difference to a patch file. Documents and new tests hold nobody; at most two holds in one answer. bash, git and Python 3 standard library, macOS and Linux (Windows through WSL), tested on macOS and Linux. No network calls. It changes nothing in the repository, and keeps copies of changed code files in its own plugin data folder; files that Git ignores or that look like secrets are never copied. It fails open: a reminder, not a gate.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Gatehouse Studio",
+        "url": "https://github.com/gatehousestudio1226"
+      },
+      "homepage": "https://github.com/gatehousestudio1226/stale-pass",
+      "repository": "https://github.com/gatehousestudio1226/stale-pass",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "stop-hook",
+        "code-review",
+        "subagents",
+        "testing",
+        "verification",
+        "git"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "gatehousestudio1226/stale-pass",
+        "sha": "b19a7df8db1b997b0d973a39634a6918b8cef944"
+      }
     }
   ]
 }
