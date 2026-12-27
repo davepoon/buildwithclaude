@@ -11506,6 +11506,33 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "carbium",
+      "description": "Skills for Carbium's Solana APIs: JSON-RPC, DAS, WebSocket, a Yellowstone gRPC stream, webhooks, swap quotes, unsigned swap transactions for your own wallet to sign, and the DCA API.",
+      "version": "0.1.31",
+      "author": {
+        "name": "Carbium",
+        "url": "https://carbium.sh"
+      },
+      "homepage": "https://carbium.sh",
+      "repository": "https://github.com/carbium-sh/skills",
+      "license": "MIT",
+      "keywords": [
+        "solana",
+        "rpc",
+        "das",
+        "grpc",
+        "webhooks",
+        "swap"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/carbium-sh/skills.git",
+        "path": "plugins/carbium",
+        "sha": "5260d4770247514021ef9884fd636f80a0a7a1a2"
+      }
     }
   ]
 }
