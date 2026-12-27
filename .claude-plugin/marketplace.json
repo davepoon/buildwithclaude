@@ -11190,6 +11190,33 @@
         "repo": "pphill00/retro-sfx-mcp",
         "sha": "360911c6aa4979168384d289fe6e47403deacd6a"
       }
+    },
+    {
+      "name": "carbium",
+      "description": "Skills for Carbium's Solana APIs: JSON-RPC, DAS, WebSocket, a Yellowstone gRPC stream, webhooks, swap quotes, unsigned swap transactions for your own wallet to sign, and the DCA API.",
+      "version": "0.1.30",
+      "author": {
+        "name": "Carbium",
+        "url": "https://carbium.sh"
+      },
+      "homepage": "https://carbium.sh",
+      "repository": "https://github.com/carbium-sh/skills",
+      "license": "MIT",
+      "keywords": [
+        "solana",
+        "rpc",
+        "das",
+        "grpc",
+        "webhooks",
+        "swap"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/carbium-sh/skills.git",
+        "path": "plugins/carbium",
+        "sha": "0c6c4a62cd96262a3d9a6ffa9492a01e725d7366"
+      }
     }
   ]
 }
