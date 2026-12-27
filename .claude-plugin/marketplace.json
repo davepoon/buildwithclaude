@@ -9909,6 +9909,31 @@
       "source": "./plugins/leadsets"
     },
     {
+      "name": "linkedcamp",
+      "description": "LinkedIn and email outreach for B2B lead generation agencies: build campaigns and sequences, handle the unified inbox, manage leads, and pull reports through the hosted LinkedCamp remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "LinkedCamp",
+        "url": "https://www.linkedcamp.com"
+      },
+      "repository": "https://github.com/LinkedCamp/linkedcamp-mcp",
+      "homepage": "https://www.linkedcamp.com/mcp",
+      "license": "MIT",
+      "keywords": [
+        "linkedin",
+        "email",
+        "outreach",
+        "campaigns",
+        "sequences",
+        "inbox",
+        "lead-generation",
+        "mcp",
+        "linkedcamp"
+      ],
+      "category": "sales-marketing",
+      "source": "./plugins/linkedcamp"
+    },
+    {
       "name": "llms-txt-seo-auditor",
       "description": "Audits public websites and repositories across 10 Technical SEO and AI-Search readiness checks (/llms.txt, robots.txt AI crawlers, Schema.org JSON-LD, sitemap.xml, SPA Soft-200 fallbacks, and HTTP 403/429/503 WAF challenges) via a scoped single-tool remote HTTP MCP server (/mcp/seo), pinned local CLI, and bundled skill (ai-seo-llms-txt-audit).",
       "version": "1.2.0",

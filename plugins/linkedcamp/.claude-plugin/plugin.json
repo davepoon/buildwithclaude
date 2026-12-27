@@ -1,0 +1,10 @@
+{
+  "name": "linkedcamp",
+  "description": "LinkedIn and email outreach for B2B lead generation agencies: build campaigns and sequences, handle the unified inbox, manage leads, and pull reports through the hosted LinkedCamp remote MCP server.",
+  "version": "1.0.0",
+  "author": {"name": "LinkedCamp", "url": "https://www.linkedcamp.com"},
+  "repository": "https://github.com/LinkedCamp/linkedcamp-mcp",
+  "homepage": "https://www.linkedcamp.com/mcp",
+  "license": "MIT",
+  "keywords": ["linkedin", "email", "outreach", "campaigns", "sequences", "inbox", "lead-generation", "mcp", "linkedcamp"]
+}
