@@ -11506,6 +11506,32 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "evolving-lite",
+      "description": "Stores your corrections and can bring them back before a later tool call, for people who keep telling Claude the same thing. From session 3 on, a prompt hook can save what reads like a correction. From session 10 on, a PreToolUse hook compares each Write, Edit, Bash or Task call with the stored notes and can add up to two that share at least two words. Ships with 20 notes of its own. Also blocks Bash commands on its deny list. Tunes its own delegation settings, which can be turned off. Local Bash and Python 3.10+ scripts, standard library only, no network calls from the hooks, no account. Tested on macOS, Linux and Windows with Git Bash.",
+      "version": "1.1.3",
+      "author": {
+        "name": "PrimeLine AI",
+        "url": "https://primeline.cc"
+      },
+      "homepage": "https://primeline.cc/products/evolving-lite",
+      "repository": "https://github.com/primeline-ai/evolving-lite",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "corrections",
+        "hooks",
+        "learning",
+        "context",
+        "safety"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "primeline-ai/evolving-lite",
+        "sha": "5ff39df109abe742be67bcbd791fac5cfb91950c"
+      }
     }
   ]
 }
