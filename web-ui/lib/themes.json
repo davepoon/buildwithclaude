@@ -1724,5 +1724,18 @@
       "/plugin marketplace add murrrda/snowfall",
       "/plugin install snowfall@murrrda"
     ]
+  },
+  {
+    "slug": "ascii-scenes",
+    "name": "ASCII Scenes",
+    "author": "lawbsterdev",
+    "repo": "lawbsterdev/ascii-scenes",
+    "kind": "desktop",
+    "appearance": "dark",
+    "description": "Ten animated scenes drawn live with text characters, among them a spider in her web, a kraken, a koi pond, a neon city and a T. rex. They follow your cursor, answer clicks and change with tool calls, errors, subagents and the context in use. Switch with /scene.",
+    "preview": "https://raw.githubusercontent.com/lawbsterdev/ascii-scenes/main/media/spider.webp",
+    "install": [
+      "/plugin install ascii-scenes --marketplace lawbsterdev/ascii-scenes"
+    ]
   }
 ]
