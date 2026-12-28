@@ -11506,6 +11506,33 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "socialfetch",
+      "description": "Reads public social media data through the hosted Social Fetch MCP server: profiles, posts, comments, search and video transcripts from TikTok, Instagram, YouTube, X, Reddit, LinkedIn and 82 other platforms. Includes seven research skills. Read-only. OAuth sign-in. 100 free credits, then paid.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Social Fetch",
+        "url": "https://www.socialfetch.dev"
+      },
+      "homepage": "https://www.socialfetch.dev/docs/integrations/mcp",
+      "repository": "https://github.com/social-freak-ltd/skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "mcp",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reddit",
+        "research"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "social-freak-ltd/skills",
+        "sha": "6e9e3c64eaa2ccf477da9d297624f31cac482bad"
+      }
     }
   ]
 }
