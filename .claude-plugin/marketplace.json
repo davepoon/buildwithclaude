@@ -11506,6 +11506,31 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "draftland",
+      "description": "Send a draft from Claude Code to people for review, and carry on with the version they send back. Asks before every upload; reviewers need no account.",
+      "version": "1.0.2",
+      "author": {
+        "name": "Draftland",
+        "url": "https://usedraftland.com"
+      },
+      "homepage": "https://usedraftland.com/agents/",
+      "repository": "https://github.com/joozio/draftland-review",
+      "license": "MIT",
+      "keywords": [
+        "review",
+        "feedback",
+        "writing",
+        "drafts",
+        "collaboration"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "joozio/draftland-review",
+        "sha": "cc44ac619955c2d872ecab95498db9a2df2594bf"
+      }
     }
   ]
 }
