@@ -1,0 +1,23 @@
+{
+  "name": "constructable",
+  "description": "Construction project management for commercial general contractors: look up RFIs, submittals, drawings, specs, daily logs and photos, and update records your role allows, through Constructable's hosted remote MCP server.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Constructable",
+    "url": "https://constructable.ai"
+  },
+  "repository": "https://github.com/constructable-ai/mcp",
+  "homepage": "https://constructable.ai/api-docs/mcp",
+  "license": "MIT",
+  "keywords": [
+    "construction",
+    "construction-management",
+    "general-contractor",
+    "project-management",
+    "rfi",
+    "submittals",
+    "daily-logs",
+    "mcp",
+    "constructable"
+  ]
+}
