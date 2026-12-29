@@ -11509,7 +11509,7 @@
     },
     {
       "name": "flatkey",
-      "description": "Make and edit images and make videos with Seedance, Kling, Wan, Seedream and more through Flatkey's hosted MCP server. You sign in through your browser, there is no API key to copy. One skill plans the job, takes the price from Flatkey's public price list, and waits for your yes before the first paid call. Listing models and checking the balance is free. Generations are paid from a prepaid Flatkey balance.",
+      "description": "Make and edit images (Nano Banana 3, GPT Image, Seedream) and make videos (Seedance, Kling, Wan) through the hosted MCP server of Flatkey, an AI infrastructure platform. You sign in through your browser, there is no API key to copy. One skill plans the job, takes the price from Flatkey's public price list, and waits for your yes before the first paid call. Listing models and checking the balance is free. Generations are paid from a prepaid Flatkey balance.",
       "version": "0.3.1",
       "author": {
         "name": "Flatkey",
