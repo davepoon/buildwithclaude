@@ -11506,6 +11506,31 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "make-no-deployment-mistakes",
+      "description": "Before a pull request, a merge request or a deploy, runs the few tests that went red in this repo lately and tells Claude which one to fix. Learns from CI logs and from red test runs in the session. Does nothing in a repo until you turn it on there. Plain Node, no dependencies, no telemetry.",
+      "version": "1.0.2",
+      "author": {
+        "name": "magestican",
+        "url": "https://github.com/magestican"
+      },
+      "homepage": "https://github.com/magestican/make-no-deployment-mistakes",
+      "repository": "https://github.com/magestican/make-no-deployment-mistakes",
+      "license": "MIT",
+      "keywords": [
+        "tests",
+        "ci",
+        "deploy",
+        "pull-request",
+        "hooks"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "magestican/make-no-deployment-mistakes",
+        "sha": "17fae5f8250e2dc8363690729bd59b0035681b87"
+      }
     }
   ]
 }
