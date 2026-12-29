@@ -11506,6 +11506,33 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "never-twice",
+      "description": "Remembers a shell command that failed because the command itself was wrong (a wrong option, path, quoting or program name), the error, and the command that worked afterwards. Before Claude runs the same mistake again, a hook stops it once and shows what worked; the same command sent once more runs. Failing tests, build errors and empty searches are never learned. Also tells Claude when zsh did not run a part of a command because an unquoted * matched no file. Covers the Bash and PowerShell tools, English error messages. Lessons stay in the plugin store on your computer, with common key and password formats replaced. No network calls, no account. Tried on Windows 11 only. Public code under PolyForm Shield, not an open-source licence.",
+      "version": "0.2.1",
+      "author": {
+        "name": "Mohamed Gabr",
+        "url": "https://github.com/mgabr55"
+      },
+      "homepage": "https://github.com/mgabr55/never-twice",
+      "repository": "https://github.com/mgabr55/never-twice",
+      "license": "PolyForm-Shield-1.0.0",
+      "keywords": [
+        "shell",
+        "mistakes",
+        "memory",
+        "hooks",
+        "bash",
+        "powershell",
+        "zsh"
+      ],
+      "category": "hooks",
+      "source": {
+        "source": "github",
+        "repo": "mgabr55/never-twice",
+        "sha": "6ff8069f96b6fba326f38ff433feabaf09ff3611"
+      }
     }
   ]
 }
