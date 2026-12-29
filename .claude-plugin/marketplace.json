@@ -11506,6 +11506,34 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "birdeye",
+      "description": "Official Birdeye Data plugin: onchain research skills for token due diligence, holder analysis, wallet scoring, smart money and trending tokens, plus the hosted read-only Birdeye MCP server (https://mcp.birdeye.so/mcp). Needs a Birdeye API key in BIRDEYE_API_KEY; the skills also need birdeye-cli. Each skill estimates its credit cost before a live call.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Birdeye",
+        "url": "https://birdeye.so/data-api"
+      },
+      "homepage": "https://data.birdeye.so/docs",
+      "repository": "https://github.com/birdeye-so/birdeye-data-ai",
+      "license": "MIT",
+      "keywords": [
+        "birdeye",
+        "onchain-data",
+        "solana",
+        "evm",
+        "crypto",
+        "market-data",
+        "mcp"
+      ],
+      "category": "finance",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/birdeye-so/birdeye-data-ai.git",
+        "path": "packages/birdeye-skills",
+        "sha": "c3d952ef6f39fe49db391f294629efba205fbe83"
+      }
     }
   ]
 }
