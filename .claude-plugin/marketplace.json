@@ -11506,6 +11506,34 @@
         "repo": "FeedMCP/claude-feedmcp",
         "sha": "b6d11fe505ba59b6b4db4019b6a0d404aee9b1c4"
       }
+    },
+    {
+      "name": "lookbk",
+      "description": "38 free visual skills from Lookbk: a kinetic title video, an 8-bit promo video, a Swiss-grid slide deck, link-preview images, a blueprint architecture diagram, two landing pages, 24 kits for website sections and pages (pricing, FAQ, testimonials, footer, booking, a shop, a portfolio and more) and seven animated hero sections. Each renders on the user's machine with Node.js, Chrome or FFmpeg. No hooks, no MCP server, no account, no API key and no AI model calls.",
+      "version": "1.3.3",
+      "author": {
+        "name": "Lookbk",
+        "url": "https://lookbk.dev"
+      },
+      "homepage": "https://github.com/lookbkdev/lookbk-skills",
+      "repository": "https://github.com/lookbkdev/lookbk-skills",
+      "license": "MIT",
+      "keywords": [
+        "design",
+        "video",
+        "slides",
+        "landing-page",
+        "hero-section",
+        "website-sections",
+        "og-image",
+        "architecture-diagram"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "lookbkdev/lookbk-skills",
+        "sha": "6042d446743d39bc3ea3aff009e110460e3ea16c"
+      }
     }
   ]
 }
