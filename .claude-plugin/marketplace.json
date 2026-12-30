@@ -11963,6 +11963,37 @@
         "repo": "lookbkdev/lookbk-skills",
         "sha": "6042d446743d39bc3ea3aff009e110460e3ea16c"
       }
+    },
+    {
+      "name": "seq00",
+      "description": "Connect Claude to a SEQ00 studio for film and VFX production tracking: projects, episodes, shots, versions, approvals, timeline notes, comments, shoot days and call sheets, crew and equipment, budgets, costs, todos, leaves and work sessions. Remote MCP server with OAuth sign-in and 71 tools (28 read, 43 write). Add a video from a public URL, a one-time upload link or inline base64; approve or request changes on versions; create revocable client review and share links; manage shoot days and the studio's read-only daily agent. Writes happen only when you ask, and permissions follow the signed-in studio role.",
+      "version": "1.3.5",
+      "author": {
+        "name": "Can Deniz Erün",
+        "url": "https://seq00.com"
+      },
+      "homepage": "https://seq00.com/en/panel",
+      "repository": "https://github.com/candenizerun/seq00-claude-plugin",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "seq00",
+        "film",
+        "vfx",
+        "video-production",
+        "production-tracking",
+        "shot-tracking",
+        "post-production",
+        "review",
+        "call-sheet",
+        "budget",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "candenizerun/seq00-claude-plugin",
+        "sha": "6e72ff950c05bd4730516a1a6ee39f7a84b3fc84"
+      }
     }
   ]
 }
