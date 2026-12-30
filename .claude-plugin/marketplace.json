@@ -11994,6 +11994,30 @@
         "repo": "candenizerun/seq00-claude-plugin",
         "sha": "6e72ff950c05bd4730516a1a6ee39f7a84b3fc84"
       }
+    },
+    {
+      "name": "info-plus",
+      "description": "A Claude Code mod that shows usage and saved prompts above the message box, with prompt repeat and fill-in blanks.",
+      "version": "0.8.0",
+      "author": {
+        "name": "Liminality Visions",
+        "url": "https://github.com/Liminality-Visions"
+      },
+      "homepage": "https://github.com/Liminality-Visions/Info-Plus-for-Claude",
+      "repository": "https://github.com/Liminality-Visions/Info-Plus-for-Claude",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "usage",
+        "prompts",
+        "productivity"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "Liminality-Visions/Info-Plus-for-Claude",
+        "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
+      }
     }
   ]
 }
