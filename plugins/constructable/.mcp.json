@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "constructable": {
+      "type": "http",
+      "url": "https://api.constructable.ai/mcp"
+    }
+  }
+}
