@@ -4052,8 +4052,8 @@
     },
     {
       "name": "hiway-kit",
-      "description": "Discipline kit for coding agents: plan files with executable done-criteria, an automated develop-and-validate pipeline, adversarial code review with a security scan, and a completion gate that judges \"done\" by command output. 15 skills, 15 subagents and 5 Python hooks (session-start rule injection, sensitive-path guard, ruff/prettier auto-format, Stop-time lint and test run). No network calls, no MCP servers.",
-      "version": "5.5.1",
+      "description": "Discipline kit for coding agents: plan files with executable done-criteria, an automated develop-and-validate pipeline, adversarial code review with a security scan, and a completion gate that judges \"done\" by command output. 18 skills, 15 subagents and 5 Python hooks (session-start rule injection, sensitive-path guard, ruff/prettier auto-format, Stop-time lint and test run). No MCP servers; the kit's own code makes no network calls.",
+      "version": "5.11.0",
       "author": {
         "name": "This-HW",
         "url": "https://github.com/This-HW"
@@ -4074,7 +4074,7 @@
         "source": "git-subdir",
         "url": "https://github.com/This-HW/hiway-kit.git",
         "path": "plugins/common",
-        "sha": "0d9bef8a9c052b695546ae4831006acada861963"
+        "sha": "cb798e9457774fca9fa801a0bac2a14a0184a5ba"
       }
     },
     {
