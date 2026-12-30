@@ -7304,6 +7304,32 @@
       }
     },
     {
+      "name": "tenno-ledger",
+      "description": "Warframe trading analytics for Claude, from tennoledger.com: item price trends, Prime sets whole or by parts, expected value of relics, ducats, riven asking-price statistics, drop locations, crafting, guides and price alerts on the user's own account. One Markdown skill and the hosted Tenno Ledger MCP server (https://warframe.digitalshopuy.com/mcp): 22 read-only tools, no hooks, no scripts. Works without a key for 40 tool calls a day; an optional free key raises the limit and adds the alert tools. The arguments of each tool call, and the key if set, are sent to that server. Fan-made, not affiliated with Digital Extremes or warframe.market.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Tenno Ledger",
+        "url": "https://tennoledger.com"
+      },
+      "homepage": "https://tennoledger.com/developers",
+      "repository": "https://github.com/eduair94/warframe",
+      "license": "MIT",
+      "keywords": [
+        "warframe",
+        "gaming",
+        "trading",
+        "prices",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/eduair94/warframe.git",
+        "path": "plugins/tenno-ledger",
+        "sha": "f4b0d1e2458512f7788b1c64518fd23b4fb5cb28"
+      }
+    },
+    {
       "name": "trama",
       "description": "Mental health in Uruguay for Claude, from tramasalud.uy: free help lines, public and private services, benefits and paperwork, patient rights and the mental health law, registered psychiatrists, research, official figures, government commitments and news, each with its source. Informs, does not diagnose or recommend treatment; help lines come first when somebody may be in danger. One Markdown skill and the hosted Trama MCP server (https://tramasalud.uy/mcp): 13 read-only tools, no key, no account, no cost, no hooks, no scripts. The words of each tool call are sent to that server, which does not store them.",
       "version": "1.0.0",
