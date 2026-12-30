@@ -6,17 +6,17 @@ allowed-tools: Read, Glob, Grep
 model: haiku
 ---
 
-# Vulnetix Vulnerability Dashboard
+# Vulnesis Vulnerability Dashboard
 
-This skill reads `.vulnetix/memory.yaml` and displays a comprehensive vulnerability status report. It is read-only and does not modify any files.
+This skill reads `.vulnesis/memory.yaml` and displays a comprehensive vulnerability status report. It is read-only and does not modify any files.
 
 ## Workflow
 
 ### Step 1: Load Memory
 
-1. Use **Glob** to check if `.vulnetix/memory.yaml` exists in the repo root
+1. Use **Glob** to check if `.vulnesis/memory.yaml` exists in the repo root
 2. If it does not exist, display: **"No vulnerability data found. Run `/vulnetix:vuln <package>` or `/vulnetix:exploits-search` to start tracking."** and stop.
-3. Use **Read** to load the full contents of `.vulnetix/memory.yaml`
+3. Use **Read** to load the full contents of `.vulnesis/memory.yaml`
 
 ### Step 2: Parse and Categorize
 
@@ -37,7 +37,7 @@ From the `manifests:` section, collect manifest tracking info.
 ### Step 3: Display Summary Header
 
 ```
-Vulnetix Security Dashboard
+Vulnesis Security Dashboard
 ============================
 Open: <N> (<X> vulnerable, <Y> investigating)
 Resolved: <N> (<X> fixed, <Y> not affected, <Z> risk-accepted, <W> deferred)

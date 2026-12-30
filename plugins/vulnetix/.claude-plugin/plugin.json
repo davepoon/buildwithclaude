@@ -1,12 +1,12 @@
 {
   "name": "vulnetix",
-  "version": "1.0.0",
-  "description": "Vulnerability intelligence and remediation skills for Claude Code — 7 skills for exploit analysis, fix proposals, scoring, exploits, and package security via the Vulnetix VDB API",
+  "version": "1.0.1",
+  "description": "Vulnerability intelligence and remediation skills for Claude Code — 7 skills for exploit analysis, fix proposals, scoring, exploits, and package security via the Vulnesis VDB API",
   "author": {
-    "name": "Vulnetix",
-    "url": "https://github.com/Vulnetix"
+    "name": "Vulnesis",
+    "url": "https://www.vulnes.is"
   },
-  "repository": "https://github.com/Vulnetix/claude-code-plugin",
+  "repository": "https://github.com/Vulnesis/strix-ai-coding-assistant",
   "license": "Apache-2.0",
   "keywords": [
     "security",

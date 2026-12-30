@@ -7,7 +7,7 @@ allowed-tools: Bash, Read, Glob, Grep, Edit, Write, WebFetch
 model: sonnet
 ---
 
-# Vulnetix Fix Intelligence Skill
+# Vulnesis Fix Intelligence Skill
 
 This skill fetches fix intelligence for a vulnerability and proposes concrete, actionable remediation steps for the current repository.
 
@@ -33,12 +33,12 @@ graph LR
 ```
 ````
 
-**If `uv` is available**, richer visualizations can be generated with Python (matplotlib, plotly) and saved to `.vulnetix/`:
+**If `uv` is available**, richer visualizations can be generated with Python (matplotlib, plotly) and saved to `.vulnesis/`:
 ```bash
 command -v uv &>/dev/null && uv run --with matplotlib python3 -c '
 import matplotlib.pyplot as plt
 # ... generate chart ...
-plt.savefig(".vulnetix/chart.png", dpi=150, bbox_inches="tight")
+plt.savefig(".vulnesis/chart.png", dpi=150, bbox_inches="tight")
 '
 ```
 When Python charts are generated, display them inline and keep the Mermaid version as a text fallback.
@@ -123,15 +123,15 @@ Fix Target: <version> (source: <registry|distro <name> <version>|commit <hash>>)
 Safe Harbour: <score> (<High|Reasonable|Low> confidence)
 ```
 
-## Vulnerability Memory File (.vulnetix/memory.yaml)
+## Vulnerability Memory File (.vulnesis/memory.yaml)
 
-This skill maintains a `.vulnetix/memory.yaml` file in the repository root that tracks all vulnerability encounters, decisions, and fix outcomes across sessions. **You MUST read this file at the start of every invocation and update it after every action.**
+This skill maintains a `.vulnesis/memory.yaml` file in the repository root that tracks all vulnerability encounters, decisions, and fix outcomes across sessions. **You MUST read this file at the start of every invocation and update it after every action.**
 
 ### Schema
 
 ```yaml
-# .vulnetix/memory.yaml
-# Auto-maintained by Vulnetix Claude Code Plugin
+# .vulnesis/memory.yaml
+# Auto-maintained by Vulnesis Claude Code Plugin
 # Do not remove — tracks vulnerability decisions, manifest scans, and fix history
 
 schema_version: 1
@@ -141,7 +141,7 @@ manifests:                                # Tracked manifest files and SBOM scan
     ecosystem: npm
     last_scanned: "2024-01-15T10:30:00Z"  # ISO 8601 UTC
     sbom_generated: true
-    sbom_path: ".vulnetix/scans/package.json.20240115T103000Z.cdx.json"
+    sbom_path: ".vulnesis/scans/package.json.20240115T103000Z.cdx.json"
     vuln_count: 3                         # Vulnerabilities found in last scan
     scan_source: hook                     # hook | fix | exploits | package-search
   services--api--go.mod:
@@ -149,7 +149,7 @@ manifests:                                # Tracked manifest files and SBOM scan
     ecosystem: go
     last_scanned: "2024-01-15T10:31:00Z"
     sbom_generated: true
-    sbom_path: ".vulnetix/scans/services--api--go.mod.20240115T103100Z.cdx.json"
+    sbom_path: ".vulnesis/scans/services--api--go.mod.20240115T103100Z.cdx.json"
     vuln_count: 0
     scan_source: hook
 vulnerabilities:
@@ -162,7 +162,7 @@ vulnerabilities:
       date: "2024-01-15T10:30:00Z"      # ISO 8601 UTC
       source: manifest                   # manifest | lockfile | sbom | scan | user | hook
       file: pom.xml                      # The manifest where it was found
-      sbom: .vulnetix/scans/pom.xml.cdx.json  # CycloneDX v1.7 SBOM (when produced by scan/hook)
+      sbom: .vulnesis/scans/pom.xml.cdx.json  # CycloneDX v1.7 SBOM (when produced by scan/hook)
     versions:
       current: "2.14.1"
       current_source: "lockfile: pom.xml"
@@ -197,7 +197,7 @@ vulnerabilities:
       - url: "https://exploit-db.com/exploits/12345"
         source: exploitdb
         type: poc
-        local_path: ".vulnetix/pocs/CVE-2021-44228/exploit_12345.py"
+        local_path: ".vulnesis/pocs/CVE-2021-44228/exploit_12345.py"
         fetched_date: "2024-01-15T10:35:00Z"
         verified: true
         analysis: "RCE via JNDI lookup, network vector, no auth"
@@ -505,7 +505,7 @@ When the memory file contains an entry for the current vuln ID (or any of its al
 Before anything else:
 
 **0a. Load memory file:**
-1. Use **Glob** to search for `.vulnetix/memory.yaml` in the repo root
+1. Use **Glob** to search for `.vulnesis/memory.yaml` in the repo root
 2. If it exists, use **Read** to load it
 3. Check if the current vuln ID (from `$ARGUMENTS`) or any known aliases appear in the file
 4. If a prior entry exists:
@@ -518,7 +518,7 @@ Before anything else:
 5. If no prior entry exists, proceed normally — a new entry will be created in Step 8.
 
 **0b. Check for existing CycloneDX SBOMs:**
-1. Use **Glob** for `.vulnetix/scans/*.cdx.json`
+1. Use **Glob** for `.vulnesis/scans/*.cdx.json`
 2. If SBOMs exist, scan them for the current vuln ID — this provides pre-existing context about which manifests surfaced this vulnerability and what component versions were scanned
 3. Reference the SBOM path in the memory entry's `discovery.sbom` field when creating or updating entries
 
@@ -577,11 +577,11 @@ Before anything else:
 
 ### Step 1: Fetch Fix Data
 
-Run the Vulnetix VDB fixes command for both V1 and V2 endpoints:
+Run the Vulnesis VDB fixes command for both V1 and V2 endpoints:
 
 ```bash
-vulnetix vdb fixes "$ARGUMENTS" -o json
-vulnetix vdb fixes "$ARGUMENTS" -o json -V v2
+vulnesis vdb fixes "$ARGUMENTS" -o json
+vulnesis vdb fixes "$ARGUMENTS" -o json -V v2
 ```
 
 **V1 response** (basic fixes):
@@ -633,8 +633,8 @@ vulnetix vdb fixes "$ARGUMENTS" -o json -V v2
 Get additional context about the vulnerability:
 
 ```bash
-vulnetix vdb vuln "$ARGUMENTS" -o json
-vulnetix vdb affected "$ARGUMENTS" -o json -V v2
+vulnesis vdb vuln "$ARGUMENTS" -o json
+vulnesis vdb affected "$ARGUMENTS" -o json -V v2
 ```
 
 Extract:
@@ -649,7 +649,7 @@ You MUST perform a thorough scan that goes beyond the current working directory.
 
 #### 3a-pre: Check for Cached SBOMs
 
-Before scanning, check the `manifests` section of `.vulnetix/memory.yaml` for recently scanned files. If a manifest was scanned by the pre-commit hook (or a prior skill invocation) within the last 24 hours (`last_scanned` timestamp), read the cached SBOM from `sbom_path` instead of re-scanning. This avoids redundant API calls. If the SBOM file is missing or stale, proceed with a fresh scan.
+Before scanning, check the `manifests` section of `.vulnesis/memory.yaml` for recently scanned files. If a manifest was scanned by the pre-commit hook (or a prior skill invocation) within the last 24 hours (`last_scanned` timestamp), read the cached SBOM from `sbom_path` instead of re-scanning. This avoids redundant API calls. If the SBOM file is missing or stale, proceed with a fresh scan.
 
 #### 3a: Find All Manifest and Lockfiles
 
@@ -919,12 +919,12 @@ mvn test             # Maven
 
 2. **Re-scan for the vulnerability and persist the CycloneDX SBOM:**
 ```bash
-mkdir -p .vulnetix/scans
-vulnetix scan --file <manifest> -f cdx17 > .vulnetix/scans/<sanitized-manifest>.cdx.json
+mkdir -p .vulnesis/scans
+vulnesis scan --path <manifest directory> -f cdx17 > .vulnesis/scans/<sanitized-manifest>.cdx.json
 ```
    - Use the same naming convention as the pre-commit hook: replace `/` with `--` in the manifest path
-   - This overwrites any prior SBOM for the same manifest, so `.vulnetix/scans/` always has the latest scan
-   - Update the `discovery.sbom` field in `.vulnetix/memory.yaml` to point to this file
+   - This overwrites any prior SBOM for the same manifest, so `.vulnesis/scans/` always has the latest scan
+   - Update the `discovery.sbom` field in `.vulnesis/memory.yaml` to point to this file
 
 3. **Report results** including all version details:
 ```
@@ -945,7 +945,7 @@ If the scan still shows the vulnerability, explain that it may be a transitive d
 
 ### Step 8: Update Vulnerability Memory
 
-After **every** action in this skill — whether a fix was applied, the user made a decision, or new information was discovered — update `.vulnetix/memory.yaml`.
+After **every** action in this skill — whether a fix was applied, the user made a decision, or new information was discovered — update `.vulnesis/memory.yaml`.
 
 #### 8a: Create or Update the Entry
 
@@ -961,7 +961,7 @@ Use **Read** to load the current file (if it exists), then use **Write** to upda
       date: "<current ISO 8601 UTC timestamp>"
       source: <manifest|lockfile|sbom|scan|user|hook>
       file: <file where found, or null>
-      sbom: <.vulnetix/scans/<manifest>.cdx.json, or null>
+      sbom: <.vulnesis/scans/<manifest>.cdx.json, or null>
     versions:
       current: "<detected version>"
       current_source: "<how version was determined>"
@@ -1050,7 +1050,7 @@ If the VDB response reveals that this vuln ID has aliases (e.g., a CVE maps to a
 
 #### 8g: Update Manifests Section
 
-If any manifest files were scanned during this fix workflow (Step 3 or Step 7), update the `manifests` section of `.vulnetix/memory.yaml`:
+If any manifest files were scanned during this fix workflow (Step 3 or Step 7), update the `manifests` section of `.vulnesis/memory.yaml`:
 - For each scanned manifest: set `last_scanned` to current timestamp, `vuln_count` to the result, `scan_source: fix`
 - If a new CycloneDX SBOM was generated, set `sbom_generated: true` and update `sbom_path`
 - If a manifest was discovered that isn't already tracked, add a new entry with its `path`, `ecosystem`, and scan metadata
@@ -1066,13 +1066,13 @@ GitHub security sync: Dependabot <state>, CodeQL <N alerts>, Secret scanning <N 
 
 ## Error Handling
 
-- If `vulnetix vdb fixes` returns no results, inform the user that no official fix is available yet and suggest workarounds or monitoring. Still record the vuln in `.vulnetix/memory.yaml` with `status: under_investigation`.
+- If `vulnesis vdb fixes` returns no results, inform the user that no official fix is available yet and suggest workarounds or monitoring. Still record the vuln in `.vulnesis/memory.yaml` with `status: under_investigation`.
 - If the package is not found in the repository, confirm with the user whether it's a transitive dependency. Record as `status: not_affected`, `justification: component_not_present` if confirmed absent.
 - If manifest format is complex (Gradle, multi-module Maven), ask the user which file to edit
 - If breaking changes are expected, warn the user and recommend testing thoroughly
 - If version cannot be determined from any source, report "Unknown" with an explanation and ask the user to provide it
 - If dry-run fails, restore backups and report the conflict
-- If `.vulnetix/memory.yaml` cannot be written (permissions, etc.), warn the user but do not block the fix workflow
+- If `.vulnesis/memory.yaml` cannot be written (permissions, etc.), warn the user but do not block the fix workflow
 
 ## Security Notes
 
@@ -1087,4 +1087,4 @@ GitHub security sync: Dependabot <state>, CodeQL <N alerts>, Secret scanning <N 
 
 - If exploits are known, suggest running `/vulnetix:exploits $ARGUMENTS` first to understand impact
 - After fixing, suggest re-running `/vulnetix:package-search` if adding new dependencies as alternatives
-- The `/vulnetix:exploits` and `/vulnetix:package-search` skills also read and contribute to `.vulnetix/memory.yaml` — decisions made in any skill are visible to all others
+- The `/vulnetix:exploits` and `/vulnetix:package-search` skills also read and contribute to `.vulnesis/memory.yaml` — decisions made in any skill are visible to all others

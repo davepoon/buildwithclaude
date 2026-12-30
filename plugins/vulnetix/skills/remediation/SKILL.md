@@ -7,15 +7,15 @@ allowed-tools: Bash, Read, Glob, Grep, Edit, Write
 model: sonnet
 ---
 
-# Vulnetix Remediation Plan Skill
+# Vulnesis Remediation Plan Skill
 
 This skill generates a comprehensive, context-aware remediation plan for a specific vulnerability using the VDB V2 remediation API. It auto-detects your repository's ecosystem, package manager, installed versions, container images, and OS to provide targeted fix guidance including registry upgrades, source patches, distribution advisories, workarounds, CWE-specific remediation strategies, and verification commands.
 
 **How this differs from `/vulnetix:fix`:** The existing `/vulnetix:fix` skill fetches V1 fix data and proposes manual manifest edits. This skill uses the V2 `remediation plan` endpoint which provides **context-aware** guidance (ecosystem, version, OS, container), **CWE remediation strategies**, **CrowdSec threat intelligence** (live exploitation data), **workaround effectiveness scoring**, **SSVC decision support**, and **verification commands** per package manager.
 
-## Vulnerability Memory (.vulnetix/memory.yaml)
+## Vulnerability Memory (.vulnesis/memory.yaml)
 
-This skill reads and updates the `.vulnetix/memory.yaml` file in the repository root. This file is shared with `/vulnetix:fix`, `/vulnetix:exploits`, `/vulnetix:package-search`, `/vulnetix:vuln`, and `/vulnetix:exploits-search`.
+This skill reads and updates the `.vulnesis/memory.yaml` file in the repository root. This file is shared with `/vulnetix:fix`, `/vulnetix:exploits`, `/vulnetix:package-search`, `/vulnetix:vuln`, and `/vulnetix:exploits-search`.
 
 ### Schema
 
@@ -25,9 +25,9 @@ The canonical schema is defined in `/vulnetix:fix`. This skill updates base fiel
 
 **At the start of every invocation:**
 
-1. Use **Glob** to check if `.vulnetix/memory.yaml` exists in the repo root
+1. Use **Glob** to check if `.vulnesis/memory.yaml` exists in the repo root
 2. If it exists, use **Read** to load it and check for the vuln ID or aliases
-3. Use **Glob** for `.vulnetix/scans/*.cdx.json` -- cross-reference for component data
+3. Use **Glob** for `.vulnesis/scans/*.cdx.json` -- cross-reference for component data
 4. If a prior entry exists, display:
    ```
    Previously seen: <vulnId> -- <developer-friendly status> (as of <date>)
@@ -64,14 +64,14 @@ When `gh` CLI is available (check with `gh auth status 2>/dev/null`), query Depe
 
 ### Step 1: Load Memory and Detect Repository Context
 
-1. Load `.vulnetix/memory.yaml` as described above
+1. Load `.vulnesis/memory.yaml` as described above
 2. Use **Glob** to detect manifest files and determine:
    - **Ecosystem** -- npm, pypi, maven, go, cargo, rubygems, packagist
    - **Package manager** -- npm, yarn, pnpm, pip, poetry, uv, cargo, go, maven, gradle, bundler, composer
 3. If the vuln ID is already in memory with a `package` field, use that package name
 4. If not, run a quick lookup to get affected products:
    ```bash
-   vulnetix vdb vuln "$ARGUMENTS" -o json
+   vulnesis vdb vuln "$ARGUMENTS" -o json
    ```
    Extract affected package names and ecosystems from the response.
 5. For each affected package found in the repo, detect the installed version using the priority chain: lockfile --> manifest --> installed artifacts --> unknown
@@ -101,10 +101,10 @@ If no package context can be determined (no manifests, no memory), run the comma
 ### Step 3: Execute Remediation Plan Query
 
 ```bash
-vulnetix vdb remediation plan "$ARGUMENTS" -V v2 --include-guidance --include-verification-steps -o json [context flags]
+vulnesis vdb remediation plan "$ARGUMENTS" -V v2 --include-guidance --include-verification-steps -o json [context flags]
 ```
 
-**CLI Reference** (from `vulnetix vdb remediation plan` docs):
+**CLI Reference** (from `vulnesis vdb remediation plan` docs):
 
 | Flag | Type | Description |
 |------|------|-------------|
@@ -126,20 +126,20 @@ vulnetix vdb remediation plan "$ARGUMENTS" -V v2 --include-guidance --include-ve
 Examples:
 ```bash
 # Basic remediation plan
-vulnetix vdb remediation plan CVE-2021-44228 -V v2 --include-guidance --include-verification-steps -o json
+vulnesis vdb remediation plan CVE-2021-44228 -V v2 --include-guidance --include-verification-steps -o json
 
 # With full package context
-vulnetix vdb remediation plan CVE-2021-44228 -V v2 \
+vulnesis vdb remediation plan CVE-2021-44228 -V v2 \
   --ecosystem maven --package-name log4j-core --current-version 2.14.1 \
   --package-manager maven --include-guidance --include-verification-steps -o json
 
 # Using PURL
-vulnetix vdb remediation plan CVE-2021-44228 -V v2 \
+vulnesis vdb remediation plan CVE-2021-44228 -V v2 \
   --purl "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1" \
   --include-guidance --include-verification-steps -o json
 
 # With container context
-vulnetix vdb remediation plan CVE-2024-XXXXX -V v2 \
+vulnesis vdb remediation plan CVE-2024-XXXXX -V v2 \
   --ecosystem npm --package-name express --current-version 4.17.1 \
   --container-image "node:18-alpine" --include-guidance --include-verification-steps -o json
 ```
@@ -252,7 +252,7 @@ Based on the remediation plan, present concrete actions:
 3. **If workaround only:** Present the workaround steps with effectiveness score. Note: "No patch available yet -- workaround is interim mitigation."
 4. **If distribution patch:** Provide the package manager command (e.g., `apt-get update && apt-get install --only-upgrade <package>`)
 5. **Test commands:** Suggest running tests after applying the fix
-6. **Re-scan:** Suggest `vulnetix vdb vuln <vuln-id>` to verify the fix resolved the vulnerability
+6. **Re-scan:** Suggest `vulnesis vdb vuln <vuln-id>` to verify the fix resolved the vulnerability
 7. **Rollback guidance:** If the fix introduces breaking changes, note the backup/rollback approach
 
 **Cross-references:**
@@ -281,11 +281,11 @@ Based on the remediation plan, present concrete actions:
 
 ## Error Handling
 
-- If `vulnetix vdb remediation plan` returns an error, fall back to `vulnetix vdb fixes "$ARGUMENTS" -o json` (V1 endpoint) and present basic fix data. Note that V2 enrichment (workarounds, CWE guidance, verification steps) is unavailable.
+- If `vulnesis vdb remediation plan` returns an error, fall back to `vulnesis vdb fixes "$ARGUMENTS" -o json` (V1 endpoint) and present basic fix data. Note that V2 enrichment (workarounds, CWE guidance, verification steps) is unavailable.
 - If the vuln ID is not found, suggest checking the format and provide examples
 - If no package context can be determined from the repo, run without context flags and note that guidance is generic rather than repo-specific
 - If no fixes, workarounds, or patches are available, state clearly: "No remediation options are currently available for this vulnerability. Consider risk acceptance or component removal."
-- If `.vulnetix/memory.yaml` cannot be written, warn but do not block
+- If `.vulnesis/memory.yaml` cannot be written, warn but do not block
 
 ## Important Reminders
 
@@ -296,6 +296,6 @@ Based on the remediation plan, present concrete actions:
 5. Version source transparency is mandatory -- always disclose how the current version was determined
 6. **CrowdSec data is live threat intelligence** -- if sightings are active, flag prominently
 7. The `agent_prompt` field in the response contains AI-optimized context -- use it to inform your analysis but do not display it raw to the user
-8. **Always update `.vulnetix/memory.yaml`** after generating the plan
+8. **Always update `.vulnesis/memory.yaml`** after generating the plan
 9. If Dependabot already has a PR for this fix, prefer merging that PR over manual edits
 10. The V2 remediation endpoint is the most comprehensive single endpoint -- it aggregates data from registry fixes, source fixes, distribution patches, workarounds, CWE guidance, and KEV data into one response
