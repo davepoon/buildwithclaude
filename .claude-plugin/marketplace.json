@@ -12018,6 +12018,35 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "fieldgrid",
+      "description": "Key-free remote MCP server (18 read-only public web data tools: App Store, Google Play, Shopify, Chrome Web Store, Greenhouse/Lever/Ashby ATS jobs, YC, HN, Bluesky) plus 3 Agent Skills.",
+      "version": "0.1.7",
+      "author": {
+        "name": "FieldGrid",
+        "url": "https://github.com/fieldgridapi"
+      },
+      "homepage": "https://fieldgrid-mcp.pages.dev",
+      "repository": "https://github.com/fieldgridapi/fieldgrid-mcp",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "web-data",
+        "app-store",
+        "google-play",
+        "shopify",
+        "ats-jobs",
+        "ycombinator",
+        "hacker-news",
+        "bluesky"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "fieldgridapi/fieldgrid-mcp",
+        "sha": "7f360841866547c8023d482c3da34736e5eb21df"
+      }
     }
   ]
 }
