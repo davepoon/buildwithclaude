@@ -12018,6 +12018,36 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "mobile-design-skills",
+      "description": "Mobile design skills for iOS Liquid Glass and Android Material 3 Expressive interfaces that don't look AI-generated.",
+      "version": "1.0.3",
+      "author": {
+        "name": "Ivan Magda",
+        "url": "https://github.com/ivan-magda"
+      },
+      "homepage": "https://github.com/ivan-magda/mobile-design-skills",
+      "repository": "https://github.com/ivan-magda/mobile-design-skills",
+      "license": "MIT",
+      "keywords": [
+        "mobile",
+        "design",
+        "ios",
+        "android",
+        "swiftui",
+        "uikit",
+        "jetpack-compose",
+        "liquid-glass",
+        "material-3-expressive"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ivan-magda/mobile-design-skills.git",
+        "path": "plugin",
+        "sha": "441999e0a438b9cd7e375540b9ff7f6d98934d40"
+      }
     }
   ]
 }
