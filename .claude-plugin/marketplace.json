@@ -11675,6 +11675,33 @@
         "path": "plugins/flatkey",
         "sha": "98697af12ec826255e4a0af9c4891d6a8701f111"
       }
+    },
+    {
+      "name": "fontsona",
+      "description": "Connects Claude Code to Fontsona, so the pages, slides and documents it builds use fonts and type settings you chose instead of a default. The hosted MCP server returns CSS with a matched font for Chinese, Japanese, Korean, Cyrillic, Arabic, Devanagari or Thai text, and checks a text for characters the font lacks. Needs a free Fontsona account (OAuth sign-in in the browser, no API key). One remote server: no skills, hooks, commands or scripts.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Fontsona",
+        "url": "https://fontsona.ai"
+      },
+      "homepage": "https://fontsona.ai/docs/",
+      "repository": "https://github.com/ChiZhangcn/fontsona-plugin",
+      "license": "MIT",
+      "keywords": [
+        "fonts",
+        "typography",
+        "font-pairing",
+        "brand-fonts",
+        "web-fonts",
+        "css",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "ChiZhangcn/fontsona-plugin",
+        "sha": "d1f0c3a93ca20df5dd489749375b7195ec12d6d9"
+      }
     }
   ]
 }
