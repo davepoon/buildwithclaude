@@ -12018,6 +12018,35 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "close-knit",
+      "description": "Find where to live in England: areas ranked for your budget, commute and schools, and how a price or rent compares locally. A guided find-a-home skill plus the Close Knit remote MCP server (https://getcloseknit.com/mcp, no auth), on official open data with sources on every answer. London in depth. Free, no sign-in.",
+      "version": "0.9.3",
+      "author": {
+        "name": "Close Knit",
+        "url": "https://getcloseknit.com"
+      },
+      "homepage": "https://getcloseknit.com/agents",
+      "repository": "https://github.com/bmsdave/getcloseknit",
+      "keywords": [
+        "england",
+        "london",
+        "housing",
+        "home-search",
+        "property",
+        "neighbourhoods",
+        "open-data",
+        "mcp"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bmsdave/getcloseknit.git",
+        "path": "agents/claude/plugin",
+        "ref": "main",
+        "sha": "d8d0b76dcaa861d9fbe32d29198e8c1994b0cab9"
+      }
     }
   ]
 }
