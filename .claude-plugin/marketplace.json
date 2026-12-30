@@ -10780,7 +10780,7 @@
     {
       "name": "halthook",
       "description": "Three hooks: deny deletes and git commands that would destroy work git cannot restore, deny reading .env files and private keys, and send back replies that claim passing tests when no command ran. Runs Node scripts on PreToolUse (Bash, PowerShell, Read, Grep) and Stop; the only program they start is git. No network calls.",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "author": {
         "name": "ReSeorch.AI",
         "url": "https://reseorch-ai.com"
@@ -10798,7 +10798,7 @@
       "source": {
         "source": "github",
         "repo": "DLAte-1201/halthook",
-        "sha": "9bc3c8801b4fac00b2e18b6c406eb4ada9ecb151"
+        "sha": "a37da9f2ff6520f8949dfcd97342dd2f45290640"
       }
     },
     {
