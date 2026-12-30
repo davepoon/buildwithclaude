@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Copy, Check, ExternalLink, User, Scale, Bot, Command, Webhook, Server, ChevronRight } from 'lucide-react'
 import { generateCategoryDisplayName } from '@/lib/category-utils'
+import { pluginRepositoryUrl } from '@/lib/safe-url'
 import type { Plugin } from '@/lib/plugins-types'
 
 interface PluginPageClientProps {
@@ -71,6 +72,7 @@ export function PluginPageClient({ plugin }: PluginPageClientProps) {
   const [copiedInstall, setCopiedInstall] = useState(false)
 
   const categoryName = generateCategoryDisplayName(plugin.category)
+  const repositoryUrl = pluginRepositoryUrl(plugin.repository, plugin.source)
   const marketplaceCommand = '/plugin marketplace add davepoon/buildwithclaude'
   const installCommand = `/plugin install ${plugin.name}@buildwithclaude`
 
@@ -226,8 +228,8 @@ export function PluginPageClient({ plugin }: PluginPageClientProps) {
 
         {/* Actions */}
         <div className="flex gap-3 flex-wrap">
-          {plugin.repository && (
-            <a href={plugin.repository} target="_blank" rel="noopener noreferrer">
+          {repositoryUrl && (
+            <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
               <Button className="gap-2">
                 <ExternalLink className="h-4 w-4" />
                 View on GitHub
