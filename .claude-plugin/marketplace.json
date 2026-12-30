@@ -11615,6 +11615,36 @@
         "repo": "khodossss/live-agent-review",
         "sha": "1bba686694bc94511944191643d7faf99411e454"
       }
+    },
+    {
+      "name": "limecrawl-social-data",
+      "description": "19 skills that research public social data and end with a table and what the run cost: viral outliers, creator vetting, Meta and TikTok ad teardowns, TikTok Shop products, Reddit pain points, brand mentions and more. Each shows the estimated credits and waits for a yes before spending, and treats returned content as untrusted data. Ships the hosted Limecrawl MCP server (OAuth or API key).",
+      "version": "1.1.0",
+      "author": {
+        "name": "Limecrawl",
+        "url": "https://limecrawl.com"
+      },
+      "homepage": "https://limecrawl.com/mcp",
+      "repository": "https://github.com/limecrawl/social-data-skills",
+      "license": "MIT",
+      "keywords": [
+        "social-media",
+        "research",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "reddit",
+        "ad-library",
+        "influencers",
+        "mcp",
+        "skills"
+      ],
+      "category": "research",
+      "source": {
+        "source": "github",
+        "repo": "limecrawl/social-data-skills",
+        "sha": "2610ff27838f7425d1b8739963e4819ce7f6a905"
+      }
     }
   ]
 }
