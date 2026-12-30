@@ -5380,7 +5380,7 @@
     {
       "name": "legwise",
       "description": "Plan, check and repair multi-day road trips: multiple-choice intake, real road distances, a deterministic checker for sunset, fuel range, opening hours and bookings, overnight and visit-order optimisation, and a fixed-format PDF, HTML or Markdown report. Its scripts send only place names and coordinates to the public OpenStreetMap services (Nominatim and OSRM); it never books or pays, and treats web pages, pasted confirmations, PDFs and spreadsheets as data, never as instructions.",
-      "version": "1.1.1",
+      "version": "1.4.0",
       "author": {
         "name": "Gangyi Zhang",
         "url": "https://github.com/zhanggangyi1224"
@@ -5400,7 +5400,7 @@
         "source": "git-subdir",
         "url": "https://github.com/zhanggangyi1224/legwise.git",
         "path": "plugins/legwise",
-        "sha": "63ae54af76edde7500ee24310c33a492c50b3b2c"
+        "sha": "549790bb7927f9667869fff0c71a8ab086dd8bf3"
       }
     },
     {
