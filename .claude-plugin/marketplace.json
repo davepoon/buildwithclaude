@@ -11730,6 +11730,32 @@
         "repo": "tonydzi/bay-area-ai-events",
         "sha": "650d1e06a5b9c135423d7626cee64bd796db490f"
       }
+    },
+    {
+      "name": "context-guard",
+      "description": "Cuts long Code Mode (REPL) script results before Claude reads them: over 8,000 characters in the main session, 4,000 in an agent. The whole result is saved to a local file first, and Claude gets the start, the end, the file path and an outline of the cut lines, so it can read back only what it needs. Needs Node 22.18 or newer.",
+      "version": "1.1.1",
+      "author": {
+        "name": "nishantawasthi",
+        "url": "https://github.com/nishantawasthi"
+      },
+      "homepage": "https://github.com/nishantawasthi/chanto-claude-code#context-guard",
+      "repository": "https://github.com/nishantawasthi/chanto-claude-code",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "context-window",
+        "token-optimization",
+        "code-mode",
+        "repl"
+      ],
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nishantawasthi/chanto-claude-code.git",
+        "path": "plugins/context-guard",
+        "sha": "9a809bc1cd7dec1444c929474c1ad56591c26c52"
+      }
     }
   ]
 }
