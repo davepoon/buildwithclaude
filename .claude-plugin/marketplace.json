@@ -12018,6 +12018,32 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "testbud",
+      "description": "It's like ESLint and Jest for your Claude Code setup: hooks, skills, subagents and CLAUDE.md. Audit grades the setup from A to F with a fix for each problem, test checks that hooks and subagents do what they should without calling a model, and eval runs a real model many times with and without your skill or rule. Seven skills and three hooks; the hooks do nothing until testbud is installed in the project.",
+      "author": {
+        "name": "zernie",
+        "url": "https://github.com/zernie"
+      },
+      "homepage": "https://testbud.dev",
+      "repository": "https://github.com/zernie/testbud",
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "linting",
+        "evals",
+        "claude-md",
+        "hooks",
+        "skills",
+        "subagents"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "zernie/testbud",
+        "sha": "dc0ca3d2dc4d5cc829d3486f0738857332a697cf"
+      }
     }
   ]
 }
