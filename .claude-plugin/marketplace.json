@@ -4108,7 +4108,7 @@
     {
       "name": "pixelbolt",
       "description": "Pixel art and sprite animation from editable JSON recipes, with particle and fluid effects; exports PNG/GIF/APNG and atlases.",
-      "version": "0.26.0",
+      "version": "0.27.0",
       "author": {
         "name": "skulitom",
         "url": "https://github.com/skulitom"
@@ -4126,7 +4126,7 @@
       "source": {
         "source": "github",
         "repo": "skulitom/pixelbolt-plugin",
-        "sha": "b1a5ef979914fb88eabb9be644be1b3575933a9b"
+        "sha": "d499d8abba2cd3cba92c5c2ccd952b9f0b7e3a40"
       }
     },
     {
