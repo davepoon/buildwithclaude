@@ -11756,6 +11756,31 @@
         "path": "plugins/context-guard",
         "sha": "9a809bc1cd7dec1444c929474c1ad56591c26c52"
       }
+    },
+    {
+      "name": "autosplit",
+      "description": "Hooks that end a Claude Code session before its context gets expensive or compacts, and continue the remaining work in a fresh session. Past a soft limit Claude is asked for a written handoff; past a hard limit new tool calls are refused until it exists. The next session then starts by itself, up to the caps you set. Plain Node, no dependencies, no network calls of its own, no telemetry.",
+      "version": "1.4.0",
+      "author": {
+        "name": "magestican",
+        "url": "https://github.com/magestican"
+      },
+      "homepage": "https://github.com/magestican/claude-code-autosplit",
+      "repository": "https://github.com/magestican/claude-code-autosplit",
+      "license": "MIT",
+      "keywords": [
+        "context",
+        "handoff",
+        "sessions",
+        "compaction",
+        "hooks"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "magestican/claude-code-autosplit",
+        "sha": "fcc1e10511e55a84b2e406876c8c81228491ecb6"
+      }
     }
   ]
 }
