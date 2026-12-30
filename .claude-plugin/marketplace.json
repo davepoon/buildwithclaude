@@ -11594,8 +11594,8 @@
     },
     {
       "name": "live-agent-review",
-      "description": "Code review before the first commit. A configurable, read-only reviewer reads your request, recent actions and code changes in a second Claude run while Claude is still working, and sends findings back to the same session. Every review is an extra model call on your account, started automatically and capped at 20 per turn by default; install with --scope local to keep it to one project. Prompts, recent activity and the diff go to the model provider of your claude login; no other server and no telemetry. Session records stay in .live-agent-review/ until you delete them. Needs Git, Python 3.12+ and claude on PATH; on Windows also Git for Windows.",
-      "version": "0.2.0",
+      "description": "Write and review code at the same time. A second, read-only agent reviews changes while Claude works and sends its findings into the same session. Every review is an extra model call on your account, started automatically and capped at 20 per turn by default; install with --scope local to keep it to one project. Prompts, recent activity and the diff go to the model provider of your claude login; no other server and no telemetry. Session records stay in .live-agent-review/ until you delete them. Needs Git, Python 3.12+ and claude on PATH; on Windows also Git for Windows.",
+      "version": "0.2.1",
       "author": {
         "name": "khodossss",
         "url": "https://github.com/khodossss"
@@ -11613,7 +11613,7 @@
       "source": {
         "source": "github",
         "repo": "khodossss/live-agent-review",
-        "sha": "1bba686694bc94511944191643d7faf99411e454"
+        "sha": "54775f5dd2581ea7278caf1a0ffe8208025ff349"
       }
     },
     {
