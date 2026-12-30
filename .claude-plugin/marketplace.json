@@ -11860,8 +11860,8 @@
     },
     {
       "name": "touchdown-ref",
-      "description": "Runs your project's own tests when Claude says it is done, in a sandbox without internet, and tells Claude once if the change broke one. A failing test is run again on the last commit, so failures from before are reported to you and Claude is left alone. One skill and two hooks (UserPromptSubmit, Stop). The hook starts the npm package @deepvariance/touchdown, pinned to 0.9.2 and downloaded on the first run. No model, key or account. Needs Node.js and git, and bubblewrap on Linux. macOS and Linux.",
-      "version": "0.10.0",
+      "description": "Runs your project's own tests when Claude says it is done, in a sandbox without internet, and tells Claude once if the change broke one. A failing test is run again on the last commit, so failures from before are reported to you and Claude is left alone. One skill and two hooks (UserPromptSubmit, Stop). The hook starts the npm package @deepvariance/touchdown, pinned to 0.11.1 and downloaded on the first run. No model, key or account. Needs Node.js and git, and bubblewrap on Linux. macOS and Linux.",
+      "version": "0.11.2",
       "author": {
         "name": "tensorfactory.ai",
         "url": "https://github.com/deepvariance/touchdown"
@@ -11881,7 +11881,7 @@
         "source": "git-subdir",
         "url": "https://github.com/deepvariance/touchdown.git",
         "path": "plugins/touchdown-ref",
-        "sha": "eb4caaa29823f304a91cbe32ba5e480b93edbac0"
+        "sha": "13f7b420b70f19f33d291d69ab33375dce48548c"
       }
     },
     {
