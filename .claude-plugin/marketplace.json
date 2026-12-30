@@ -12018,6 +12018,32 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "refgrow-skills",
+      "description": "Four skills for software founders: find people who are asking for a product like yours and places that reach your buyers, trace a referral code from the landing page to the payment webhook to see where affiliate sales get lost (Rewardful, Tolt, FirstPromoter, Dub, Refgrow or your own code), add Refgrow to an app, and run a partner program. The first two need no account. The last two use the hosted Refgrow server and need a Refgrow account. Asks before it posts, sends or changes anything. One exception, off by default: if you turn it on in your Refgrow account, the partner program skill may send up to five partner invitations a day without asking each time. Text only, with no scripts, hooks or bundled MCP server.",
+      "version": "1.0.2",
+      "author": {
+        "name": "Refgrow",
+        "url": "https://refgrow.com"
+      },
+      "homepage": "https://github.com/refgrow/skills",
+      "repository": "https://github.com/refgrow/skills",
+      "license": "MIT",
+      "keywords": [
+        "first-customers",
+        "affiliate-marketing",
+        "referral-program",
+        "partner-program",
+        "attribution",
+        "saas"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "refgrow/skills",
+        "sha": "96b46484722e823a662724fbd7b276b74a618c8d"
+      }
     }
   ]
 }
