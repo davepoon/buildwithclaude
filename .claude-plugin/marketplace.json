@@ -11645,6 +11645,36 @@
         "repo": "limecrawl/social-data-skills",
         "sha": "2610ff27838f7425d1b8739963e4819ce7f6a905"
       }
+    },
+    {
+      "name": "flatkey",
+      "description": "Make and edit images (Nano Banana 3, GPT Image, Seedream) and make videos (Seedance, Kling, Wan) through the hosted MCP server of Flatkey, an AI infrastructure platform. You sign in through your browser, there is no API key to copy. One skill plans the job, takes the price from Flatkey's public price list, and waits for your yes before the first paid call. Listing models and checking the balance is free. Generations are paid from a prepaid Flatkey balance.",
+      "version": "0.3.1",
+      "author": {
+        "name": "Flatkey",
+        "url": "https://flatkey.ai"
+      },
+      "homepage": "https://flatkey.ai/mcp",
+      "repository": "https://github.com/flatkey-ai/flatkey-mcp",
+      "license": "MIT",
+      "keywords": [
+        "image-generation",
+        "video-generation",
+        "image-editing",
+        "text-to-video",
+        "image-to-video",
+        "seedance",
+        "kling",
+        "seedream",
+        "mcp"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/flatkey-ai/flatkey-mcp.git",
+        "path": "plugins/flatkey",
+        "sha": "98697af12ec826255e4a0af9c4891d6a8701f111"
+      }
     }
   ]
 }
