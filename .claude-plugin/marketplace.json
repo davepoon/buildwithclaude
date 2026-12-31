@@ -12018,6 +12018,34 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "giggy-speech",
+      "description": "Remote Streamable HTTP MCP server and skill for text-to-speech across 233 languages (20,000+ voices plus custom cloned voices) and recorded WAV audio transcription. Authenticates via OAuth 2.1 under /mcp or a Bearer API key (Official MCP Registry: ai.giggy/speech).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Giggy",
+        "url": "https://giggy.ai"
+      },
+      "homepage": "https://giggy.ai/docs/guides/mcp-speech-server-claude-cursor-codex",
+      "repository": "https://github.com/giggy-ai/giggy-mcp",
+      "license": "ISC",
+      "keywords": [
+        "tts",
+        "text-to-speech",
+        "stt",
+        "transcription",
+        "voice",
+        "audio",
+        "mcp",
+        "skills"
+      ],
+      "category": "media",
+      "source": {
+        "source": "github",
+        "repo": "giggy-ai/giggy-mcp",
+        "sha": "7e395b03fdb6a025e163bd177aa676dfd30b7c08"
+      }
     }
   ]
 }
