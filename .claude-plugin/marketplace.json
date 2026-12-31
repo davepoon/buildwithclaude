@@ -12476,6 +12476,34 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "giggy-speech",
+      "description": "Remote Streamable HTTP MCP server and skill for text-to-speech across 233 languages (20,000+ voices plus custom cloned voices) and recorded WAV audio transcription. Authenticates via OAuth 2.1 under /mcp or a Bearer API key (Official MCP Registry: ai.giggy/speech).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Giggy",
+        "url": "https://giggy.ai"
+      },
+      "homepage": "https://giggy.ai/docs/guides/mcp-speech-server-claude-cursor-codex",
+      "repository": "https://github.com/giggy-hq/giggy-mcp",
+      "license": "ISC",
+      "keywords": [
+        "tts",
+        "text-to-speech",
+        "stt",
+        "transcription",
+        "voice",
+        "audio",
+        "mcp",
+        "skills"
+      ],
+      "category": "media",
+      "source": {
+        "source": "github",
+        "repo": "giggy-hq/giggy-mcp",
+        "sha": "6b7f96c8f27b698aeb3089e4a0f913463453e99b"
+      }
     }
   ]
 }
