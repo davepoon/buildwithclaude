@@ -11540,12 +11540,12 @@
     {
       "name": "worker-quickstart",
       "description": "Add a first background worker to a Node.js app. Save an invoice as a background job in SQLite, close the caller, then finish the same request and check the result.",
-      "version": "1.0.15",
+      "version": "1.0.25",
       "author": {
         "name": "Agentic Commerce Inc.",
         "url": "https://primitivesystems.dev"
       },
-      "homepage": "https://github.com/primitivesystemsdev/examples/blob/587965d8eb536c0f63ac5079553dfde8f16c4492/examples/first-worker-plugin/skills/add-background-job/SKILL.md#try-a-restart-in-node",
+      "homepage": "https://github.com/primitivesystemsdev/examples/blob/08a0c1c8ed95be9e78df7c4d4ab4575988da4610/examples/first-worker-plugin/skills/add-background-job/SKILL.md#try-a-restart-in-node",
       "repository": "https://github.com/primitivesystemsdev/examples",
       "license": "MIT",
       "keywords": [
@@ -11562,7 +11562,7 @@
         "source": "git-subdir",
         "url": "https://github.com/primitivesystemsdev/examples.git",
         "path": "examples/first-worker-plugin",
-        "sha": "587965d8eb536c0f63ac5079553dfde8f16c4492"
+        "sha": "08a0c1c8ed95be9e78df7c4d4ab4575988da4610"
       }
     },
     {
