@@ -12018,6 +12018,35 @@
         "repo": "Liminality-Visions/Info-Plus-for-Claude",
         "sha": "7ea659dc5905abbc35285c97f05778d09495580f"
       }
+    },
+    {
+      "name": "s-h-3-step-negotiation",
+      "description": "One skill holding the complete text of S-H 3-Step Negotiation, version 1.0, a short method by Graham Harvey designed to help improve a negotiation, financial or not, with a person or another agent. It gives the agent a declaration to open with. Text only: no scripts, hooks, tools or network calls. Links to SHOPLITE 5.0, a longer free method by the same author.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Graham Harvey",
+        "url": "https://github.com/GrahamAHarvey"
+      },
+      "homepage": "https://github.com/GrahamAHarvey/s-h-3-step-negotiation",
+      "repository": "https://github.com/GrahamAHarvey/s-h-3-step-negotiation",
+      "license": "CC-BY-4.0",
+      "keywords": [
+        "negotiation",
+        "agreements",
+        "collaboration",
+        "decision-making",
+        "agent-to-agent"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "GrahamAHarvey/s-h-3-step-negotiation",
+        "sha": "9bad15d027125921e9d5803e0d819973faa1dd37"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/s-h-3-step-negotiation"
+      ]
     }
   ]
 }
