@@ -12180,6 +12180,34 @@
         "path": "plugin",
         "sha": "441999e0a438b9cd7e375540b9ff7f6d98934d40"
       }
+    },
+    {
+      "name": "dashmason",
+      "description": "Builds a dashboard or admin page in React from 244 finished designs: charts, tables, figures, menus, headers and forms. You say what the business does, Claude picks the parts, and a local helper writes them into the project as typed TSX and CSS files. One colour sets all the others, in light and dark. Needs Node 22 or newer. No hooks, no account, no API key and no network calls by the helper.",
+      "version": "0.2.2",
+      "author": {
+        "name": "Dashmason",
+        "url": "https://dashmason.com"
+      },
+      "homepage": "https://dashmason.com/free/",
+      "repository": "https://github.com/samirmaikap/dashmason",
+      "license": "MIT",
+      "keywords": [
+        "dashboard",
+        "admin-dashboard",
+        "react",
+        "react-components",
+        "charts",
+        "tables",
+        "design-system",
+        "ui-design"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "samirmaikap/dashmason",
+        "sha": "ea47a8f2c96b0466986a77c0a7c9354477bb8da9"
+      }
     }
   ]
 }
