@@ -7,14 +7,14 @@ allowed-tools: Bash, Read, Glob, Grep, Edit, Write
 model: sonnet
 ---
 
-# Vulnetix Vulnerability Lookup Skill
+# Vulnesis Vulnerability Lookup Skill
 
 This skill serves two purposes based on the argument provided:
 
 - **Vuln ID argument** (CVE-*, GHSA-*, PYSEC-*, etc.) --> retrieves detailed vulnerability intelligence and assesses its impact against the current repository
 - **Package name argument** (express, lodash, log4j-core, etc.) --> lists all known vulnerabilities for that package and identifies which ones affect your installed version
 
-**This skill does not modify application code** -- it only updates `.vulnetix/memory.yaml` to track findings. Use `/vulnetix:fix` for remediation, `/vulnetix:exploits` for exploit analysis, or `/vulnetix:remediation` for a context-aware remediation plan.
+**This skill does not modify application code** -- it only updates `.vulnesis/memory.yaml` to track findings. Use `/vulnetix:fix` for remediation, `/vulnetix:exploits` for exploit analysis, or `/vulnetix:remediation` for a context-aware remediation plan.
 
 ## Argument Detection
 
@@ -34,9 +34,9 @@ The VDB accepts **78+ identifier formats** in total.
 
 If ambiguous, prefer vuln lookup mode (vuln IDs are more structured). If the vuln lookup returns an error or empty response, fall back to package vulns mode automatically.
 
-## Vulnerability Memory (.vulnetix/memory.yaml)
+## Vulnerability Memory (.vulnesis/memory.yaml)
 
-This skill reads and updates the `.vulnetix/memory.yaml` file in the repository root. This file is shared with `/vulnetix:fix`, `/vulnetix:exploits`, `/vulnetix:package-search`, `/vulnetix:exploits-search`, and `/vulnetix:remediation`.
+This skill reads and updates the `.vulnesis/memory.yaml` file in the repository root. This file is shared with `/vulnetix:fix`, `/vulnetix:exploits`, `/vulnetix:package-search`, `/vulnetix:exploits-search`, and `/vulnetix:remediation`.
 
 ### Schema
 
@@ -46,9 +46,9 @@ The canonical schema is defined in `/vulnetix:fix`. This skill creates or update
 
 **At the start of every invocation:**
 
-1. Use **Glob** to check if `.vulnetix/memory.yaml` exists in the repo root
+1. Use **Glob** to check if `.vulnesis/memory.yaml` exists in the repo root
 2. If it exists, use **Read** to load it
-3. Use **Glob** for `.vulnetix/scans/*.cdx.json` -- if CycloneDX SBOMs exist from prior scans, cross-reference for additional context
+3. Use **Glob** for `.vulnesis/scans/*.cdx.json` -- if CycloneDX SBOMs exist from prior scans, cross-reference for additional context
 4. **Vuln lookup mode**: check for the vuln ID or any aliases in memory. If found:
    ```
    Previously seen: <vulnId> -- <developer-friendly status> (as of <date>)
@@ -109,32 +109,24 @@ Use this workflow when the argument matches a vulnerability identifier pattern.
 
 ### Step L1: Load Vulnerability Memory
 
-Check for and load `.vulnetix/memory.yaml` as described in "Reading Prior State" above. Display any prior state before proceeding.
+Check for and load `.vulnesis/memory.yaml` as described in "Reading Prior State" above. Display any prior state before proceeding.
 
 ### Step L2: Fetch Vulnerability Data
 
 ```bash
-vulnetix vdb vuln "$ARGUMENTS" -o json
+vulnesis vdb vuln "$ARGUMENTS" -o json
 ```
 
-**CLI Reference** (from `vulnetix vdb vuln` docs):
+**CLI Reference** (from `vulnesis vdb vuln` docs):
 - Accepts any of the 78+ identifier formats
 - `-o json` returns machine-readable output
 - Response includes: identifier and aliases, description, published/modified dates, CVSS scores (v2, v3, v4), references/advisories, affected products/versions, EPSS probability, KEV status
 
 Extract: identity, aliases, description, dates, CVSS vectors/scores, EPSS, KEV status/deadline, CWE IDs, affected products with version ranges and fixed versions, reference URLs.
 
-### Step L3: Enrich with Metrics
+### Step L3: Metrics
 
-```bash
-vulnetix vdb metrics "$ARGUMENTS" -o json
-```
-
-**CLI Reference** (from `vulnetix vdb metrics` docs):
-- Returns structured metric objects by type (CVSS v2, v3.1, v4, EPSS, etc.)
-- Each metric includes: source, type, score, vector string, timestamp
-
-Merge with Step L2 data. If this call fails, continue with Step L2 data alone.
+The Step L2 answer already has the CVSS vectors and scores, the EPSS probability and the KEV status. No second call is needed.
 
 ### Step L4: Analyze Repository Impact
 
@@ -152,7 +144,7 @@ Use **Glob** and **Grep** to assess repo impact:
 2. **Search for affected packages** from VDB response using **Grep** in manifests/lockfiles
 3. **Determine installed version** (lockfile --> manifest --> installed artifacts --> unknown). Report source transparently.
 4. **Assess dependency relationship** -- direct vs transitive, whether installed version is in vulnerable range
-5. **Cross-reference CycloneDX SBOMs** in `.vulnetix/scans/*.cdx.json`
+5. **Cross-reference CycloneDX SBOMs** in `.vulnesis/scans/*.cdx.json`
 
 ### Step L5: Present Structured Summary
 
@@ -196,7 +188,7 @@ If no affected packages found: **"No affected packages detected in this reposito
 
 ### Step L6: Update Vulnerability Memory
 
-Update `.vulnetix/memory.yaml` as described in "Writing Updated State" above. If the user provides a decision during the conversation, record it using the risk treatment categories defined in `/vulnetix:exploits`.
+Update `.vulnesis/memory.yaml` as described in "Writing Updated State" above. If the user provides a decision during the conversation, record it using the risk treatment categories defined in `/vulnetix:exploits`.
 
 ---
 
@@ -206,7 +198,7 @@ Use this workflow when the argument does not match a vulnerability identifier pa
 
 ### Step P1: Load Vulnerability Memory
 
-Check for and load `.vulnetix/memory.yaml`. Display any known history for the queried package before proceeding.
+Check for and load `.vulnesis/memory.yaml`. Display any known history for the queried package before proceeding.
 
 ### Step P2: Detect Repository Ecosystems
 
@@ -235,10 +227,10 @@ If not installed: **"Not currently installed -- no existing version detected."**
 ### Step P4: Fetch Package Vulnerabilities
 
 ```bash
-vulnetix vdb vulns "$ARGUMENTS" -o json
+vulnesis vdb vulns "$ARGUMENTS" -o json
 ```
 
-**CLI Reference** (from `vulnetix vdb vulns` docs):
+**CLI Reference** (from `vulnesis vdb vulns` docs):
 - Retrieves all known vulnerabilities for a specific package
 - **Flags:**
   - `--limit int` -- Maximum results (default 100)
@@ -285,7 +277,7 @@ Total: N known vulnerabilities (M affect your version)
 
 ### Step P7: Update Vulnerability Memory
 
-Update `.vulnetix/memory.yaml` as described in "Writing Updated State" above. Only create stub entries for vulns that **affect the installed version** to prevent memory file bloat.
+Update `.vulnesis/memory.yaml` as described in "Writing Updated State" above. Only create stub entries for vulns that **affect the installed version** to prevent memory file bloat.
 
 ---
 
@@ -293,18 +285,17 @@ Update `.vulnetix/memory.yaml` as described in "Writing Updated State" above. On
 
 **Vuln lookup mode:**
 - If `vdb vuln` returns error/empty, try falling back to package vulns mode (the argument might be a package name)
-- If `vdb metrics` fails, continue with `vdb vuln` data alone
 - If no manifest files found, note repo impact analysis is inconclusive
 - If vuln ID not found, suggest alternative formats (GHSA if CVE fails, etc.)
 
 **Package vulns mode:**
-- If `vdb vulns` returns error, suggest checking `vulnetix vdb status`
+- If `vdb vulns` returns error, suggest checking `vulnesis vdb status`
 - If no vulns found: "No known vulnerabilities found for <package>. This doesn't guarantee safety -- the package may not be indexed yet."
 - If package not found in repo ecosystems, suggest `/vulnetix:package-search`
 - If manifest files missing, "Affects You?" shows "Unknown"
 
 **Both modes:**
-- If `.vulnetix/memory.yaml` cannot be written, warn but do not block
+- If `.vulnesis/memory.yaml` cannot be written, warn but do not block
 
 ## Important Reminders
 
@@ -312,6 +303,6 @@ Update `.vulnetix/memory.yaml` as described in "Writing Updated State" above. On
 2. This skill **does not fetch or analyze exploits** -- use `/vulnetix:exploits` for single-vuln analysis or `/vulnetix:exploits-search` for broad discovery
 3. EPSS display: "X% chance of exploitation within 30 days" in vuln mode, decimal (0.45) in table columns
 4. Safe Harbour scores: convert API integer (0-100) to decimal (0.00-1.00)
-5. **Always update `.vulnetix/memory.yaml`** after the lookup
+5. **Always update `.vulnesis/memory.yaml`** after the lookup
 6. Version source transparency is mandatory
 7. Prior data serves as baseline on re-invocation -- update, don't restart

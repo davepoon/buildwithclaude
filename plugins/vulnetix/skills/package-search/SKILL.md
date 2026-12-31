@@ -7,7 +7,7 @@ allowed-tools: Bash, Read, Glob, Grep, Edit, Write
 model: sonnet
 ---
 
-# Vulnetix Package Search Skill
+# Vulnesis Package Search Skill
 
 This skill searches for packages across ecosystems and provides a comprehensive security risk assessment before adding them as dependencies.
 
@@ -32,12 +32,12 @@ pie title Vulnerability Severity
 ```
 ````
 
-**If `uv` is available**, richer visualizations can be generated with Python (matplotlib, plotly) and saved to `.vulnetix/`:
+**If `uv` is available**, richer visualizations can be generated with Python (matplotlib, plotly) and saved to `.vulnesis/`:
 ```bash
 command -v uv &>/dev/null && uv run --with matplotlib python3 -c '
 import matplotlib.pyplot as plt
 # ... generate chart ...
-plt.savefig(".vulnetix/chart.png", dpi=150, bbox_inches="tight")
+plt.savefig(".vulnesis/chart.png", dpi=150, bbox_inches="tight")
 '
 ```
 When Python charts are generated, display them inline and keep the Mermaid version as a text fallback.
@@ -58,14 +58,14 @@ When Python charts are generated, display them inline and keep the Mermaid versi
 
 **Version detection commands** (`pip show`, `go list -m`, `cargo pkgid`, etc.) are exempt — they query package managers directly and are tried as-available per the version detection priority in Step 1b.
 
-## Vulnerability Memory (.vulnetix/memory.yaml)
+## Vulnerability Memory (.vulnesis/memory.yaml)
 
-This skill reads the `.vulnetix/memory.yaml` file in the repository root to surface prior vulnerability history for packages being searched. This file is shared with `/vulnetix:fix` and `/vulnetix:exploits`.
+This skill reads the `.vulnesis/memory.yaml` file in the repository root to surface prior vulnerability history for packages being searched. This file is shared with `/vulnetix:fix` and `/vulnetix:exploits`.
 
 **At the start of every invocation:**
-1. Use **Glob** to check if `.vulnetix/memory.yaml` exists in the repo root
+1. Use **Glob** to check if `.vulnesis/memory.yaml` exists in the repo root
 2. If it exists, use **Read** to load it
-3. Use **Glob** for `.vulnetix/scans/*.cdx.json` — if CycloneDX SBOMs exist from prior scans (pre-commit hook or fix skill), cross-reference package names against SBOM component lists for additional vulnerability context
+3. Use **Glob** for `.vulnesis/scans/*.cdx.json` — if CycloneDX SBOMs exist from prior scans (pre-commit hook or fix skill), cross-reference package names against SBOM component lists for additional vulnerability context
 
 **During risk assessment (Step 4):**
 1. For each package in the search results, check if any vulnerabilities in the memory file reference that package name
@@ -79,7 +79,7 @@ This skill reads the `.vulnetix/memory.yaml` file in the repository root to surf
 1. If the search reveals new vulnerabilities (from `vulnerabilityCount` or `maxSeverity` in the API response) that are NOT already tracked in the memory file, record them as new entries with:
    - `status: under_investigation`
    - `discovery.source: scan`
-   - `discovery.sbom`: path to the relevant `.vulnetix/scans/*.cdx.json` if one exists for this package's manifest
+   - `discovery.sbom`: path to the relevant `.vulnesis/scans/*.cdx.json` if one exists for this package's manifest
    - `decision.choice: investigating`
    - `decision.reason: "Discovered via /vulnetix:package-search"`
 2. Append to `history`: `event: discovered`, detail: "Found via package search for <query>"
@@ -139,7 +139,7 @@ When `gh` CLI is available, check for secret scanning alerts relevant to package
 
 ### Step 1: Detect Repository Ecosystems
 
-**Check cached manifest data first:** If `.vulnetix/memory.yaml` has a `manifests` section, use it to identify previously detected ecosystems and their scan dates. This avoids re-globbing for manifests that are already tracked. If the manifests section exists and is recent (< 24h), use the cached ecosystem list as a starting point.
+**Check cached manifest data first:** If `.vulnesis/memory.yaml` has a `manifests` section, use it to identify previously detected ecosystems and their scan dates. This avoids re-globbing for manifests that are already tracked. If the manifests section exists and is recent (< 24h), use the cached ecosystem list as a starting point.
 
 **Then verify with Glob** to catch any new manifest files:
 
@@ -151,7 +151,7 @@ When `gh` CLI is available, check for secret scanning alerts relevant to package
 - `pom.xml`, `build.gradle`, `gradle.lockfile` → **maven**
 - `composer.json`, `composer.lock` → **packagist**
 
-Determine which ecosystems this repository uses. If new manifest files are discovered that aren't in the `manifests` section of `.vulnetix/memory.yaml`, add them with `ecosystem`, `path`, and `scan_source: package-search` (without `sbom_generated: true` since this skill doesn't generate SBOMs).
+Determine which ecosystems this repository uses. If new manifest files are discovered that aren't in the `manifests` section of `.vulnesis/memory.yaml`, add them with `ecosystem`, `path`, and `scan_source: package-search` (without `sbom_generated: true` since this skill doesn't generate SBOMs).
 
 ### Step 1b: Detect Currently Installed Version
 
@@ -193,17 +193,17 @@ If the package is **not currently installed** (not found in any of the above), e
 
 ### Step 2: Search Packages
 
-Run the Vulnetix VDB package search command:
+Run the Vulnesis VDB package search command:
 
 ```bash
-vulnetix vdb packages search "$ARGUMENTS" -o json
+vulnesis vdb packages search "$ARGUMENTS" -o json
 ```
 
 If you detected a single ecosystem, add the `--ecosystem <ecosystem>` flag to filter results.
 
 For example:
 ```bash
-vulnetix vdb packages search "express" --ecosystem npm -o json
+vulnesis vdb packages search "express" --ecosystem npm -o json
 ```
 
 The output is JSON with this structure:
@@ -311,7 +311,7 @@ If the user requests alternatives, repeat steps 2-6 with the suggested names.
 
 ## Error Handling
 
-- If `vulnetix vdb packages search` fails, inform the user to check `vulnetix vdb status`
+- If `vulnesis vdb packages search` fails, inform the user to check `vulnesis vdb status`
 - If no packages match repo ecosystems, suggest broadening the search or checking alternative ecosystems
 - If manifest file structure is unfamiliar, ask the user which file to edit
 
