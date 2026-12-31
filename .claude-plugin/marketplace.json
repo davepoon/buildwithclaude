@@ -12263,6 +12263,34 @@
         "ref": "main",
         "sha": "d8d0b76dcaa861d9fbe32d29198e8c1994b0cab9"
       }
+    },
+    {
+      "name": "birchseek",
+      "description": "BirchSeek writes SEO articles for your site and checks every factual claim against a page it fetched. Nothing ships without your approval at the topic, brief, draft and publish gates. Connects the hosted BirchSeek MCP server (OAuth) and adds one skill for the approval loop, which asks you before it spends credits, publishes, mails someone or deletes something. Publishing stays off until you grant the publish scope. Paid plans, no free tier.",
+      "version": "1.2.0",
+      "author": {
+        "name": "BirchSeek",
+        "url": "https://birchseek.com"
+      },
+      "homepage": "https://birchseek.com/docs/mcp-claude-code/",
+      "repository": "https://github.com/birchseek/agent-plugin",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "content",
+        "articles",
+        "citations",
+        "search-console",
+        "publishing",
+        "mcp"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/birchseek/agent-plugin.git",
+        "path": "plugins/birchseek",
+        "sha": "d8bf3600295c5fea55249f6fa14f5760cbb1d8bc"
+      }
     }
   ]
 }
