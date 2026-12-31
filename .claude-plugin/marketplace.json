@@ -11886,8 +11886,8 @@
     },
     {
       "name": "make-no-deployment-mistakes",
-      "description": "Before a pull request, a merge request or a deploy, runs the few tests that went red in this repo lately and tells Claude which one to fix. Learns from CI logs and from red test runs in the session. Does nothing in a repo until you turn it on there. Plain Node, no dependencies, no telemetry.",
-      "version": "1.0.2",
+      "description": "Before a pull request, a merge request or a deploy, runs the few tests nearest to your change and those that went red in this repo lately, and tells Claude which one to fix. Learns from CI logs and from red test runs in the session. Does nothing in a repo until you turn it on there. Plain Node, no dependencies, no telemetry.",
+      "version": "1.2.0",
       "author": {
         "name": "magestican",
         "url": "https://github.com/magestican"
@@ -11906,7 +11906,7 @@
       "source": {
         "source": "github",
         "repo": "magestican/make-no-deployment-mistakes",
-        "sha": "17fae5f8250e2dc8363690729bd59b0035681b87"
+        "sha": "0a7be8dd6124e79c6f3a42cc5519381218048565"
       }
     },
     {
