@@ -28,6 +28,7 @@ Use the `netapi` skill instead to check an address against a list of known attac
   `https://mcp.vpndetection.io/mcp`, which signs in with OAuth. A free key needs no card. If neither is there, ask the
   user to set one up, and never ask them to paste a key into the chat.
 - Network access. Each lookup sends one IP address to `api.vpndetection.io` and counts against the account's quota.
+  See VPNDetection's [terms](https://vpndetection.io/terms) and [privacy policy](https://vpndetection.io/privacy).
 - The user's agreement to send the addresses, when they come from customer records or a confidential investigation.
 
 ## What This Skill Does
@@ -43,8 +44,8 @@ If there are more than 50 addresses, say how many lookups it takes and wait for 
 
 ### 2. Look them up
 
-With the MCP server, call `lookup_ip` for one address and `lookup_ips` for a list. A free key gets up to ten addresses
-in a list, so a longer one goes one at a time or takes a paid plan.
+With the MCP server, call `lookup_ip` for one address and `lookup_ips` for a list. If the list is too long for the key,
+use `lookup_ip` for each address.
 
 With the API, send one `GET` for each address, as in the first example below.
 
@@ -108,7 +109,7 @@ Illustrative result:
 | Sign-up | Address        | What it is                          | Country, network     |
 | ana     | 146.70.116.130 | VPN                                 | AT, M247 Europe SRL  |
 | ben     | 172.224.236.25 | Privacy relay, iCloud Private Relay | US, Akamai           |
-| caro    | 10.0.0.4       | Private address, not the visitor's  | -                    |
+| caro    | 10.0.0.4       | Private address, skipped            | -                    |
 Not in this plan: hosting and proxies.
 ```
 
