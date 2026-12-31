@@ -12399,6 +12399,31 @@
         "repo": "arabybot/arabybot-mcp",
         "sha": "97486f7ce8773c9e5ddb69a94c72ae1b8a162d0e"
       }
+    },
+    {
+      "name": "usage-band",
+      "description": "A Claude Code mod that shows the 5-hour and weekly plan limits above the prompt, with reset times, a run-out forecast, context fill and estimated session cost. Reads local files only, no network requests.",
+      "version": "3.10.5",
+      "author": {
+        "name": "Khadeer Basha",
+        "url": "https://github.com/KhadeerBasha1232"
+      },
+      "homepage": "https://github.com/KhadeerBasha1232/claude-usage-mod",
+      "repository": "https://github.com/KhadeerBasha1232/claude-usage-mod",
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "usage",
+        "rate-limits",
+        "context"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/KhadeerBasha1232/claude-usage-mod.git",
+        "path": "plugins/usage-band",
+        "sha": "c626a93813a5e2199254067780343b5b8844c517"
+      }
     }
   ]
 }
