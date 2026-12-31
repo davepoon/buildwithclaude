@@ -12450,6 +12450,32 @@
         "repo": "magestican/claude-code-ux",
         "sha": "7478da830bf109b140295a01d3305826b3c2569d"
       }
+    },
+    {
+      "name": "seo",
+      "description": "SEO rules for Claude Code and seo-audit, which checks a built static site for lost addresses, copied pages and signals that disagree before you publish it. A hook speaks up when an edit adds noindex. The audit only reads files on your disk. Plain Node, no dependencies, no telemetry.",
+      "version": "1.0.0",
+      "author": {
+        "name": "magestican",
+        "url": "https://github.com/magestican"
+      },
+      "homepage": "https://github.com/magestican/claude-code-seo",
+      "repository": "https://github.com/magestican/claude-code-seo",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "sitemap",
+        "redirects",
+        "audit",
+        "static-site",
+        "hooks"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "magestican/claude-code-seo",
+        "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
+      }
     }
   ]
 }
