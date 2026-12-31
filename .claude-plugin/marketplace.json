@@ -12476,6 +12476,32 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "hookdeck",
+      "description": "Agent skills and hosted MCP server for Hookdeck Event Gateway (receive, queue, route, and deliver webhooks), Outpost (send outbound webhooks and events), and Hookdeck Inspect (free no-signup webhook test URLs).",
+      "version": "0.3.1",
+      "author": {
+        "name": "Hookdeck",
+        "url": "https://github.com/hookdeck"
+      },
+      "homepage": "https://hookdeck.com/docs/mcp",
+      "repository": "https://github.com/hookdeck/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "webhooks",
+        "event-gateway",
+        "outpost",
+        "inspect",
+        "mcp",
+        "developer-tools"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "hookdeck/agent-skills",
+        "sha": "7c39749d86ab8ccca730f062e38046608c0618b3"
+      }
     }
   ]
 }
