@@ -12125,6 +12125,31 @@
         "repo": "refgrow/skills",
         "sha": "96b46484722e823a662724fbd7b276b74a618c8d"
       }
+    },
+    {
+      "name": "humanize",
+      "description": "Rewrites or reviews AI-sounding text in English, Spanish and Simplified Chinese while keeping every fact, number and name. One skill with an optional local Python checker. No hooks, no MCP server, no account and no API key. Makes no promise about AI detectors.",
+      "version": "1.8.0",
+      "author": {
+        "name": "Mohammed Hadj",
+        "url": "https://github.com/nudarofficial"
+      },
+      "homepage": "https://nudarofficial.github.io/humanize/",
+      "repository": "https://github.com/nudarofficial/humanize",
+      "license": "MIT AND CC-BY-SA-4.0",
+      "keywords": [
+        "humanizer",
+        "writing",
+        "editing",
+        "spanish",
+        "chinese"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "nudarofficial/humanize",
+        "sha": "39a3db873657ddbb26d94488546f4873bf1cefd7"
+      }
     }
   ]
 }
