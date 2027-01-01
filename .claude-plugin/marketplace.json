@@ -12476,6 +12476,32 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "tokenloop-pool",
+      "description": "TokenLoop community quota-sharing pool for coding agents. Adds MCP tools and slash commands to check shared pool model availability, lend spare Codex or Kimi Code monthly quota while refresh tokens stay on your machine, and attach or detach your CLI to online shared models with automatic config backup. Pure internal credit ledger: no cash top-ups and no withdrawals.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Skypow2012",
+        "url": "https://github.com/Skypow2012"
+      },
+      "homepage": "https://github.com/Skypow2012/tokenloop-pool",
+      "repository": "https://github.com/Skypow2012/tokenloop-pool",
+      "license": "MIT",
+      "keywords": [
+        "token-sharing",
+        "quota",
+        "codex",
+        "kimi-code",
+        "mcp",
+        "llm-gateway"
+      ],
+      "category": "mcp-servers",
+      "source": {
+        "source": "github",
+        "repo": "Skypow2012/tokenloop-pool",
+        "sha": "9b6d31485a7318de28ec15a394ba5594ce8dce24"
+      }
     }
   ]
 }
