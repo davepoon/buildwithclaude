@@ -12476,6 +12476,33 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "webship-js",
+      "description": "The expert in automated functional testing with Cucumber.js and Playwright, through webship-js. Four agents write, run, debug and gate BDD tests. Skills carry the webship-js docs, every step of 150 step packs and the indexes of two books. Eight MCP tools run a suite, a tag or a feature and list each failure with its screenshot and failure page. Plain Node 24, no dependencies.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Webship",
+        "url": "https://webship.co"
+      },
+      "homepage": "https://github.com/webship/webship-js-claude-plugin",
+      "repository": "https://github.com/webship/webship-js-claude-plugin",
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "bdd",
+        "cucumber",
+        "playwright",
+        "gherkin",
+        "webship-js",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "webship/webship-js-claude-plugin",
+        "sha": "e93147c3bfc3cff8962b610b64e620a54cc1c44a"
+      }
     }
   ]
 }
