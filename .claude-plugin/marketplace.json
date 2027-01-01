@@ -12476,6 +12476,32 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "oh-my-mem",
+      "description": "Memory for Claude Code that writes its own notes. After a session, Sonnet reads the conversation in the background and keeps traps, methods and decisions. While you work, a local search finds notes that fit, and Sonnet checks that a note applies before it is shown after a command. Past conversations are searchable too. Uses your Claude plan for the background calls and downloads a search model once (about 400 MB). macOS and Linux.",
+      "version": "0.2.7",
+      "author": {
+        "name": "hyunjae-labs",
+        "url": "https://github.com/hyunjae-labs"
+      },
+      "homepage": "https://oh-my-mem.com",
+      "repository": "https://github.com/hyunjae-labs/oh-my-mem",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "notes",
+        "hooks",
+        "mcp",
+        "conversation-history",
+        "semantic-search"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "hyunjae-labs/oh-my-mem",
+        "sha": "c4344ec421a6ca2d0ffa303d630ffbada957f96e"
+      }
     }
   ]
 }
