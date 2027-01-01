@@ -12476,6 +12476,32 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "chronovm",
+      "description": "Bare-metal AMD Zen 5 Linux 6.12 KVM microVM sandboxes for parallel Claude Code agent swarms via hosted Streamable HTTP MCP (https://chronovm.com/mcp) plus chronovm-swarm and chronovm-browser-swarm skills: ~12.5 ms public TTI, 11.45 ms live CoW forks, 50 ms 3-way Merkle merges, elastic 1-32 vCPU scaling, and $0/hr idle freeze.",
+      "version": "0.4.14",
+      "author": {
+        "name": "apenugon",
+        "url": "https://github.com/apenugon"
+      },
+      "homepage": "https://chronovm.com/docs/mcp",
+      "repository": "https://github.com/apenugon/chronovm",
+      "license": "MIT",
+      "keywords": [
+        "sandbox",
+        "microvm",
+        "kvm",
+        "mcp",
+        "agent-swarms",
+        "playwright"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "apenugon/chronovm",
+        "sha": "4c4cf883e6148cf6ad176695080aadd5eb1928b2"
+      }
     }
   ]
 }
