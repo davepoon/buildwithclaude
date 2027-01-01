@@ -11785,7 +11785,7 @@
     {
       "name": "draftland",
       "description": "Send a draft from Claude Code to people for review, and carry on with the version they send back. Asks before every upload; reviewers need no account.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Draftland",
         "url": "https://usedraftland.com"
@@ -11804,7 +11804,7 @@
       "source": {
         "source": "github",
         "repo": "joozio/draftland-review",
-        "sha": "cc44ac619955c2d872ecab95498db9a2df2594bf"
+        "sha": "5bd3d744757d604414d58f4831137968c2ac1825"
       }
     },
     {
