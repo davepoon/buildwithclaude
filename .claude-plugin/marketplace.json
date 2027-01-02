@@ -12662,6 +12662,31 @@
         "path": "plugins/recall",
         "sha": "b206c553a845c64b3c2d716f2eee701cf50cb1b8"
       }
+    },
+    {
+      "name": "redmachine",
+      "description": "Your assistant says the tests pass. RedMachine makes them prove it. This plugin has your assistant run RedMachine on its own changes, write the tests that are missing, and hand you a PASS or FAIL with a receipt. RedMachine is sold at redmachine.dev: one payment, no subscription.",
+      "version": "1.0.0",
+      "author": {
+        "name": "RedMachine",
+        "url": "https://redmachine.dev"
+      },
+      "homepage": "https://redmachine.dev",
+      "repository": "https://github.com/xetenet/redmachine",
+      "license": "SEE LICENSE IN LICENSE",
+      "keywords": [
+        "testing",
+        "mutation-testing",
+        "git",
+        "receipt"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/xetenet/redmachine.git",
+        "path": "plugins/redmachine",
+        "sha": "25b5a5e07c02b67330ada8f9e0c7d61fc0a2e9bf"
+      }
     }
   ]
 }
