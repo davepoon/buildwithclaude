@@ -12581,6 +12581,34 @@
         "repo": "mohamedzhioua/delegate-and-verify",
         "sha": "cada87568d2971ffb1e675e9d11f395297dcf3e6"
       }
+    },
+    {
+      "name": "web-design-kit",
+      "description": "Eighteen skills that stop a coding agent from making generic UI: brand, words, components, motion, accessibility, speed, search, privacy and launch. marketing-website runs them in order for a whole page. Describe an interaction and ui-interactions finds its name, from 219 with live demos online. A hook loads one page of design rules at the start of a session. Needs no account, API key or MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Pranav Raut",
+        "url": "https://github.com/Pranavraut033"
+      },
+      "homepage": "https://webdesignkit.pranavraut.dev/",
+      "repository": "https://github.com/Pranavraut033/web-design-kit",
+      "license": "MIT",
+      "keywords": [
+        "web-design",
+        "landing-page",
+        "ui-design",
+        "animation",
+        "microinteractions",
+        "accessibility",
+        "seo",
+        "hooks"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "Pranavraut033/web-design-kit",
+        "sha": "722978763d31e7dd041f37d031f2ebc458f0f74f"
+      }
     }
   ]
 }
