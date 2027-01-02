@@ -12502,6 +12502,32 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "markdownregistry",
+      "description": "Find a public agent skill for a job, read one exact saved version before you save it, see what changed before you update, and check a skill somebody handed you. Uses one hosted, read-only MCP server at markdownregistry.com. No account and no key.",
+      "version": "1.0.3",
+      "author": {
+        "name": "Markdown Registry",
+        "url": "https://markdownregistry.com"
+      },
+      "homepage": "https://markdownregistry.com/mcp/registry",
+      "repository": "https://github.com/dotcomjack/markdownregistry-plugin",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "agent-skills",
+        "skill-md",
+        "agents-md",
+        "versions",
+        "mcp"
+      ],
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "dotcomjack/markdownregistry-plugin",
+        "sha": "62874d0fd5a26a5d89298058a0e44305af7805d2"
+      }
     }
   ]
 }
