@@ -12476,6 +12476,33 @@
         "repo": "magestican/claude-code-seo",
         "sha": "2a979cee6f48791d21cd3d3ce3c7ad62d1f6e99f"
       }
+    },
+    {
+      "name": "recall",
+      "description": "Search your past AI coding sessions from Claude Code. Adds a skill and a local stdio MCP server that index the sessions of Claude Code, Codex, Gemini CLI, Grok CLI and Grok Bot into SQLite FTS5 on your computer. Secrets that match 16 rules are redacted before anything is written to the index. No network access. Needs the automater-recall binary on PATH, built from source with Rust.",
+      "version": "0.1.0",
+      "author": {
+        "name": "AUTOMATER.ai",
+        "url": "https://automater.ai"
+      },
+      "homepage": "https://github.com/automater-ai/recall",
+      "repository": "https://github.com/automater-ai/recall",
+      "license": "MIT",
+      "keywords": [
+        "recall",
+        "mcp",
+        "search",
+        "memory",
+        "session-history",
+        "local-first"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/automater-ai/recall.git",
+        "path": "plugins/recall",
+        "sha": "b206c553a845c64b3c2d716f2eee701cf50cb1b8"
+      }
     }
   ]
 }
