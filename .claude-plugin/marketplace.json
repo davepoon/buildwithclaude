@@ -12662,6 +12662,34 @@
         "path": "plugins/recall",
         "sha": "b206c553a845c64b3c2d716f2eee701cf50cb1b8"
       }
+    },
+    {
+      "name": "0xskill-free-skills",
+      "description": "Twenty-six skills for people who publish on YouTube, Instagram, TikTok, X and LinkedIn: scripts, hooks, titles, captions, post images, carousels, slideshows, banners, profiles and content calendars, plus code-made video, lyric videos and watching a video. Twenty-three are MIT; claude-video-prompts, watch-video and lyric-video-maker may be used but not redistributed.",
+      "version": "1.0.0",
+      "author": {
+        "name": "0xskill",
+        "url": "https://0xskill.com"
+      },
+      "homepage": "https://0xskill.com/skills/free",
+      "repository": "https://github.com/0xskill/skills",
+      "license": "SEE LICENSE IN README.md",
+      "keywords": [
+        "youtube",
+        "instagram",
+        "tiktok",
+        "linkedin",
+        "x",
+        "social-media",
+        "content-creation",
+        "video"
+      ],
+      "category": "creative",
+      "source": {
+        "source": "github",
+        "repo": "0xskill/skills",
+        "sha": "7bb8a8ff9310eea3e874fa633ee29c3062cbf202"
+      }
     }
   ]
 }
