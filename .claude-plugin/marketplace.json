@@ -12556,6 +12556,31 @@
         "repo": "giggy-hq/giggy-mcp",
         "sha": "6b7f96c8f27b698aeb3089e4a0f913463453e99b"
       }
+    },
+    {
+      "name": "delegate-and-verify",
+      "description": "Hands one coding task to another coding agent (Codex, another Claude Code or any agent with a command line), then checks the result itself instead of trusting the answer: it compares the files before and after, reports changes outside an allowed list, runs the user's own checks and gives one verdict. One skill and a Node command line tool. No hooks, no MCP servers, no dependencies. Never commits.",
+      "version": "0.3.0",
+      "author": {
+        "name": "mohamedzhioua",
+        "url": "https://github.com/mohamedzhioua"
+      },
+      "homepage": "https://mohamedzhioua.github.io/delegate-and-verify/",
+      "repository": "https://github.com/mohamedzhioua/delegate-and-verify",
+      "license": "MIT",
+      "keywords": [
+        "delegate",
+        "verify",
+        "codex",
+        "claude-code",
+        "coding-agent"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "mohamedzhioua/delegate-and-verify",
+        "sha": "cada87568d2971ffb1e675e9d11f395297dcf3e6"
+      }
     }
   ]
 }
