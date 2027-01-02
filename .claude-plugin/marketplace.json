@@ -10423,7 +10423,7 @@
     {
       "name": "scrapingrabbit",
       "description": "Public web data as JSON through the ScrapingRabbit API: YouTube, TikTok and X transcripts, YouTube comments and channels, Instagram and TikTok profiles, Amazon and Walmart products, Google News, Maps and Trends, and SEO checks. One skill and one local stdio MCP server, started with npx and pinned to an exact scrapingrabbit-mcp version; every tool is read-only. Needs a ScrapingRabbit API key (free account, 1,000 credits, no card; calls that return data cost credits, failed calls are free) and sends the key and your inputs only to api.scrapingrabbit.com. No hooks.",
-      "version": "0.3.0",
+      "version": "0.3.4",
       "author": {
         "name": "ScrapingRabbit",
         "url": "https://scrapingrabbit.com"
@@ -10445,7 +10445,33 @@
       "source": {
         "source": "github",
         "repo": "scrapingrabbit/scrapingrabbit-claude-plugin",
-        "sha": "b13a73e539c0574033a2db20e4423caf3c4b0faa"
+        "sha": "1e586a4dc363a772ddf08d96985805fbb4c95457"
+      }
+    },
+    {
+      "name": "scrapingrabbit-workflows",
+      "description": "Finished research jobs from public web data: competitor ads report, app review mining, comment insights, local lead list, breakout posts, content brief from search results, Shopify catalog comparison, transcript research, Google rank check and Google review analysis. Each skill plans the calls, names the cost before it starts and ends in a table or a short report. Needs a ScrapingRabbit API key (free account, 1,000 credits, no card), entered in your own terminal; sends the key and your inputs only to api.scrapingrabbit.com. Skills with small shell scripts, no MCP server and no hooks.",
+      "author": {
+        "name": "ScrapingRabbit",
+        "url": "https://scrapingrabbit.com"
+      },
+      "homepage": "https://scrapingrabbit.com/integrations/agent-skills",
+      "repository": "https://github.com/scrapingrabbit/scrapingrabbit-skills",
+      "license": "MIT",
+      "keywords": [
+        "market-research",
+        "competitor-analysis",
+        "lead-generation",
+        "app-reviews",
+        "rank-tracking",
+        "seo",
+        "content-brief"
+      ],
+      "category": "sales-marketing",
+      "source": {
+        "source": "github",
+        "repo": "scrapingrabbit/scrapingrabbit-skills",
+        "sha": "a01ac1906164f2c844fbed597a2ceaf81ea581df"
       }
     },
     {
