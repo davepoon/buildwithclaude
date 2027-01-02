@@ -12662,6 +12662,32 @@
         "path": "plugins/recall",
         "sha": "b206c553a845c64b3c2d716f2eee701cf50cb1b8"
       }
+    },
+    {
+      "name": "oh-my-mem",
+      "description": "Memory for Claude Code that writes its own notes and searches past conversations. Local word search works right away; after you opt in once, it downloads a local search model (~400 MB from Hugging Face) and runs background Claude calls on your plan to write and pick notes. Retrieved transcripts and notes carry untrusted-data guardrails. macOS and Linux.",
+      "version": "0.2.9",
+      "author": {
+        "name": "hyunjae-labs",
+        "url": "https://github.com/hyunjae-labs"
+      },
+      "homepage": "https://oh-my-mem.com",
+      "repository": "https://github.com/hyunjae-labs/oh-my-mem",
+      "license": "MIT",
+      "keywords": [
+        "memory",
+        "notes",
+        "hooks",
+        "mcp",
+        "conversation-history",
+        "semantic-search"
+      ],
+      "category": "productivity",
+      "source": {
+        "source": "github",
+        "repo": "hyunjae-labs/oh-my-mem",
+        "sha": "6caafcbe19dced4e2ffb0732fceb14e27c36afa8"
+      }
     }
   ]
 }
