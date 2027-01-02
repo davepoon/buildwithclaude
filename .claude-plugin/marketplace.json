@@ -11568,7 +11568,7 @@
     {
       "name": "carbium",
       "description": "Skills for Carbium's Solana APIs: JSON-RPC, DAS, WebSocket, a Yellowstone gRPC stream, webhooks, swap quotes, unsigned swap transactions for your own wallet to sign, and the DCA API.",
-      "version": "0.1.31",
+      "version": "0.1.41",
       "author": {
         "name": "Carbium",
         "url": "https://carbium.sh"
@@ -11589,7 +11589,7 @@
         "source": "git-subdir",
         "url": "https://github.com/carbium-sh/skills.git",
         "path": "plugins/carbium",
-        "sha": "5260d4770247514021ef9884fd636f80a0a7a1a2"
+        "sha": "339ae34d3d6db45168bf6bddaadcf1c5388aaafe"
       }
     },
     {
